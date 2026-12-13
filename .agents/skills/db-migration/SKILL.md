@@ -29,6 +29,13 @@ application only works against a schema that Flyway migrations produced.
   limit is a business rule, `bigint` or `uuid` for surrogate keys.
 - Time-series tables (snapshots, histories) are partitioned by time range.
   Create upcoming partitions ahead of time and document the retention.
+- Player and clan tags use the `coc_tag` domain. Enumerations are `text` with a
+  check constraint listing the `snake_case` values (`ck_<table>_<column>`).
+- Name constraints `pk_`, `fk_`, `uq_`, `ck_`, `ex_` (exclusion) and indexes
+  `ix_`, or `uq_` for unique indexes. `SchemaConventionsIT` fails on other
+  names and on foreign keys without an index.
+- Add a schema test for every constraint with a business rule, covering the
+  boundary values (see `backend/src/integrationTest/.../schema`).
 
 ## Compatibility: expand, migrate, contract
 
