@@ -1,0 +1,70 @@
+# Agent instructions
+
+AGENTS.md is the single instruction file for AI coding agents in this
+repository. Do not add tool-specific instruction files such as CLAUDE.md.
+
+## Project overview
+
+ClanStats collects Clash of Clans data, derives clan and player statistics and
+serves them through a versioned HTTP API and an Angular web application. Read
+[architecture](docs/architecture.md) before structural changes and
+[development](docs/development.md) for setup and commands.
+
+## Repository map
+
+- `backend/`: Java 25 / Spring Boot. Package root `app.clanstats`; Flyway
+  migrations in `src/main/resources/db/migration`.
+- `frontend/`: Angular with server-side rendering.
+- `deploy/`: production deployment configuration.
+- `docs/`: architecture, development and release documentation.
+- `compose.yaml`: local development services.
+
+## Validation
+
+- Backend: `./gradlew build` in `backend/`.
+- Frontend: `npm run lint`, `npm run format:check`, `npm run test:ci` and
+  `npm run build` in `frontend/`.
+- Never claim that a check passed without running it. Report checks that could
+  not run and why.
+
+## Conventions
+
+- Use English for all repository content: code, comments, documentation,
+  commit messages, pull requests and maintainer-authored issues. User-facing
+  text is translated in the frontend.
+- Keep the project small. Add structure only for a concrete, current need.
+- Add tests for changed behavior. Unit tests never call the Clash of Clans API;
+  use synthetic responses and identifiers.
+- Schema changes only through new Flyway migrations. Never edit a merged
+  migration.
+- API changes follow the rules in [architecture](docs/architecture.md#http-api):
+  DTOs only, problem details for errors, regenerate and commit the OpenAPI
+  contract in the same change.
+- Pin new dependencies to a version and check that their license is compatible
+  with AGPL-3.0.
+- Change framework or toolchain major versions only in a dedicated pull request.
+
+## Workflow
+
+1. Read the issue, its acceptance criteria and related open pull requests before
+   editing. Never work directly on `main`.
+2. Keep each pull request focused on one coherent change. Do not include
+   unrelated cleanup.
+3. Use an English Conventional Commit pull request title describing the
+   complete change; it becomes the squash commit and release-note entry. Use
+   `!` or a `BREAKING CHANGE:` footer only intentionally (see
+   [releasing](docs/releasing.md)).
+4. Update documentation together with the behavior it describes.
+5. Merge `main` into a feature branch to update it. Never force-push or rewrite
+   published history.
+6. Agents never merge, approve pull requests, start releases or deployments, or
+   change repository settings unless explicitly asked.
+
+## Public repository
+
+- Write for a public audience: neutral, factual, without references to private
+  conversations, sessions or individuals.
+- Never commit secrets, credentials, API keys, production data, database dumps
+  or machine-specific paths. Configuration examples use placeholders.
+- Record decisions in [architecture](docs/architecture.md#decisions) as dated
+  entries with their rationale.

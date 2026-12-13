@@ -1,0 +1,140 @@
+# Architecture
+
+This document describes the target architecture of ClanStats 1.0.0 and the
+decisions behind it. Decisions are recorded as dated entries; the rest of the
+document describes the intended state in present tense.
+
+## Goals
+
+- Track many clans with low latency while staying inside the Clash of Clans API
+  rate limits.
+- Never lose collected data: restarts, deployments and API outages must not
+  create gaps that cannot be recovered.
+- Keep the system small enough to be run and understood by one maintainer.
+- Make new data sources (for example Clan War League or Raid Weekends) additive
+  changes instead of redesigns.
+
+## Overview
+
+```text
+Clash of Clans API
+        │  rate-limited HTTP (one or more API keys)
+        ▼
+┌─────────────────────────── backend ───────────────────────────┐
+│ Collector                                                     │
+│   job queue (PostgreSQL) → fetch → raw snapshot → processors  │
+│                                                       │       │
+│ API (/api/v1)  ◄──── statistics tables ◄──────────────┘       │
+└───────────────────────────────────────────────────────────────┘
+        ▲
+        │  HTTP (OpenAPI contract)
+        ▼
+frontend (Angular, server-side rendering)  ◄── browsers
+```
+
+The backend is a modular monolith with two roles, **collector** and **API**,
+built from one code base. Version 1.0.0 runs both roles in one process. The
+roles share no in-memory state, so they can later run as separate,
+independently scaled deployments.
+
+## Data collection
+
+The external API is the bottleneck, not the backend: Clan Games points are only
+available through each player's lifetime achievement counter, so every tracked
+player needs its own request.
+
+- **Persistent job queue.** Every unit of work (fetch a clan, a player, a war) is
+  a row in a PostgreSQL table with a due time, priority and attempt counter.
+  Workers claim jobs with `SELECT … FOR UPDATE SKIP LOCKED`. Jobs survive
+  restarts and deployments, failed jobs are retried with backoff, and several
+  workers never process the same job.
+- **Adaptive scheduling.** Polling frequency follows the game calendar: frequent
+  during Clan Games and shortly before a war ends, rare otherwise. A player who
+  appears in several tracked clans is fetched once.
+- **Rate limiting.** A token bucket per API key keeps requests below the limit;
+  several keys can share the load. Cache headers returned by the API are
+  respected.
+- **Raw snapshots.** Every API response is stored compressed before it is
+  processed. Statistics are derived from these snapshots by idempotent
+  processors, so a processing bug can be fixed and the affected statistics
+  recomputed instead of being lost.
+- **Cumulative counters.** Clan Games points are derived from the difference
+  between lifetime achievement values. A player's first observation only sets
+  the baseline; missing or malformed data never counts as zero.
+- **Time-critical data.** Full war attack data is only available while a war is
+  current. War-end fetches are scheduled for the war's end time and retried
+  until they succeed.
+
+## HTTP API
+
+- Versioned under `/api/v1`. Additive changes stay in v1; incompatible changes
+  introduce a new major path that runs in parallel during a transition period.
+- Responses are DTOs, never persistence types. Errors use RFC 9457 problem
+  details. Timestamps are ISO 8601 in UTC. Large lists use one documented
+  pagination convention.
+- The OpenAPI document is committed to the repository. CI fails when the code
+  and the committed contract differ, and the frontend generates its types from
+  the committed contract.
+- Read endpoints serve precomputed statistics and support HTTP caching (ETag).
+
+## Persistence
+
+- PostgreSQL is the only stateful component. Schema changes are made only by
+  Flyway migrations; migrations that have run are never edited.
+- jOOQ provides type-safe SQL generated from the migrated schema. Bulk writes
+  use batched upserts.
+- Large time-series tables (snapshots, player history) are partitioned by time.
+- Backups use continuous WAL archiving plus scheduled base backups to off-site
+  storage, allowing point-in-time recovery. Restores are tested regularly.
+
+## Frontend
+
+- Angular with signals, zoneless change detection and server-side rendering.
+  Public clan and player pages render on the server so that shared links show
+  previews and pages are indexable.
+- German and English translations.
+- Installable as a Progressive Web App.
+- Charts use Apache ECharts (canvas rendering for long histories).
+- A strict bundle budget is enforced in CI.
+
+## Deployment
+
+- GitHub Actions builds immutable, versioned container images for backend and
+  frontend and publishes them to the GitHub Container Registry.
+- The production host runs Docker Compose with PostgreSQL, backend, frontend and
+  an internal router. It builds nothing and holds no source code.
+- TLS terminates at an upstream reverse proxy. The host is reachable only
+  through a private Headscale network; administrative SSH goes through a jump
+  host.
+- Deployments run from a protected `production` environment that requires
+  manual approval, create a database backup first and succeed only after health
+  checks pass.
+- Runtime secrets (database credentials, Clash of Clans API keys) exist only on
+  the production host.
+
+## Decisions
+
+- **Decision (2026-12-13): Rebuild as a new public repository.** The previous
+  `ClanStatsApi` and `ClanStatsWeb` repositories serve only as functional
+  reference. The new repository starts without their history.
+- **Decision (2026-12-13): One repository, one product version.** Backend and
+  frontend are built and released together from the same commit, so they are
+  always compatible. The HTTP API carries its own major version (`/api/v1`)
+  independent of the product version.
+- **Decision (2026-12-13): Java 25 and Spring Boot for the backend.** The
+  workload is I/O-bound and limited by the external API; virtual threads handle
+  high request concurrency without reactive code. The ecosystem (Flyway, jOOQ,
+  Testcontainers, Micrometer) is mature with long-term support. Go was the
+  strongest alternative; TypeScript and Rust were rejected for long-term
+  stability and development effort respectively.
+- **Decision (2026-12-13): jOOQ instead of JPA/Hibernate.** Write-heavy batch
+  processing and explicit SQL fit the workload better than an ORM.
+- **Decision (2026-12-13): PostgreSQL.** Strong support for partitioning,
+  time-series data, JSON and concurrent job queues. TimescaleDB remains an
+  option if data volume requires it.
+- **Decision (2026-12-13): PostgreSQL as job queue.** No separate message broker
+  until measured load requires one.
+- **Decision (2026-12-13): Angular with server-side rendering for the frontend.**
+  Stable release cadence and an integrated toolchain (routing, forms, i18n,
+  service worker, testing). SvelteKit was the strongest alternative.
+- **Decision (2026-12-13): AGPL-3.0 license.**

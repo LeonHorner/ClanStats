@@ -1,0 +1,16 @@
+# Editors and operating systems
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Tooling
+node_modules/
+coverage/

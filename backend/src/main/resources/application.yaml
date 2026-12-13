@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: clanstats
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${CLANSTATS_DB_URL:jdbc:postgresql://localhost:5432/clanstats}
+    username: ${CLANSTATS_DB_USER:clanstats}
+    password: ${CLANSTATS_DB_PASSWORD:clanstats}
+  flyway:
+    locations: classpath:db/migration
+  docker:
+    compose:
+      file: ../compose.yaml
+      lifecycle-management: start-only
+
+server:
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
