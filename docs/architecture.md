@@ -37,6 +37,28 @@ built from one code base. Version 1.0.0 runs both roles in one process. The
 roles share no in-memory state, so they can later run as separate,
 independently scaled deployments.
 
+## Backend modules
+
+The backend is structured with Spring Modulith. Each direct subpackage of
+`app.clanstats` is an application module:
+
+| Module | Responsibility |
+|---|---|
+| `clans` | Tracked clans, clans, players and memberships |
+| `collector` | Job queue, scheduling, Clash of Clans API client, raw snapshots |
+| `clangames` | Clan Games events and per-player season results |
+| `wars` | Clan wars, participants and attacks |
+| `api` | HTTP API (`/api/v1`) |
+
+- Types directly in a module package form its public interface; subpackages
+  (for example `internal`) are private to the module. Allowed dependencies are
+  declared per module.
+- A unit test (`ApplicationModules.of(...).verify()`) fails on access to
+  another module's internals, on undeclared dependencies and on cycles.
+- Modules communicate through application events where possible. Events are
+  stored in the event publication registry in PostgreSQL until their listeners
+  have completed, so a crash does not lose them.
+
 ## Data collection
 
 The external API is the bottleneck, not the backend: Clan Games points are only
@@ -54,13 +76,24 @@ player needs its own request.
 - **Rate limiting.** A token bucket per API key keeps requests below the limit;
   several keys can share the load. Cache headers returned by the API are
   respected.
+- **Tracked clans.** Version 1.0.0 reads the tracked clan tags from
+  configuration (`CLANSTATS_TRACKED_CLANS`) and synchronizes them into the
+  `tracked_clans` table at startup. All collection logic works on the table,
+  so later self-service registration only adds an interface.
 - **Raw snapshots.** Every API response is stored compressed before it is
   processed. Statistics are derived from these snapshots by idempotent
   processors, so a processing bug can be fixed and the affected statistics
-  recomputed instead of being lost.
+  recomputed instead of being lost. Snapshots are kept for 12 months
+  (configurable) in monthly partitions; expired partitions are dropped as a
+  whole. Derived statistics are kept indefinitely.
 - **Cumulative counters.** Clan Games points are derived from the difference
   between lifetime achievement values. A player's first observation only sets
   the baseline; missing or malformed data never counts as zero.
+- **Clan Games events.** Start, end and per-player point cap of every Clan
+  Games event are rows in the `clan_games_events` table, maintained through
+  configuration or an administrative command. Processing reads them from the
+  table, so game changes need no release and past seasons keep the rules that
+  applied to them.
 - **Time-critical data.** Full war attack data is only available while a war is
   current. War-end fetches are scheduled for the war's end time and retried
   until they succeed.
@@ -83,9 +116,20 @@ player needs its own request.
   Flyway migrations; migrations that have run are never edited.
 - jOOQ provides type-safe SQL generated from the migrated schema. Bulk writes
   use batched upserts.
+- Tables use `bigint` identity columns as surrogate primary keys. Player and
+  clan tags are unique natural keys and the only identifiers exposed through
+  the API.
 - Large time-series tables (snapshots, player history) are partitioned by time.
 - Backups use continuous WAL archiving plus scheduled base backups to off-site
   storage, allowing point-in-time recovery. Restores are tested regularly.
+
+## Observability
+
+- Logs are structured JSON (Spring Boot structured logging) with correlation
+  identifiers for requests and jobs.
+- Metrics are recorded with Micrometer and exposed in Prometheus format on a
+  separate management port that is not routed to the internet.
+- Health checks (liveness and readiness) gate deployments.
 
 ## Frontend
 
@@ -173,4 +217,23 @@ production with manual approval.
   operate ClanStats in general; the configuration of a specific installation
   is kept in environment secrets, on the hosts and in separate private
   configuration.
+- **Decision (2026-12-13): Spring Modulith for module boundaries.** Boundaries
+  are verified by a test instead of convention, and the event publication
+  registry keeps events between modules durable, which supports the goal of
+  never losing data. Modules can later be split into separate services.
+- **Decision (2026-12-13): `bigint` surrogate keys, tags as external
+  identifiers.** Small, fast keys for large time-series tables; tags are
+  permanent in the game and meaningful to users. UUIDs were not needed because
+  identifiers are not generated in several places.
+- **Decision (2026-12-13): Keep raw snapshots for 12 months.** Long enough to
+  recompute a full season after a processing bug; monthly partitions make
+  expiry cheap. Keeping snapshots forever was rejected for storage cost,
+  not keeping them for the loss of recoverability.
+- **Decision (2026-12-13): Clan Games rules as data.** Schedule and point cap
+  change between seasons, so they are stored per event instead of in code.
+- **Decision (2026-12-13): Tracked clans from configuration in version 1.0.0.**
+  Simple and without authentication; the `tracked_clans` table prepares
+  self-service registration.
+- **Decision (2026-12-13): Structured logs and metrics from the start.** Built
+  into Spring Boot and cheap to add now, costly to retrofit across modules.
 - **Decision (2026-12-13): AGPL-3.0 license.**
