@@ -74,6 +74,8 @@ serves them through a versioned HTTP API and an Angular web application. Read
    published history.
 6. Agents never merge, approve pull requests, start releases or deployments, or
    change repository settings unless explicitly asked.
+7. If CI fails on `main`, fixing or reverting the breaking change comes before
+   any other work.
 
 ## Workflow security
 

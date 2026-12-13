@@ -143,4 +143,10 @@ player needs its own request.
   random order, production code reads time only through an injected `Clock`
   (checked by ArchUnit), and Error Prone with NullAway turns likely bugs and
   null dereferences into compile errors.
+- **Decision (2026-12-13): Merge pull requests without requiring an up-to-date
+  branch.** Requiring up-to-date branches serializes merges and reruns CI for
+  every independent change. GitHub's merge queue is not available for
+  repositories owned by a personal account. CI on `main` catches rare semantic
+  conflicts between pull requests, and only commits with a passing `main` CI
+  are deployed.
 - **Decision (2026-12-13): AGPL-3.0 license.**
