@@ -52,7 +52,8 @@ Configuration uses environment variables with local defaults:
 | `CLANSTATS_DB_PASSWORD` | `clanstats` |
 | `CLANSTATS_MANAGEMENT_PORT` | `8081` |
 
-Unit tests (`src/test`) run without Spring, Docker or network. Integration
+Unit tests (`src/test`) run without Spring, Docker or network (compiling the
+backend uses Docker once to generate the jOOQ classes). Integration
 tests (`src/integrationTest`) start their own PostgreSQL container through
 Testcontainers. No test calls the Clash of Clans API. Compiler warnings,
 Error Prone and NullAway findings fail the build. See the
@@ -78,6 +79,11 @@ For a local run of the production build, start it with
 
 Add a new file `backend/src/main/resources/db/migration/V<n>__<description>.sql`.
 Never edit a migration that has been merged to `main`.
+
+jOOQ classes are generated from the migrations by `./gradlew generateJooq`,
+which runs automatically before compilation. It applies the migrations to a
+temporary PostgreSQL container, so Docker must be running to compile the
+backend. See the [db-migration skill](../.agents/skills/db-migration/SKILL.md).
 
 ## Pull requests
 

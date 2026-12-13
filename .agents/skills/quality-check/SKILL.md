@@ -13,7 +13,7 @@ affected by the change, and everything before marking a pull request ready.
 | Step | Command | Fix |
 |---|---|---|
 | Formatting | `./gradlew spotlessCheck` | `./gradlew spotlessApply` |
-| Compile with Error Prone and NullAway, unit tests, architecture rules | `./gradlew test` | Fix the code; see notes below |
+| Compile with Error Prone and NullAway (jOOQ code generation needs Docker), unit tests, architecture rules | `./gradlew test` | Fix the code; see notes below |
 | Integration tests (needs Docker) | `./gradlew integrationTest` | – |
 | Mutation tests of the unit tests | `./gradlew pitest` | Add or sharpen tests for surviving mutants (report in `build/reports/pitest/`) |
 | Everything | `./gradlew build` | – |

@@ -64,5 +64,26 @@ default, in the same release that changes the code using it.
   result.
 - Check query plans (`EXPLAIN`) for new queries on large tables.
 
-jOOQ code generation from the migrated schema is described once it is
-introduced (issue #5).
+## jOOQ
+
+Database access uses jOOQ with classes generated from the migrated schema.
+
+- The Gradle task `generateJooq` starts a throwaway PostgreSQL container,
+  applies all migrations and generates classes into `build/generated/jooq`
+  (package `app.clanstats.jooq`). `compileJava` depends on it, so Docker is
+  required to compile the backend. The task is skipped while the migrations
+  are unchanged. Generated sources are never committed.
+- After adding a migration, run `./gradlew compileJava` and use the new
+  generated types; never write table or column names as strings.
+- `app.clanstats.jooq` is an open Spring Modulith module. A module that
+  accesses the database lists `jooq` in its `allowedDependencies` and only
+  uses the tables it owns. Other modules' data is read through their public
+  interface or events.
+- Nullable columns generate JSpecify `@Nullable` accessors, so NullAway checks
+  their use; declare columns `NOT NULL` whenever absence is not a valid state.
+- Keep queries in repository classes in the module's internal package and
+  return domain types, never generated records, from them.
+- Bulk writes use batched statements or multi-row
+  `INSERT … ON CONFLICT … DO UPDATE` (upsert) instead of one statement per row.
+- Test repositories with `@JooqTest` and `TestcontainersConfiguration`
+  (integration test suite).
