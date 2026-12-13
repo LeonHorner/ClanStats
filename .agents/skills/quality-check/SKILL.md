@@ -42,6 +42,15 @@ affected by the change, and everything before marking a pull request ready.
 |---|---|---|
 | Claude Code skill pointers | `node tools/sync-claude-skills.mjs --check` | `node tools/sync-claude-skills.mjs` |
 
+## Security findings
+
+- **Dependency review** fails when a pull request adds a dependency with a high
+  or critical vulnerability or an AGPL-incompatible license: choose a patched
+  version or another dependency. Never add the package to an allow list
+  without maintainer approval.
+- **CodeQL** alerts appear on the pull request. Fix the code; dismissing an
+  alert as a false positive needs a reason in the pull request.
+
 ## Secrets
 
 CI scans the full Git history with gitleaks. Never commit credentials, API

@@ -130,19 +130,33 @@ jobs:
       - name: Check Claude Code skill pointers
         run: node tools/sync-claude-skills.mjs --check
 
+  dependency-review:
+    # Blocks new vulnerable or AGPL-incompatible dependencies. Pull requests only.
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          config-file: ./.github/dependency-review-config.yml
+
   ci:
     # Single required check that summarizes all CI jobs.
     name: ci
     if: always()
-    needs: [backend-unit, backend-integration, backend-mutation, frontend, secrets, agent-skills]
+    needs: [backend-unit, backend-integration, backend-mutation, frontend, secrets, agent-skills, dependency-review]
     runs-on: ubuntu-24.04
     steps:
       - name: Require all jobs to succeed
+        # Jobs that only apply to pull requests are skipped on pushes to main.
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           for result in $RESULTS; do
-            if [ "$result" != "success" ]; then
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
               echo "A CI job did not succeed: $RESULTS"
               exit 1
             fi

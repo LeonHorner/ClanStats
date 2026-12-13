@@ -69,7 +69,8 @@ in the same pull request.
   DTOs only, problem details for errors, regenerate and commit the OpenAPI
   contract in the same change.
 - Pin new dependencies to a version and check that their license is compatible
-  with AGPL-3.0.
+  with AGPL-3.0. CI dependency review rejects known incompatible licenses and
+  vulnerable versions.
 - Change framework or toolchain major versions only in a dedicated pull request.
 
 ## Workflow
