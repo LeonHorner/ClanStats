@@ -13,7 +13,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-class ClanStatsApplicationTest {
+class ClanStatsApplicationIT {
 
     @Autowired
     private MockMvcTester mvc;
