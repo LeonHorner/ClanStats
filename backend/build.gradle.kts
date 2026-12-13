@@ -25,6 +25,37 @@ repositories {
 
 val bootBom = SpringBootPlugin.BOM_COORDINATES
 val modulithBom = "org.springframework.modulith:spring-modulith-bom:2.2.0"
+val postgresImage = "postgres:19-alpine"
+
+// jOOQ code generation (src/jooqCodegen): applies the Flyway migrations to a throwaway PostgreSQL
+// container and generates classes into the build directory. Generated sources are not committed.
+val jooqCodegen: SourceSet by sourceSets.creating
+val generatedJooqDir = layout.buildDirectory.dir("generated/jooq")
+val migrationsDir = layout.projectDirectory.dir("src/main/resources/db/migration")
+
+val generateJooq by tasks.registering(JavaExec::class) {
+    group = "build"
+    description = "Generates jOOQ classes from the Flyway migrations (requires Docker)."
+    classpath = jooqCodegen.runtimeClasspath
+    mainClass = "app.clanstats.codegen.JooqCodegen"
+    systemProperty("org.slf4j.simpleLogger.defaultLogLevel", "warn")
+    inputs.dir(migrationsDir).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property("postgresImage", postgresImage)
+    outputs.dir(generatedJooqDir)
+    outputs.cacheIf { true }
+    argumentProviders.add(CommandLineArgumentProvider {
+        listOf(
+            migrationsDir.asFile.absolutePath,
+            generatedJooqDir.get().asFile.absolutePath,
+            "app.clanstats.jooq",
+            postgresImage,
+        )
+    })
+}
+
+sourceSets.main {
+    java.srcDir(generateJooq)
+}
 
 dependencies {
     implementation(platform(bootBom))
@@ -43,6 +74,14 @@ dependencies {
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
 
     developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+
+    "jooqCodegenImplementation"(platform(bootBom))
+    "jooqCodegenImplementation"("org.jooq:jooq-codegen")
+    "jooqCodegenImplementation"("org.flywaydb:flyway-core")
+    "jooqCodegenImplementation"("org.testcontainers:testcontainers-postgresql")
+    "jooqCodegenRuntimeOnly"("org.flywaydb:flyway-database-postgresql")
+    "jooqCodegenRuntimeOnly"("org.postgresql:postgresql")
+    "jooqCodegenRuntimeOnly"("org.slf4j:slf4j-simple")
 
     errorprone("com.google.errorprone:error_prone_core:2.53.0")
     errorprone("com.uber.nullaway:nullaway:0.14.4")
@@ -77,12 +116,14 @@ testing {
                 implementation(platform(bootBom))
                 implementation("org.springframework.boot:spring-boot-starter-webmvc-test")
                 implementation("org.springframework.boot:spring-boot-starter-flyway-test")
+                implementation("org.springframework.boot:spring-boot-starter-jooq-test")
                 implementation("org.springframework.boot:spring-boot-testcontainers")
                 implementation("org.testcontainers:testcontainers-junit-jupiter")
                 implementation("org.testcontainers:testcontainers-postgresql")
                 implementation(platform(modulithBom))
                 implementation("org.flywaydb:flyway-core")
                 implementation("org.springframework:spring-jdbc")
+                implementation("org.springframework.modulith:spring-modulith-api")
                 implementation("org.springframework.modulith:spring-modulith-events-api")
                 implementation("org.awaitility:awaitility")
             }
@@ -131,7 +172,7 @@ pitest {
     pitestVersion = "1.30.2"
     junit5PluginVersion = "1.2.3"
     targetClasses = setOf("app.clanstats.*")
-    excludedClasses = setOf("app.clanstats.ClanStatsApplication")
+    excludedClasses = setOf("app.clanstats.ClanStatsApplication", "app.clanstats.jooq.*")
     threads = Runtime.getRuntime().availableProcessors()
     outputFormats = setOf("HTML", "XML")
     timestampedReports = false
@@ -142,6 +183,7 @@ pitest {
 
 spotless {
     java {
+        target("src/**/*.java")
         palantirJavaFormat("2.103.0")
         removeUnusedImports()
         trimTrailingWhitespace()

@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   backend-unit:
-    # Fast feedback: formatting, static analysis and unit tests without Docker.
+    # Fast feedback: formatting, static analysis and unit tests. Docker is only used to generate jOOQ classes.
     name: Backend unit tests
     runs-on: ubuntu-24.04
     defaults:

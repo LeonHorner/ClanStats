@@ -49,6 +49,7 @@ The backend is structured with Spring Modulith. Each direct subpackage of
 | `clangames` | Clan Games events and per-player season results |
 | `wars` | Clan wars, participants and attacks |
 | `api` | HTTP API (`/api/v1`) |
+| `jooq` | Generated database schema classes (open module, no logic) |
 
 - Types directly in a module package form its public interface; subpackages
   (for example `internal`) are private to the module. Allowed dependencies are
@@ -114,8 +115,10 @@ player needs its own request.
 
 - PostgreSQL is the only stateful component. Schema changes are made only by
   Flyway migrations; migrations that have run are never edited.
-- jOOQ provides type-safe SQL generated from the migrated schema. Bulk writes
-  use batched upserts.
+- jOOQ provides type-safe SQL generated from the migrated schema during the
+  build: Flyway migrations are applied to a throwaway PostgreSQL container and
+  classes are generated from it into the build directory. Bulk writes use
+  batched upserts.
 - Tables use `bigint` identity columns as surrogate primary keys. Player and
   clan tags are unique natural keys and the only identifiers exposed through
   the API.
@@ -255,3 +258,11 @@ production with manual approval.
   set, so it cannot inject content into logs or headers; otherwise a random
   UUID is used. Distributed tracing was not added because the system has no
   remote service calls of its own to trace.
+- **Decision (2026-12-13): Generate jOOQ classes from a migrated throwaway
+  database.** Generating from a real PostgreSQL schema supports every
+  PostgreSQL feature the migrations use (partitioning, custom types), unlike
+  parsing the SQL files. The generator runs from a dedicated Gradle source set
+  whose dependency versions come from the Spring Boot BOM, so code generation
+  and runtime always use the same jOOQ version, without a third-party Gradle
+  plugin. Generated classes form an open Spring Modulith module `jooq` that
+  database-accessing modules declare as a dependency.
