@@ -126,6 +126,38 @@ player needs its own request.
 - Backups use continuous WAL archiving plus scheduled base backups to off-site
   storage, allowing point-in-time recovery. Restores are tested regularly.
 
+## Database schema
+
+Each table belongs to one module; other modules read its data through the
+owning module's public interface or events.
+
+| Module | Table | Content |
+|---|---|---|
+| `clans` | `tracked_clans` | Clans whose data is collected: tag, status (`active`, `inactive`), priority, time added |
+| `clans` | `clans` | Latest known name and badge of every clan seen |
+| `clans` | `players` | Latest known name and town hall level of every player seen |
+| `clans` | `clan_memberships` | Membership history with role; at most one open membership per player |
+| `collector` | `api_snapshots` | Raw API responses (`jsonb`, lz4-compressed), partitioned by month of `fetched_at` |
+| `clangames` | `clan_games_events` | Start, end and per-player point cap of each event; events never overlap |
+| `clangames` | `clan_games_results` | Per event and player: baseline and latest counter value with observation times, and the points |
+| `wars` | `clan_wars` | Regular wars from the perspective of a tracked clan, with the opponent inline |
+| `wars` | `clan_war_participants` | Members of both sides with town hall level and map position |
+| `wars` | `clan_war_attacks` | Attacks of both sides with stars, destruction, order and duration |
+| – | `event_publication` | Spring Modulith event publication registry |
+
+- Tags use the `coc_tag` domain, which only accepts the normalized form
+  (`#` followed by `0289PYLQGRJCUV`).
+- Enumerations are `text` columns with check constraints, stored in
+  `snake_case` (`co_leader`, `in_war`), independent of the API's spelling.
+- Time ranges are half-open: an event ending at 08:00 and the next starting at
+  08:00 do not overlap.
+- Snapshot partitions are named `api_snapshots_<yyyy>_<mm>`. The collector
+  creates upcoming partitions and drops those older than the retention period;
+  there is no default partition, so a missing partition fails loudly instead
+  of collecting rows that block later partitions.
+- `SchemaConventionsIT` checks naming conventions and that every foreign key
+  has an index.
+
 ## Observability
 
 - Logs are structured JSON (Spring Boot structured logging, Elastic Common
@@ -266,3 +298,17 @@ production with manual approval.
   and runtime always use the same jOOQ version, without a third-party Gradle
   plugin. Generated classes form an open Spring Modulith module `jooq` that
   database-accessing modules declare as a dependency.
+- **Decision (2026-12-13): Raw snapshots as lz4-compressed `jsonb`.**
+  PostgreSQL compresses large values itself (TOAST), and lz4 is faster than the
+  default algorithm. Unlike compressing in the application, the payload stays
+  queryable with SQL, which helps when recomputing statistics or investigating
+  data issues. Player responses, the bulk of the data, are large enough to be
+  compressed.
+- **Decision (2026-12-13): Wars are stored per tracked clan.** A war between
+  two tracked clans is stored once for each side. Each row is complete for the
+  clan it belongs to, and the rare duplicate is cheaper than linking both
+  sides. Opponent clans and players are stored inline with tags, because they
+  are usually not tracked.
+- **Decision (2026-12-13): Enumerations as text with check constraints.**
+  Readable in SQL and easier to extend than PostgreSQL enum types: a new value
+  only replaces a check constraint.

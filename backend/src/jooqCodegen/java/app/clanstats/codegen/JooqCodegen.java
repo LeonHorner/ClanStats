@@ -64,6 +64,8 @@ public final class JooqCodegen {
                                 .withGeneratedAnnotationDate(false)
                                 .withNullableAnnotation(true)
                                 .withNullableAnnotationType("org.jspecify.annotations.Nullable")
+                                // Identity and defaulted columns are never null once a row exists.
+                                .withNullableAnnotationOnWriteOnlyNullableTypes(false)
                                 .withNonnullAnnotation(false))
                         .withTarget(new Target()
                                 .withPackageName(packageName)
