@@ -1,4 +1,4 @@
-package app.clanstats.clans;
+package app.clanstats.coc;
 
 import java.util.Locale;
 import java.util.regex.Pattern;

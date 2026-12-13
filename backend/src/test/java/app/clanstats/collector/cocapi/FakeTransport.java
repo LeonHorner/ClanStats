@@ -1,9 +1,8 @@
 package app.clanstats.collector.cocapi;
 
+import app.clanstats.Fixtures;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -53,13 +52,6 @@ final class FakeTransport implements HttpTransport {
     }
 
     static String fixture(String name) {
-        try (var stream = FakeTransport.class.getResourceAsStream("/coc/" + name)) {
-            if (stream == null) {
-                throw new IllegalArgumentException("Unknown fixture " + name);
-            }
-            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return Fixtures.read(name);
     }
 }

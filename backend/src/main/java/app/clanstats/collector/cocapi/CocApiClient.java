@@ -1,6 +1,6 @@
 package app.clanstats.collector.cocapi;
 
-import app.clanstats.clans.Tag;
+import app.clanstats.coc.Tag;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpTimeoutException;
@@ -19,7 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Client for the official Clash of Clans API. Every request waits for a free slot of one of the
  * configured API keys and returns a typed {@link ApiResponse} instead of throwing. Thread-safe.
  */
-public final class CocApiClient {
+public final class CocApiClient implements CocApi {
 
     private static final Logger log = LoggerFactory.getLogger(CocApiClient.class);
 
@@ -48,17 +48,17 @@ public final class CocApiClient {
         this.json = json;
     }
 
-    /** Clan details including the member list. */
+    @Override
     public ApiResponse clan(Tag tag) throws InterruptedException {
         return get("/clans/" + tag.urlEncoded());
     }
 
-    /** Player details including achievements. */
+    @Override
     public ApiResponse player(Tag tag) throws InterruptedException {
         return get("/players/" + tag.urlEncoded());
     }
 
-    /** The clan's current regular war. */
+    @Override
     public ApiResponse currentWar(Tag tag) throws InterruptedException {
         return get("/clans/" + tag.urlEncoded() + "/currentwar");
     }

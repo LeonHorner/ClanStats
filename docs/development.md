@@ -52,6 +52,12 @@ Configuration uses environment variables with local defaults:
 | `CLANSTATS_DB_PASSWORD` | `clanstats` |
 | `CLANSTATS_MANAGEMENT_PORT` | `8081` |
 | `CLANSTATS_COC_API_KEYS` | none: comma-separated Clash of Clans API keys; without keys nothing is collected |
+| `CLANSTATS_TRACKED_CLANS` | none: comma-separated tags of the clans to collect, for example `#2PQ0LY,#8YJ2Q` |
+
+Collection intervals, retries and the snapshot retention are set under
+`clanstats.collector` and `clanstats.snapshots` in `application.yaml`.
+Metrics of the collector (`clanstats_collector_*`, `clanstats_coc_api_*`) are
+exposed on the Prometheus endpoint.
 
 Unit tests (`src/test`) run without Spring, Docker or network (compiling the
 backend uses Docker once to generate the jOOQ classes). Integration

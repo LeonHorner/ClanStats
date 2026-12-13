@@ -1,4 +1,4 @@
-package app.clanstats.clans;
+package app.clanstats.coc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;

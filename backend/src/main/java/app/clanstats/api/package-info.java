@@ -5,7 +5,7 @@
  */
 @ApplicationModule(
         displayName = "API",
-        allowedDependencies = {"clans", "clangames", "wars"})
+        allowedDependencies = {"clans", "clangames", "coc", "wars"})
 @NullMarked
 package app.clanstats.api;
 

@@ -1,0 +1,10 @@
+{
+  "state": "preparation",
+  "teamSize": 2,
+  "attacksPerMember": 2,
+  "preparationStartTime": "20261213T110000.000Z",
+  "startTime": "20261214T110000.000Z",
+  "endTime": "20261215T110000.000Z",
+  "clan": {"tag": "#2PQ0LY", "name": "Example Clan", "badgeUrls": {}, "clanLevel": 12, "attacks": 0, "stars": 0, "destructionPercentage": 0.0, "members": []},
+  "opponent": {"tag": "#YYLQ2", "name": "Opponent Clan", "badgeUrls": {}, "clanLevel": 10, "attacks": 0, "stars": 0, "destructionPercentage": 0.0, "members": []}
+}

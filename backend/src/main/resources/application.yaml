@@ -26,6 +26,29 @@ spring:
       lifecycle-management: start-only
 
 clanstats:
+  # Comma-separated tags of the clans to collect, only from the environment.
+  tracked-clans: ${CLANSTATS_TRACKED_CLANS:}
+  collector:
+    workers: 4
+    idle-poll-interval: 1s
+    lease: 10m
+    clan-interval: 30m
+    player-interval: 6h
+    player-intensive-interval: 15m
+    boundary-margin: 5m
+    war-interval: 15m
+    war-idle-interval: 30m
+    war-end-delay: 1m
+    retry-base: 1m
+    retry-max: 1h
+    maintenance-delay: 5m
+    unavailable-delay: 6h
+    player-job-expiry: 1d
+    # Daily snapshot partition maintenance and job cleanup (UTC).
+    maintenance-cron: "0 17 3 * * *"
+  snapshots:
+    retention-months: 12
+    partitions-ahead: 2
   coc-api:
     base-url: https://api.clashofclans.com/v1
     # Comma-separated API keys, only from the environment. Without keys, nothing is collected.

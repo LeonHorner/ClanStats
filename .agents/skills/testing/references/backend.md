@@ -12,6 +12,13 @@
 `./gradlew build` runs formatting checks, Error Prone with NullAway, both test
 suites and packaging.
 
+## Shared test code
+
+`src/fixtures/java` and `src/fixtures/resources` belong to both test suites:
+synthetic API responses (`coc/*.json`, read with `Fixtures.read`), a
+`MutableClock` and `TestProperties` with the collector defaults. Put helpers
+there only if both suites need them.
+
 ## Unit tests
 
 - Instantiate the unit with `new` and pass collaborators through the

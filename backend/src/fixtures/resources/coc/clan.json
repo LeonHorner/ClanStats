@@ -1,0 +1,18 @@
+{
+  "tag": "#2PQ0LY",
+  "name": "Example Clan",
+  "type": "inviteOnly",
+  "badgeUrls": {
+    "small": "https://example.test/badges/70/example.png",
+    "medium": "https://example.test/badges/200/example.png",
+    "large": "https://example.test/badges/512/example.png"
+  },
+  "clanLevel": 12,
+  "members": 3,
+  "isWarLogPublic": true,
+  "memberList": [
+    {"tag": "#8YJ2Q", "name": "Leader Example", "role": "leader", "townHallLevel": 16, "expLevel": 220, "trophies": 5000},
+    {"tag": "#9CUV", "name": "Co-Leader Example", "role": "coLeader", "townHallLevel": 15, "expLevel": 200, "trophies": 4800},
+    {"tag": "#P2YLQ", "name": "Elder Example", "role": "admin", "townHallLevel": 12, "expLevel": 150, "trophies": 3000}
+  ]
+}
