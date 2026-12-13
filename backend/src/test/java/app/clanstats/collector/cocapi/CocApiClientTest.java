@@ -3,7 +3,7 @@ package app.clanstats.collector.cocapi;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import app.clanstats.MutableClock;
-import app.clanstats.clans.Tag;
+import app.clanstats.coc.Tag;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpTimeoutException;
@@ -21,6 +21,7 @@ class CocApiClientTest {
 
     private static final Instant NOW = Instant.parse("2026-12-13T12:00:00Z");
     private static final Tag TAG = new Tag("#2PQ0LY");
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private final MutableClock clock = new MutableClock(NOW);
     private final FakeTransport transport = new FakeTransport();
@@ -36,7 +37,7 @@ class CocApiClientTest {
                 sleeps::add,
                 clock,
                 Duration.ofSeconds(30),
-                JsonMapper.builder().build());
+                JSON);
     }
 
     @Test

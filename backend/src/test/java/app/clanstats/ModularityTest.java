@@ -22,6 +22,6 @@ class ModularityTest {
     @Test
     void modules_matchTheArchitecture() {
         assertThat(modules.stream().map(ApplicationModule::getIdentifier).map(Object::toString))
-                .containsExactlyInAnyOrder("api", "clangames", "clans", "collector", "jooq", "wars");
+                .containsExactlyInAnyOrder("api", "clangames", "clans", "coc", "collector", "jooq", "wars");
     }
 }

@@ -89,10 +89,16 @@ dependencies {
 
 // Unit tests (src/test): fast, isolated, no Spring context, no database, no network.
 // Integration tests (src/integrationTest): Spring context with PostgreSQL via Testcontainers.
+// Test helpers (src/fixtures/java) and synthetic API responses (src/fixtures/resources) are
+// shared by both suites.
 testing {
     suites {
         named<JvmTestSuite>("test") {
             useJUnitJupiter()
+            sources {
+                java.srcDir("src/fixtures/java")
+                resources.srcDir("src/fixtures/resources")
+            }
             dependencies {
                 implementation(platform(bootBom))
                 implementation(platform(modulithBom))
@@ -111,6 +117,10 @@ testing {
 
         register<JvmTestSuite>("integrationTest") {
             useJUnitJupiter()
+            sources {
+                java.srcDir("src/fixtures/java")
+                resources.srcDir("src/fixtures/resources")
+            }
             dependencies {
                 implementation(project())
                 implementation(platform(bootBom))
@@ -126,6 +136,7 @@ testing {
                 implementation("org.springframework.modulith:spring-modulith-api")
                 implementation("org.springframework.modulith:spring-modulith-events-api")
                 implementation("org.awaitility:awaitility")
+                implementation("io.micrometer:micrometer-core")
             }
             targets.all {
                 testTask.configure {

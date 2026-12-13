@@ -1,0 +1,5 @@
+{
+  "state": "notInWar",
+  "clan": {"tag": "#2PQ0LY", "name": "Example Clan", "badgeUrls": {}, "clanLevel": 12, "attacks": 0, "stars": 0, "destructionPercentage": 0.0},
+  "opponent": {"badgeUrls": {}, "clanLevel": 0, "attacks": 0, "stars": 0, "destructionPercentage": 0.0}
+}

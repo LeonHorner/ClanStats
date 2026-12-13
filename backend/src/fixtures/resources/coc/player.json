@@ -1,0 +1,13 @@
+{
+  "tag": "#8YJ2Q",
+  "name": "Leader Example",
+  "townHallLevel": 16,
+  "expLevel": 220,
+  "trophies": 5000,
+  "role": "leader",
+  "clan": {"tag": "#2PQ0LY", "name": "Example Clan", "clanLevel": 12, "badgeUrls": {"small": "https://example.test/badges/70/example.png"}},
+  "achievements": [
+    {"name": "Gold Grab", "stars": 3, "value": 2000000000, "target": 100000000, "info": "Steal gold", "village": "home"},
+    {"name": "Games Champion", "stars": 3, "value": 152340, "target": 100000, "info": "Earn points in Clan Games", "completionInfo": "Total Clan Games points: 152340", "village": "home"}
+  ]
+}

@@ -42,20 +42,26 @@ independently scaled deployments.
 The backend is structured with Spring Modulith. Each direct subpackage of
 `app.clanstats` is an application module:
 
-| Module | Responsibility |
-|---|---|
-| `clans` | Tracked clans, clans, players and memberships |
-| `collector` | Job queue, scheduling, Clash of Clans API client, raw snapshots |
-| `clangames` | Clan Games events and per-player season results |
-| `wars` | Clan wars, participants and attacks |
-| `api` | HTTP API (`/api/v1`) |
-| `jooq` | Generated database schema classes (open module, no logic) |
+| Module | Responsibility | May depend on |
+|---|---|---|
+| `coc` | Clash of Clans primitives: tags, API timestamps, war states, JSON value helpers | – |
+| `collector` | Job queue, scheduling, Clash of Clans API client, raw snapshots | `coc`, `jooq` |
+| `clans` | Tracked clans, clans, players and memberships | `coc`, `collector`, `jooq` |
+| `clangames` | Clan Games events and per-player season results | `clans`, `coc`, `collector`, `jooq` |
+| `wars` | Clan wars, participants and attacks | `clans`, `coc`, `collector`, `jooq` |
+| `api` | HTTP API (`/api/v1`) | `clans`, `clangames`, `coc`, `wars` |
+| `jooq` | Generated database schema classes (open module, no logic) | – |
 
 - Types directly in a module package form its public interface; subpackages
   (for example `internal`) are private to the module. Allowed dependencies are
   declared per module.
 - A unit test (`ApplicationModules.of(...).verify()`) fails on access to
   another module's internals, on undeclared dependencies and on cycles.
+- The collector is the lowest domain module: it publishes an event for every
+  stored snapshot (`ClanSnapshotStored`, `PlayerSnapshotStored`,
+  `CurrentWarSnapshotStored`) and learns what to collect through interfaces
+  that other modules implement (`CollectionTargets` for the tracked clans,
+  `CollectionCalendar` for periods of intensive collection such as Clan Games).
 - Modules communicate through application events where possible. Events are
   stored in the event publication registry in PostgreSQL until their listeners
   have completed, so a crash does not lose them.
@@ -66,14 +72,17 @@ The external API is the bottleneck, not the backend: Clan Games points are only
 available through each player's lifetime achievement counter, so every tracked
 player needs its own request.
 
-- **Persistent job queue.** Every unit of work (fetch a clan, a player, a war) is
-  a row in a PostgreSQL table with a due time, priority and attempt counter.
+- **Persistent job queue.** Every target (a clan, a player, a clan's current
+  war) has one recurring job in `collector_jobs` with a due time, priority and
+  attempt counter; after each run the job is rescheduled.
   Workers claim jobs with `SELECT … FOR UPDATE SKIP LOCKED`. Jobs survive
-  restarts and deployments, failed jobs are retried with backoff, and several
-  workers never process the same job.
+  restarts and deployments: a claimed job that is not completed within the
+  lease (10 minutes) is claimed again. Failed jobs are retried with
+  exponential backoff, and several workers never process the same job.
 - **Adaptive scheduling.** Polling frequency follows the game calendar: frequent
   during Clan Games and shortly before a war ends, rare otherwise. A player who
-  appears in several tracked clans is fetched once.
+  appears in several tracked clans is fetched once, because jobs are unique per
+  target. Player jobs that no tracked clan requested for a day are removed.
 - **Rate limiting.** A token bucket per API key keeps requests below the limit;
   several keys can share the load. Cache headers returned by the API are
   respected.
@@ -81,8 +90,11 @@ player needs its own request.
   configuration (`CLANSTATS_TRACKED_CLANS`) and synchronizes them into the
   `tracked_clans` table at startup. All collection logic works on the table,
   so later self-service registration only adds an interface.
-- **Raw snapshots.** Every API response is stored compressed before it is
-  processed. Statistics are derived from these snapshots by idempotent
+- **Raw snapshots.** Every API response that describes a resource (200, and
+  403 or 404 for private or missing resources) is stored compressed before it
+  is processed, in the same transaction that publishes the event for its
+  processors. Responses about the API itself (throttling, maintenance, server
+  errors) are counted in metrics instead. Statistics are derived from these snapshots by idempotent
   processors, so a processing bug can be fixed and the affected statistics
   recomputed instead of being lost. Snapshots are kept for 12 months
   (configurable) in monthly partitions; expired partitions are dropped as a
@@ -321,3 +333,18 @@ production with manual approval.
   JDK client needs no additional dependency. API keys are read only from the
   environment, and the default rate of 10 requests per second per key stays
   below the undocumented limit; throttling pauses the affected key.
+- **Decision (2026-12-13): Shared `coc` module and the collector as lowest
+  domain module.** Tags, timestamps and war states are needed by every module;
+  a small module without dependencies avoids cycles. The collector publishes
+  snapshot events and obtains tracked clans and the game calendar through
+  interfaces implemented by the owning modules, so data flows from the
+  collector to the modules that process it, never back.
+- **Decision (2026-12-13): One recurring job per target with a lease.** Unique
+  jobs per type and target fetch shared players once and make job registration
+  idempotent. Rescheduling the same row keeps the table small. A lease instead
+  of a separate recovery step re-claims jobs of crashed workers.
+- **Decision (2026-12-13): Memberships from clan snapshots.** The clans module
+  derives membership history from each clan's member list: a player joins or
+  leaves when the change is first observed, so times are accurate to the clan
+  fetch interval. Snapshots older than the stored data of their clan are
+  ignored, which makes processing independent of event order.

@@ -121,8 +121,10 @@ skill with the result.
 
 ## Test fixtures
 
-- Store synthetic API responses as JSON under `backend/src/test/resources/coc/`,
-  named after endpoint and scenario, for example
+- Store synthetic API responses as JSON under
+  `backend/src/fixtures/resources/coc/` (shared by unit and integration tests,
+  read with `Fixtures.read("clan.json")`), named after endpoint and scenario,
+  for example
   `currentwar-in-war.json`, `player-games-champion-missing.json`.
 - Use invented but valid tags (only characters from `0289PYLQGRJCUV`, for
   example `#2PQ0LY`) and invented names. Never copy real players, clans or API

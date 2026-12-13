@@ -5,7 +5,7 @@
  */
 @ApplicationModule(
         displayName = "Wars",
-        allowedDependencies = {"clans", "collector"})
+        allowedDependencies = {"clans", "coc", "collector", "jooq"})
 @NullMarked
 package app.clanstats.wars;
 
