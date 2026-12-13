@@ -125,10 +125,13 @@ player needs its own request.
 
 ## Observability
 
-- Logs are structured JSON (Spring Boot structured logging) with correlation
-  identifiers for requests and jobs.
+- Logs are structured JSON (Spring Boot structured logging, Elastic Common
+  Schema) with correlation identifiers for requests and jobs. HTTP requests
+  take the identifier from the `X-Correlation-Id` header if it is valid and
+  return it in the response.
 - Metrics are recorded with Micrometer and exposed in Prometheus format on a
-  separate management port that is not routed to the internet.
+  separate management port (default 8081) that is not routed to the internet.
+  Health, liveness and readiness are served only on that port as well.
 - Health checks (liveness and readiness) gate deployments.
 
 ## Frontend
@@ -237,3 +240,18 @@ production with manual approval.
 - **Decision (2026-12-13): Structured logs and metrics from the start.** Built
   into Spring Boot and cheap to add now, costly to retrofit across modules.
 - **Decision (2026-12-13): AGPL-3.0 license.**
+- **Decision (2026-12-13): Event publications are deleted on completion and
+  republished on restart.** Completed publications have no further use, so
+  deleting them keeps the `event_publication` table small; incomplete ones stay
+  until their listener succeeds. Republishing outstanding publications at
+  startup delivers events whose listener failed or was interrupted by a
+  shutdown. This assumes one backend instance per database; running several
+  instances requires revisiting it, because each would republish the same
+  events. Listeners are idempotent either way.
+- **Decision (2026-12-13): Elastic Common Schema for JSON logs and
+  `X-Correlation-Id` for request correlation.** ECS is supported by Spring Boot
+  and common log collectors without custom parsing. A client-supplied
+  correlation identifier is accepted only if it matches a short, safe character
+  set, so it cannot inject content into logs or headers; otherwise a random
+  UUID is used. Distributed tracing was not added because the system has no
+  remote service calls of its own to trace.
