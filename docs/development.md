@@ -74,3 +74,11 @@ Repository administrators can bypass the rules only through a pull request.
 No approving review is required while the project has a single maintainer;
 raise `required_approving_review_count` to 1 when more maintainers join.
 Update the file whenever the ruleset changes.
+
+## Dependency updates
+
+Dependabot proposes weekly grouped minor and patch updates and monthly release
+tooling updates. Framework major versions (Spring Boot, Angular and its
+tooling), TypeScript minor and major versions, and `@types/node` beyond the
+Node.js runtime major version are excluded: they are upgraded deliberately in a
+dedicated pull request, for Angular with `ng update`.
