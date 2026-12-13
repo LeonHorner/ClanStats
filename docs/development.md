@@ -13,6 +13,7 @@ cd backend
 ./gradlew bootRun          # starts PostgreSQL from ../compose.yaml, then the backend
 ./gradlew test             # compile with static analysis, run unit and architecture tests
 ./gradlew integrationTest  # integration tests with PostgreSQL (Docker required)
+./gradlew pitest           # mutation tests of the unit tests
 ./gradlew spotlessApply    # format Java sources
 ./gradlew build            # everything CI checks for the backend
 ```
@@ -59,7 +60,7 @@ Never edit a migration that has been merged to `main`.
 ## Pull requests
 
 See [contributing](../CONTRIBUTING.md). CI runs backend unit tests with static
-analysis, backend integration tests, the frontend lint, format, test and build
+analysis, backend integration tests, backend mutation tests (report only), the frontend lint, format, test and build
 steps, and a secret scan of the full history; the single `ci` check summarizes
 them.
 

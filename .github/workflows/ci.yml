@@ -50,6 +50,32 @@ jobs:
       - name: Run integration tests
         run: ./gradlew integrationTest --no-daemon
 
+  backend-mutation:
+    # Mutation testing of the unit tests. Reported only; no threshold yet.
+    name: Backend mutation tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Run mutation tests
+        run: ./gradlew pitest --no-daemon
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report
+          path: backend/build/reports/pitest/
+          retention-days: 14
+
   frontend:
     name: Frontend
     runs-on: ubuntu-24.04
@@ -95,7 +121,7 @@ jobs:
     # Single required check that summarizes all CI jobs.
     name: ci
     if: always()
-    needs: [backend-unit, backend-integration, frontend, secrets]
+    needs: [backend-unit, backend-integration, backend-mutation, frontend, secrets]
     runs-on: ubuntu-24.04
     steps:
       - name: Require all jobs to succeed

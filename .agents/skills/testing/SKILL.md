@@ -76,6 +76,13 @@ transitions, empty versus full clans, missing optional API fields.
 Use parameterized tests (`@ParameterizedTest`, `it.each`) for tables of
 representatives and boundaries.
 
+## Mutation testing
+
+Coverage only shows which code ran. Mutation testing (PIT, `./gradlew pitest`)
+injects small faults such as `>` instead of `>=` and checks that a test fails.
+A surviving mutant in domain logic usually means a missing boundary test. CI
+publishes the report; inspect it for new code.
+
 ## Readability over reuse (DAMP over DRY)
 
 Tests are not protected by other tests, so they must be obvious. Prefer
