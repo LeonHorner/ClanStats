@@ -143,6 +143,11 @@ player needs its own request.
   random order, production code reads time only through an injected `Clock`
   (checked by ArchUnit), and Error Prone with NullAway turns likely bugs and
   null dereferences into compile errors.
+- **Decision (2026-12-13): Test-driven development for domain logic and bug
+  fixes, measured by mutation testing.** Tests written before the code are
+  derived from the requirements instead of the implementation, and the failing
+  first run proves that a test can detect the missing behavior. PIT mutation
+  testing checks the result objectively, independent of the order of work.
 - **Decision (2026-12-13): Merge pull requests without requiring an up-to-date
   branch.** Requiring up-to-date branches serializes merges and reruns CI for
   every independent change. GitHub's merge queue is not available for

@@ -7,6 +7,7 @@
 | Unit | `src/test/java` | `./gradlew test` | JUnit Jupiter, AssertJ, Mockito, ArchUnit. Random order, parallel. |
 | Integration | `src/integrationTest/java` | `./gradlew integrationTest` | Spring Boot test support, Testcontainers PostgreSQL. Random order, sequential. Requires Docker. |
 | Coverage | – | `./gradlew jacocoTestReport` | Merged report in `build/reports/jacoco/test/`. |
+| Mutation | – | `./gradlew pitest` | PIT on unit tests; report in `build/reports/pitest/`. |
 
 `./gradlew build` runs formatting checks, Error Prone with NullAway, both test
 suites and packaging.

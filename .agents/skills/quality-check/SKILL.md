@@ -15,6 +15,7 @@ affected by the change, and everything before marking a pull request ready.
 | Formatting | `./gradlew spotlessCheck` | `./gradlew spotlessApply` |
 | Compile with Error Prone and NullAway, unit tests, architecture rules | `./gradlew test` | Fix the code; see notes below |
 | Integration tests (needs Docker) | `./gradlew integrationTest` | – |
+| Mutation tests of the unit tests | `./gradlew pitest` | Add or sharpen tests for surviving mutants (report in `build/reports/pitest/`) |
 | Everything | `./gradlew build` | – |
 
 - Compiler warnings fail the build (`-Werror`). Do not suppress a warning

@@ -23,10 +23,20 @@ serves them through a versioned HTTP API and an Angular web application. Read
 
 ## Skills
 
+Use the skills that match the work. Start every issue with
+[implement-issue](.agents/skills/implement-issue/SKILL.md).
+
 | Skill | Use it when |
 |---|---|
-| [testing](.agents/skills/testing/SKILL.md) | adding or changing behavior, writing or reviewing tests |
+| [implement-issue](.agents/skills/implement-issue/SKILL.md) | implementing an issue, feature or bug fix (test-driven workflow and self-review) |
+| [testing](.agents/skills/testing/SKILL.md) | writing or reviewing tests |
 | [quality-check](.agents/skills/quality-check/SKILL.md) | before handing over a commit or pull request, or when CI fails |
+| [coc-domain](.agents/skills/coc-domain/SKILL.md) | working on the Clash of Clans API client, collector, Clan Games or clan wars |
+| [db-migration](.agents/skills/db-migration/SKILL.md) | changing the database schema or stored data |
+
+Skills for API changes, frontend features and operations are added together
+with the first issue of each area. When a convention changes, update its skill
+in the same pull request.
 
 ## Validation
 

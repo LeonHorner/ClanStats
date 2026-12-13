@@ -8,6 +8,7 @@ plugins {
     id("org.springframework.boot") version "4.2.0"
     id("net.ltgt.errorprone") version "5.2.0"
     id("com.diffplug.spotless") version "8.12.0"
+    id("info.solidsoft.pitest") version "1.19.0"
 }
 
 group = "app.clanstats"
@@ -112,6 +113,20 @@ tasks.jacocoTestReport {
         xml.required = true
         html.required = true
     }
+}
+
+// Mutation testing: checks that unit tests detect injected faults, not just execute code.
+pitest {
+    pitestVersion = "1.30.2"
+    junit5PluginVersion = "1.2.3"
+    targetClasses = setOf("app.clanstats.*")
+    excludedClasses = setOf("app.clanstats.ClanStatsApplication")
+    threads = Runtime.getRuntime().availableProcessors()
+    outputFormats = setOf("HTML", "XML")
+    timestampedReports = false
+    failWhenNoMutations = false
+    // Reported only for now; a threshold is introduced once domain code exists.
+    mutationThreshold = 0
 }
 
 spotless {
