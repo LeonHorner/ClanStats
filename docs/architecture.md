@@ -137,4 +137,10 @@ player needs its own request.
 - **Decision (2026-12-13): Angular with server-side rendering for the frontend.**
   Stable release cadence and an integrated toolchain (routing, forms, i18n,
   service worker, testing). SvelteKit was the strongest alternative.
+- **Decision (2026-12-13): Enforce test quality in the build.** Unit and
+  integration tests are separate Gradle test suites, so unit tests cannot use
+  Spring test support, Testcontainers or Docker and stay fast. Tests run in
+  random order, production code reads time only through an injected `Clock`
+  (checked by ArchUnit), and Error Prone with NullAway turns likely bugs and
+  null dereferences into compile errors.
 - **Decision (2026-12-13): AGPL-3.0 license.**

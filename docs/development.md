@@ -10,8 +10,11 @@
 
 ```bash
 cd backend
-./gradlew bootRun   # starts PostgreSQL from ../compose.yaml, then the backend
-./gradlew build     # compiles and runs all tests
+./gradlew bootRun          # starts PostgreSQL from ../compose.yaml, then the backend
+./gradlew test             # compile with static analysis, run unit and architecture tests
+./gradlew integrationTest  # integration tests with PostgreSQL (Docker required)
+./gradlew spotlessApply    # format Java sources
+./gradlew build            # everything CI checks for the backend
 ```
 
 `bootRun` starts the services in `compose.yaml` automatically and leaves them
@@ -26,8 +29,11 @@ Configuration uses environment variables with local defaults:
 | `CLANSTATS_DB_USER` | `clanstats` |
 | `CLANSTATS_DB_PASSWORD` | `clanstats` |
 
-Tests start their own PostgreSQL container through Testcontainers and never use
-network access to the Clash of Clans API.
+Unit tests (`src/test`) run without Spring, Docker or network. Integration
+tests (`src/integrationTest`) start their own PostgreSQL container through
+Testcontainers. No test calls the Clash of Clans API. Compiler warnings,
+Error Prone and NullAway findings fail the build. See the
+[testing skill](../.agents/skills/testing/SKILL.md) for conventions.
 
 ## Frontend
 
@@ -37,9 +43,13 @@ npm ci
 npm start             # development server on http://localhost:4200
 npm run lint
 npm run format:check
-npm run test:ci       # single test run without watch mode
+npm run test:ci       # single test run with coverage
 npm run build         # production build including server-side rendering
 ```
+
+The server-side rendering server only accepts requests for allowed host names.
+For a local run of the production build, start it with
+`NG_ALLOWED_HOSTS=localhost node dist/frontend/server/server.mjs`.
 
 ## Database migrations
 
@@ -48,8 +58,9 @@ Never edit a migration that has been merged to `main`.
 
 ## Pull requests
 
-See [contributing](../CONTRIBUTING.md). CI runs the backend build and the
-frontend lint, format, test and build steps; the single `ci` check summarizes
+See [contributing](../CONTRIBUTING.md). CI runs backend unit tests with static
+analysis, backend integration tests, the frontend lint, format, test and build
+steps, and a secret scan of the full history; the single `ci` check summarizes
 them.
 
 ## Repository settings
