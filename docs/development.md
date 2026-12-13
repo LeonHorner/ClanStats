@@ -61,8 +61,8 @@ Never edit a migration that has been merged to `main`.
 
 See [contributing](../CONTRIBUTING.md). CI runs backend unit tests with static
 analysis, backend integration tests, backend mutation tests (report only), the frontend lint, format, test and build
-steps, a secret scan of the full history and a check of the generated Claude
-Code skill pointers; the single `ci` check summarizes
+steps, a secret scan of the full history, a check of the generated Claude Code
+skill pointers and, for pull requests, a dependency review; the single `ci` check summarizes
 them.
 
 ## Repository settings
@@ -70,8 +70,9 @@ them.
 The `main` branch ruleset is defined in
 [`.github/rulesets/main.json`](../.github/rulesets/main.json) and imported
 through **Settings → Rules → Rulesets → Import a ruleset**. It requires a pull
-request, squash merges, resolved conversations and passing `ci` and `pr-title`
-checks, and blocks force pushes and deletion.
+request, squash merges, resolved conversations, passing `ci` and `pr-title`
+checks and CodeQL code scanning without new security alerts of high or critical
+severity or error-level alerts, and blocks force pushes and deletion.
 Repository administrators can bypass the rules only through a pull request.
 No approving review is required while the project has a single maintainer;
 raise `required_approving_review_count` to 1 when more maintainers join.
@@ -83,6 +84,20 @@ pull requests that pass individually can still conflict semantically; CI runs
 again on every push to `main` to catch this. **A failing `main` has priority
 over all other work:** fix it, or revert the change that broke it, before
 merging anything else. Only commits with a passing `main` CI are deployed.
+
+## Security checks
+
+| Check | Runs | Blocks merging |
+|---|---|---|
+| gitleaks secret scan | every CI run | yes (`ci`) |
+| Dependency review | pull requests | yes (`ci`): new dependencies with high or critical vulnerabilities or AGPL-incompatible licenses (`.github/dependency-review-config.yml`) |
+| CodeQL code scanning | pushes and pull requests | yes (ruleset): new high or critical security alerts and error-level alerts |
+| Secret push protection | every push | rejects pushes that contain known secret formats |
+| Dependabot alerts | continuously | no; alerts are triaged and fixed through Dependabot pull requests |
+
+Dependency review covers npm dependencies through their lock files. Gradle
+dependencies are resolved at build time, so their vulnerabilities are reported
+by Dependabot alerts after merging.
 
 ## Dependency updates
 
