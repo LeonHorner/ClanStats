@@ -69,11 +69,18 @@ The `main` branch ruleset is defined in
 [`.github/rulesets/main.json`](../.github/rulesets/main.json) and imported
 through **Settings → Rules → Rulesets → Import a ruleset**. It requires a pull
 request, squash merges, resolved conversations and passing `ci` and `pr-title`
-checks on an up-to-date branch, and blocks force pushes and deletion.
+checks, and blocks force pushes and deletion.
 Repository administrators can bypass the rules only through a pull request.
 No approving review is required while the project has a single maintainer;
 raise `required_approving_review_count` to 1 when more maintainers join.
 Update the file whenever the ruleset changes.
+
+Pull requests do not have to be up to date with `main` before merging, so
+independent changes merge without repeated branch updates and CI runs. Two
+pull requests that pass individually can still conflict semantically; CI runs
+again on every push to `main` to catch this. **A failing `main` has priority
+over all other work:** fix it, or revert the change that broke it, before
+merging anything else. Only commits with a passing `main` CI are deployed.
 
 ## Dependency updates
 
