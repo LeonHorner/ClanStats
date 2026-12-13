@@ -36,6 +36,12 @@ affected by the change, and everything before marking a pull request ready.
 | Unit tests with coverage | `npm run test:ci` | – |
 | Production build with bundle budget | `npm run build` | Reduce bundle size; never raise the budget without a reason in the pull request |
 
+## Agent skills
+
+| Step | Command | Fix |
+|---|---|---|
+| Claude Code skill pointers | `node tools/sync-claude-skills.mjs --check` | `node tools/sync-claude-skills.mjs` |
+
 ## Secrets
 
 CI scans the full Git history with gitleaks. Never commit credentials, API

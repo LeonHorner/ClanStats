@@ -61,7 +61,8 @@ Never edit a migration that has been merged to `main`.
 
 See [contributing](../CONTRIBUTING.md). CI runs backend unit tests with static
 analysis, backend integration tests, backend mutation tests (report only), the frontend lint, format, test and build
-steps, and a secret scan of the full history; the single `ci` check summarizes
+steps, a secret scan of the full history and a check of the generated Claude
+Code skill pointers; the single `ci` check summarizes
 them.
 
 ## Repository settings

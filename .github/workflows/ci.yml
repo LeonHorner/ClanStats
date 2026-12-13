@@ -117,11 +117,24 @@ jobs:
       - name: Scan the full history
         run: ./gitleaks git . --redact --no-banner --exit-code 1
 
+  agent-skills:
+    name: Agent skill pointers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Check Claude Code skill pointers
+        run: node tools/sync-claude-skills.mjs --check
+
   ci:
     # Single required check that summarizes all CI jobs.
     name: ci
     if: always()
-    needs: [backend-unit, backend-integration, backend-mutation, frontend, secrets]
+    needs: [backend-unit, backend-integration, backend-mutation, frontend, secrets, agent-skills]
     runs-on: ubuntu-24.04
     steps:
       - name: Require all jobs to succeed

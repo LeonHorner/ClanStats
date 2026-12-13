@@ -2,8 +2,11 @@
 
 AGENTS.md is the single instruction file for AI coding agents in this
 repository. Do not add tool-specific instruction files such as CLAUDE.md.
-Shared agent skills live in `.agents/skills/`; `.claude/skills` links to the
-same directory.
+Shared agent skills live in `.agents/skills/` and are edited only there.
+Claude Code discovers skills only in `.claude/skills/`, so that directory holds
+generated pointers: after adding, renaming or removing a skill, or changing its
+`name` or `description`, run `node tools/sync-claude-skills.mjs` and commit the
+result. CI fails when the pointers are out of date.
 
 ## Project overview
 

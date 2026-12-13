@@ -154,4 +154,11 @@ player needs its own request.
   repositories owned by a personal account. CI on `main` catches rare semantic
   conflicts between pull requests, and only commits with a passing `main` CI
   are deployed.
+- **Decision (2026-12-13): Generated skill pointers instead of a symlink.**
+  Codex and Antigravity read skills from `.agents/skills`; Claude Code reads
+  only `.claude/skills`. A symlink is checked out as a plain file on Windows
+  without extra Git and system configuration, so `.claude/skills` contains
+  generated pointers to the shared skills. CI checks them instead of writing
+  them, because writing would require write permissions in pull request
+  workflows.
 - **Decision (2026-12-13): AGPL-3.0 license.**
