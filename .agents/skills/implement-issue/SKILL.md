@@ -8,7 +8,8 @@ description: End-to-end workflow for implementing a ClanStats issue as a pull re
 ## 1. Understand
 
 1. Read the issue, its acceptance criteria, linked issues and open pull requests
-   that touch the same area. Never work directly on `main`.
+   that touch the same area. Check its blocked-by relationships; if a blocking
+   issue is still open, stop and ask. Never work directly on `main`.
 2. Read the skills for the affected area (see the skills table in `AGENTS.md`)
    and the relevant parts of `docs/architecture.md`.
 3. Inspect the current code; do not rely on an issue's description of older

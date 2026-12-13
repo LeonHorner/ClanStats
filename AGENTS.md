@@ -36,9 +36,11 @@ Use the skills that match the work. Start every issue with
 | [quality-check](.agents/skills/quality-check/SKILL.md) | before handing over a commit or pull request, or when CI fails |
 | [coc-domain](.agents/skills/coc-domain/SKILL.md) | working on the Clash of Clans API client, collector, Clan Games or clan wars |
 | [db-migration](.agents/skills/db-migration/SKILL.md) | changing the database schema or stored data |
+| [ux-design](.agents/skills/ux-design/SKILL.md) | building or changing anything users see or interact with |
+| [usability-review](.agents/skills/usability-review/SKILL.md) | reviewing usability and accessibility, before releases or after larger frontend changes |
 
-Skills for API changes, frontend features and operations are added together
-with the first issue of each area. When a convention changes, update its skill
+Skills for API changes, technical frontend conventions and operations are
+added together with the first issue of each area. When a convention changes, update its skill
 in the same pull request.
 
 ## Validation
@@ -75,8 +77,9 @@ in the same pull request.
 
 ## Workflow
 
-1. Read the issue, its acceptance criteria and related open pull requests before
-   editing. Never work directly on `main`.
+1. Read the issue, its acceptance criteria, its blocked-by relationships and
+   related open pull requests before editing. Do not start an issue whose
+   blocking issues are still open unless asked. Never work directly on `main`.
 2. Keep each pull request focused on one coherent change. Do not include
    unrelated cleanup.
 3. Use an English Conventional Commit pull request title describing the
@@ -86,9 +89,11 @@ in the same pull request.
 4. Update documentation together with the behavior it describes.
 5. Merge `main` into a feature branch to update it. Never force-push or rewrite
    published history.
-6. Agents never merge, approve pull requests, start releases or deployments, or
+6. Track dependencies between issues only with GitHub's blocked-by
+   relationships, not as lists in issue bodies.
+7. Agents never merge, approve pull requests, start releases or deployments, or
    change repository settings unless explicitly asked.
-7. If CI fails on `main`, fixing or reverting the breaking change comes before
+8. If CI fails on `main`, fixing or reverting the breaking change comes before
    any other work.
 
 ## Workflow security
