@@ -51,3 +51,15 @@ Never edit a migration that has been merged to `main`.
 See [contributing](../CONTRIBUTING.md). CI runs the backend build and the
 frontend lint, format, test and build steps; the single `ci` check summarizes
 them.
+
+## Repository settings
+
+The `main` branch ruleset is defined in
+[`.github/rulesets/main.json`](../.github/rulesets/main.json) and imported
+through **Settings → Rules → Rulesets → Import a ruleset**. It requires a pull
+request, squash merges, resolved conversations and passing `ci` and `pr-title`
+checks on an up-to-date branch, and blocks force pushes and deletion.
+Repository administrators can bypass the rules only through a pull request.
+No approving review is required while the project has a single maintainer;
+raise `required_approving_review_count` to 1 when more maintainers join.
+Update the file whenever the ruleset changes.
