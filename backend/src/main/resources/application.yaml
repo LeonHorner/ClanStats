@@ -10,20 +10,39 @@ spring:
     password: ${CLANSTATS_DB_PASSWORD:clanstats}
   flyway:
     locations: classpath:db/migration
+  modulith:
+    events:
+      # The table is created by a Flyway migration.
+      jdbc:
+        schema-initialization:
+          enabled: false
+      # Deliver events whose listeners did not complete before a shutdown or crash.
+      republish-outstanding-events-on-restart: true
+      # Completed publications are removed; incomplete ones stay until their listener succeeds.
+      completion-mode: delete
   docker:
     compose:
       file: ../compose.yaml
       lifecycle-management: start-only
+
+logging:
+  structured:
+    format:
+      # JSON log lines (Elastic Common Schema). Entries of the logging context, such as correlationId, are included.
+      console: ecs
 
 server:
   shutdown: graceful
   forward-headers-strategy: framework
 
 management:
+  server:
+    # Health checks and metrics are served on a separate port that is not routed to the internet.
+    port: ${CLANSTATS_MANAGEMENT_PORT:8081}
   endpoints:
     web:
       exposure:
-        include: health
+        include: health, prometheus
   endpoint:
     health:
       probes:

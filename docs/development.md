@@ -19,8 +19,29 @@ cd backend
 ```
 
 `bootRun` starts the services in `compose.yaml` automatically and leaves them
-running. The backend listens on `http://localhost:8080`; health is reported at
-`/actuator/health`.
+running. The backend serves the API on `http://localhost:8080`. Operational
+endpoints are only available on the separate management port
+`http://localhost:8081`, which must not be routed to the internet:
+
+| Endpoint | Purpose |
+|---|---|
+| `/actuator/health` | overall health |
+| `/actuator/health/liveness` | liveness probe (restart the process when down) |
+| `/actuator/health/readiness` | readiness probe (route traffic only when up) |
+| `/actuator/prometheus` | Micrometer metrics in Prometheus format |
+
+Logs are written to standard output as JSON lines in the Elastic Common Schema
+format. Every log entry written while an HTTP request is processed contains a
+`correlationId` field. Clients may send their own identifier in the
+`X-Correlation-Id` header (1–64 characters `A–Z a–z 0–9 . _ -`); otherwise one
+is generated. The identifier is returned in the response header of the same
+name. To read logs locally, pipe them through `jq`, for example
+`./gradlew bootRun | jq -R -r 'fromjson? | .message'`.
+
+The backend is divided into modules (`clans`, `collector`, `clangames`, `wars`,
+`api`); `ModularityTest` checks their boundaries. See
+[architecture](architecture.md#backend-modules) and the
+[backend testing guide](../.agents/skills/testing/references/backend.md#module-boundaries).
 
 Configuration uses environment variables with local defaults:
 
@@ -29,6 +50,7 @@ Configuration uses environment variables with local defaults:
 | `CLANSTATS_DB_URL` | `jdbc:postgresql://localhost:5432/clanstats` |
 | `CLANSTATS_DB_USER` | `clanstats` |
 | `CLANSTATS_DB_PASSWORD` | `clanstats` |
+| `CLANSTATS_MANAGEMENT_PORT` | `8081` |
 
 Unit tests (`src/test`) run without Spring, Docker or network. Integration
 tests (`src/integrationTest`) start their own PostgreSQL container through

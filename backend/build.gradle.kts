@@ -24,9 +24,11 @@ repositories {
 }
 
 val bootBom = SpringBootPlugin.BOM_COORDINATES
+val modulithBom = "org.springframework.modulith:spring-modulith-bom:2.2.0"
 
 dependencies {
     implementation(platform(bootBom))
+    implementation(platform(modulithBom))
     developmentOnly(platform(bootBom))
 
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
@@ -35,7 +37,10 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("org.jspecify:jspecify:1.0.1")
+    implementation("org.springframework.modulith:spring-modulith-starter-core")
+    implementation("org.springframework.modulith:spring-modulith-starter-jdbc")
     runtimeOnly("org.postgresql:postgresql")
+    runtimeOnly("io.micrometer:micrometer-registry-prometheus")
 
     developmentOnly("org.springframework.boot:spring-boot-docker-compose")
 
@@ -51,7 +56,9 @@ testing {
             useJUnitJupiter()
             dependencies {
                 implementation(platform(bootBom))
+                implementation(platform(modulithBom))
                 implementation("org.assertj:assertj-core")
+                implementation("org.springframework.modulith:spring-modulith-core")
                 implementation("org.mockito:mockito-junit-jupiter")
                 implementation("com.tngtech.archunit:archunit-junit5:1.5.1")
             }
@@ -73,7 +80,11 @@ testing {
                 implementation("org.springframework.boot:spring-boot-testcontainers")
                 implementation("org.testcontainers:testcontainers-junit-jupiter")
                 implementation("org.testcontainers:testcontainers-postgresql")
+                implementation(platform(modulithBom))
                 implementation("org.flywaydb:flyway-core")
+                implementation("org.springframework:spring-jdbc")
+                implementation("org.springframework.modulith:spring-modulith-events-api")
+                implementation("org.awaitility:awaitility")
             }
             targets.all {
                 testTask.configure {

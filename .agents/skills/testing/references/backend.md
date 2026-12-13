@@ -33,6 +33,43 @@ suites and packaging.
   test, or run it in a transaction that is rolled back.
 - Use `MockMvcTester` with AssertJ for HTTP assertions.
 
+## Module boundaries
+
+The backend is a Spring Modulith application. Every direct subpackage of
+`app.clanstats` (`clans`, `collector`, `clangames`, `wars`, `api`) is a module;
+types directly in the module package are its public interface, subpackages
+such as `internal` are private. `package-info.java` declares the modules a
+module may depend on. `ModularityTest` (unit test suite) fails on access to
+another module's internal types, on undeclared dependencies and on cycles.
+
+- Put implementation classes in a subpackage and expose only what other
+  modules need.
+- To use another module, add it to `allowedDependencies` only if the
+  dependency matches [architecture](../../../../docs/architecture.md#backend-modules);
+  prefer publishing an event over calling another module.
+- Cross-module events are stored in the event publication registry
+  (`event_publication` table) until their listeners complete. Listeners use
+  `@ApplicationModuleListener`, run asynchronously after the publishing
+  transaction commits and must be idempotent, because an event is delivered
+  again after a restart if its listener did not complete.
+- Test a listener's behavior in a unit test by calling the listener method;
+  test delivery through the registry in an integration test and wait for the
+  asynchronous result with Awaitility.
+
+## Management port and logs in tests
+
+Actuator endpoints (health, liveness, readiness, Prometheus) are only served on
+the management port. Integration tests that call them start the application
+with `webEnvironment = RANDOM_PORT` and `management.server.port=0` and read the
+ports with `@LocalServerPort` and `@LocalManagementPort`. Logs are JSON; use
+`OutputCaptureExtension` to assert log content, for example the
+`correlationId` field.
+
+When a test starts the application itself (`SpringApplicationBuilder`, for
+example to simulate a restart), pass settings as command line arguments
+(`--spring.datasource.url=...`): default properties have a lower precedence
+than `application.yaml`.
+
 ## Architecture rules
 
 `ArchitectureTest` enforces rules that keep the code testable:
