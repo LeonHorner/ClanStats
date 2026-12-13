@@ -25,6 +25,18 @@ spring:
       file: ../compose.yaml
       lifecycle-management: start-only
 
+clanstats:
+  coc-api:
+    base-url: https://api.clashofclans.com/v1
+    # Comma-separated API keys, only from the environment. Without keys, nothing is collected.
+    keys: ${CLANSTATS_COC_API_KEYS:}
+    # The API does not document its limit; stay well below it and slow down on 429 responses.
+    requests-per-second: 10
+    burst: 10
+    connect-timeout: 5s
+    request-timeout: 10s
+    throttle-backoff: 30s
+
 logging:
   structured:
     format:

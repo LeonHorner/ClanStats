@@ -16,8 +16,26 @@ skill with the result.
   `Authorization: Bearer <api key>`.
 - API keys are bound to allowed source IP addresses. Each environment needs its
   own keys. A developer account can hold several keys **(verify: up to 10)**.
-- Keys are configuration secrets: read them from the environment, never log or
-  commit them.
+- Keys are configuration secrets. ClanStats reads them only from the
+  `CLANSTATS_COC_API_KEYS` environment variable (comma-separated); `ApiKey` and
+  `CocApiProperties` never print them. Without keys, no client is created and
+  nothing is collected.
+
+## Client
+
+`app.clanstats.collector.cocapi.CocApiClient` is the only way to call the API.
+
+- Every request waits for a slot from `ApiKeyPool`: one token bucket per key
+  (`clanstats.coc-api.requests-per-second`, `burst`), using the key that is
+  available first.
+- Results are typed (`ApiResponse`): `Success`, `NotFound`, `AccessDenied`,
+  `InvalidKey`, `Throttled`, `Maintenance`, `ServerError`, `BadRequest`,
+  `Timeout`, `NetworkError`. The client never throws for API or network
+  failures; callers decide about retries.
+- A 429 pauses the key for `Retry-After` seconds or
+  `clanstats.coc-api.throttle-backoff`.
+- Unit-test callers with a fake `HttpTransport` and synthetic fixtures; never
+  call the real API from tests.
 
 ## Identifiers
 
@@ -43,12 +61,14 @@ skill with the result.
 
 - Timestamps use the compact format `yyyyMMdd'T'HHmmss.SSS'Z'` in UTC, for
   example `20261213T180000.000Z`. Parse them into `Instant`.
-- Error responses carry a JSON body with `reason` and `message`.
+- Error responses carry a JSON body `ClientError` with `reason`, `message`,
+  `type` and `detail` (official schema); the client uses `reason` and
+  `message`.
 
 | Status | Meaning | Handling |
 |---|---|---|
 | 400 | Invalid request | Bug: do not retry |
-| 403 | Invalid key, wrong source IP, or the resource is private (for example a private war log) | Distinguish by `reason`; key problems alert, private data is a normal state |
+| 403 | Invalid key, wrong source IP, or the resource is private (for example a private war log) | `reason` `accessDenied.invalidIp` or a `message` starting with `Invalid authorization` means a key problem (`InvalidKey`, alert); other 403 responses are private data (`AccessDenied`), a normal state **(verify the reason values)** |
 | 404 | Unknown tag | Mark the target as not found; do not retry quickly |
 | 429 | Throttled | Back off and reduce the request rate |
 | 500 | Server error | Retry with backoff |
@@ -58,13 +78,23 @@ skill with the result.
 
 - The API does not document a request rate limit. Use a token bucket per key
   with a configurable rate and treat every 429 as a signal to slow down.
-- Responses carry `Cache-Control: max-age`. Requesting the same resource again
+- Responses carry `Cache-Control: max-age` **(verify; the official schema
+  documents no response headers)**. Requesting the same resource again
   before it expires returns the same data; schedule the next fetch no earlier
   than the cache expiry.
 
 ## Clan wars
 
-- `currentwar.state` is one of `notInWar`, `preparation`, `inWar`, `warEnded`.
+- `currentwar.state` is one of `notInWar`, `preparation`, `inWar`, `warEnded`
+  in observed responses. The official schema lists upper-case values instead
+  (`NOT_IN_WAR`, `IN_MATCHMAKING`, `ENTER_WAR`, `MATCHED`, `PREPARATION`,
+  `WAR`, `IN_WAR`, `ENDED`, `CLAN_NOT_FOUND`, `ACCESS_DENIED`). Parse states
+  case-insensitively and ignoring underscores, accept both spellings and treat
+  unknown values as "no war data" **(verify)**. The same applies to member
+  roles: observed `member`, `admin` (elder), `coLeader`, `leader`; schema
+  `MEMBER`, `ADMIN`, `COLEADER`, `LEADER`, `NOT_MEMBER`.
+- The schema types a war clan's `destructionPercentage` as a float and an
+  attack's as an integer; read both as decimals.
 - Wars carry `preparationStartTime`, `startTime` and `endTime`, the team size,
   and for both clans their members and attacks (attacker, defender, stars,
   destruction percentage, order, duration).
@@ -77,7 +107,10 @@ skill with the result.
 ## Clan Games
 
 - Points are not exposed directly. The player achievement `Games Champion`
-  holds the lifetime total of Clan Games points; season points are the
+  holds the lifetime total of Clan Games points in `value`. The official
+  schema types achievement names as localized objects; observed responses
+  contain plain strings. Match the name as a string and treat other shapes as
+  missing data **(verify)**. Season points are the
   difference between observations inside the Clan Games window.
 - The first valid observation of a player only sets the baseline. Missing or
   malformed achievement data never counts as zero.

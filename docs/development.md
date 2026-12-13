@@ -51,6 +51,7 @@ Configuration uses environment variables with local defaults:
 | `CLANSTATS_DB_USER` | `clanstats` |
 | `CLANSTATS_DB_PASSWORD` | `clanstats` |
 | `CLANSTATS_MANAGEMENT_PORT` | `8081` |
+| `CLANSTATS_COC_API_KEYS` | none: comma-separated Clash of Clans API keys; without keys nothing is collected |
 
 Unit tests (`src/test`) run without Spring, Docker or network (compiling the
 backend uses Docker once to generate the jOOQ classes). Integration

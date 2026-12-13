@@ -312,3 +312,12 @@ production with manual approval.
 - **Decision (2026-12-13): Enumerations as text with check constraints.**
   Readable in SQL and easier to extend than PostgreSQL enum types: a new value
   only replaces a check constraint.
+- **Decision (2026-12-13): Clash of Clans API client with typed results on the
+  JDK HTTP client.** The client returns one result type per outcome (success,
+  not found, access denied, invalid key, throttled, maintenance, server error,
+  bad request, timeout, network error) instead of throwing, so the collector
+  handles every case explicitly. HTTP is behind a small interface, which keeps
+  the rate limiting and response handling unit-testable without a server. The
+  JDK client needs no additional dependency. API keys are read only from the
+  environment, and the default rate of 10 requests per second per key stays
+  below the undocumented limit; throttling pauses the affected key.
