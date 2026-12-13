@@ -99,18 +99,25 @@ player needs its own request.
 
 ## Deployment
 
-- GitHub Actions builds immutable, versioned container images for backend and
-  frontend and publishes them to the GitHub Container Registry.
-- The production host runs Docker Compose with PostgreSQL, backend, frontend and
-  an internal router. It builds nothing and holds no source code.
-- TLS terminates at an upstream reverse proxy. The host is reachable only
-  through a private Headscale network; administrative SSH goes through a jump
-  host.
-- Deployments run from a protected `production` environment that requires
-  manual approval, create a database backup first and succeed only after health
-  checks pass.
-- Runtime secrets (database credentials, Clash of Clans API keys) exist only on
-  the production host.
+ClanStats is delivered continuously: every change on `main` is deployed to a
+staging environment automatically, and a tested release is promoted to
+production with manual approval.
+
+- GitHub Actions builds immutable container images for backend and frontend
+  once per commit and publishes them to the GitHub Container Registry.
+  Production runs exactly the image that was tested on staging.
+- Each environment runs Docker Compose with PostgreSQL, backend, frontend and
+  an internal router. Hosts build nothing and hold no source code.
+- TLS terminates at an upstream reverse proxy. Hosts are not reachable directly
+  from the internet.
+- Deployments run through the protected GitHub environments `staging` and
+  `production`; production requires manual approval. A deployment creates a
+  database backup first and succeeds only after health checks pass.
+- Everything specific to a particular installation (host addresses, network
+  access, credentials, monitoring and backup locations) is configured through
+  environment secrets and on the hosts, never in this repository. Runtime
+  secrets such as database credentials and Clash of Clans API keys exist only
+  on the hosts.
 
 ## Decisions
 
@@ -161,4 +168,9 @@ player needs its own request.
   generated pointers to the shared skills. CI checks them instead of writing
   them, because writing would require write permissions in pull request
   workflows.
+- **Decision (2026-12-13): Installation-specific configuration stays outside
+  the repository.** The repository describes how to build, test, deploy and
+  operate ClanStats in general; the configuration of a specific installation
+  is kept in environment secrets, on the hosts and in separate private
+  configuration.
 - **Decision (2026-12-13): AGPL-3.0 license.**
