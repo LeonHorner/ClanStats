@@ -1,0 +1,51 @@
+---
+name: quality-check
+description: Run the same checks as CI locally and fix their findings before committing or opening a pull request in ClanStats. Use before every commit that is handed over, when CI fails, or when formatting, lint, static-analysis (Error Prone, NullAway, ArchUnit) or secret-scan findings need to be resolved.
+---
+
+# Quality check
+
+CI is the reference; these commands reproduce it locally. Run the parts
+affected by the change, and everything before marking a pull request ready.
+
+## Backend (`backend/`)
+
+| Step | Command | Fix |
+|---|---|---|
+| Formatting | `./gradlew spotlessCheck` | `./gradlew spotlessApply` |
+| Compile with Error Prone and NullAway, unit tests, architecture rules | `./gradlew test` | Fix the code; see notes below |
+| Integration tests (needs Docker) | `./gradlew integrationTest` | – |
+| Everything | `./gradlew build` | – |
+
+- Compiler warnings fail the build (`-Werror`). Do not suppress a warning
+  without a comment explaining why the code is correct.
+- NullAway findings mean a possible null dereference: add a null check, make
+  the value non-null by construction, or annotate with `@Nullable` where null
+  is a valid state.
+- ArchUnit failures describe a broken architecture rule; change the code, not
+  the rule. Changing a rule needs a reason in the pull request.
+
+## Frontend (`frontend/`)
+
+| Step | Command | Fix |
+|---|---|---|
+| Install | `npm ci` | – |
+| Lint | `npm run lint` | `npx ng lint --fix` for auto-fixable rules |
+| Formatting | `npm run format:check` | `npx prettier --write .` |
+| Unit tests with coverage | `npm run test:ci` | – |
+| Production build with bundle budget | `npm run build` | Reduce bundle size; never raise the budget without a reason in the pull request |
+
+## Secrets
+
+CI scans the full Git history with gitleaks. Never commit credentials, API
+keys, tokens, `.env` files, database dumps or real player data. If a secret was
+committed, stop and report it: it must be revoked, and removing it from history
+needs maintainer action.
+
+## Rules
+
+- Never claim a check passed without running it. If a check cannot run locally
+  (for example no Docker), say so and rely on CI.
+- Never disable, skip or weaken a check, test or rule to get a green build.
+- Never raise thresholds or budgets, or add suppressions, as a side effect of
+  another change.

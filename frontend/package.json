@@ -9,7 +9,7 @@
     "test": "ng test",
     "serve:ssr:frontend": "node dist/frontend/server/server.mjs",
     "lint": "ng lint",
-    "test:ci": "ng test --watch=false",
+    "test:ci": "ng test --watch=false --coverage",
     "format:check": "prettier --check ."
   },
   "private": true,
@@ -34,6 +34,7 @@
     "@eslint/js": "^10.0.1",
     "@types/express": "^5.0.1",
     "@types/node": "^22.12.0",
+    "@vitest/coverage-v8": "5.1.2",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
     "jsdom": "^31.0.0",

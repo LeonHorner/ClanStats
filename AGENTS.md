@@ -2,6 +2,8 @@
 
 AGENTS.md is the single instruction file for AI coding agents in this
 repository. Do not add tool-specific instruction files such as CLAUDE.md.
+Shared agent skills live in `.agents/skills/`; `.claude/skills` links to the
+same directory.
 
 ## Project overview
 
@@ -19,11 +21,21 @@ serves them through a versioned HTTP API and an Angular web application. Read
 - `docs/`: architecture, development and release documentation.
 - `compose.yaml`: local development services.
 
+## Skills
+
+| Skill | Use it when |
+|---|---|
+| [testing](.agents/skills/testing/SKILL.md) | adding or changing behavior, writing or reviewing tests |
+| [quality-check](.agents/skills/quality-check/SKILL.md) | before handing over a commit or pull request, or when CI fails |
+
 ## Validation
 
-- Backend: `./gradlew build` in `backend/`.
+- Backend: `./gradlew build` in `backend/` (formatting, Error Prone with
+  NullAway, unit tests, architecture rules, integration tests).
 - Frontend: `npm run lint`, `npm run format:check`, `npm run test:ci` and
   `npm run build` in `frontend/`.
+- The [quality-check skill](.agents/skills/quality-check/SKILL.md) lists every
+  command and how to fix findings.
 - Never claim that a check passed without running it. Report checks that could
   not run and why.
 
@@ -33,8 +45,11 @@ serves them through a versioned HTTP API and an Angular web application. Read
   commit messages, pull requests and maintainer-authored issues. User-facing
   text is translated in the frontend.
 - Keep the project small. Add structure only for a concrete, current need.
-- Add tests for changed behavior. Unit tests never call the Clash of Clans API;
-  use synthetic responses and identifiers.
+- Add tests for changed behavior following the
+  [testing skill](.agents/skills/testing/SKILL.md). Unit tests never call the
+  Clash of Clans API; use synthetic responses and identifiers.
+- Production code obtains the current time only from an injected
+  `java.time.Clock`.
 - Schema changes only through new Flyway migrations. Never edit a merged
   migration.
 - API changes follow the rules in [architecture](docs/architecture.md#http-api):
@@ -59,6 +74,25 @@ serves them through a versioned HTTP API and an Angular web application. Read
    published history.
 6. Agents never merge, approve pull requests, start releases or deployments, or
    change repository settings unless explicitly asked.
+
+## Workflow security
+
+The repository is public: anyone can open a pull request from a fork, and
+workflow logs are public.
+
+- Never use `pull_request_target`, or `workflow_run` with code from a pull
+  request. Pull request workflows run with a read-only token and without
+  secrets, and must stay that way.
+- Never use self-hosted runners.
+- Declare minimal `permissions` per workflow and job. Pin third-party actions
+  to a full commit SHA with the version in a comment.
+- Pass untrusted values (pull request titles, branch names, issue text) to
+  scripts through environment variables, never by expanding `${{ }}` inside
+  `run` scripts.
+- Deployments run only from `main` through the protected `staging` and
+  `production` environments. Server addresses, credentials and other
+  environment-specific values are environment secrets; never print them, and
+  do not use `set -x` in deployment scripts.
 
 ## Public repository
 
