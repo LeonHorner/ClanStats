@@ -1,6 +1,7 @@
 package app.clanstats.clangames.internal;
 
 import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_OBSERVATIONS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGET_TOWN_HALLS;
@@ -175,7 +176,36 @@ class ClanGamesRepository {
                 .execute();
     }
 
+    /**
+     * Stores an observed counter value of a player during an event, unless the latest earlier
+     * observation already had that value.
+     */
+    void addObservation(long eventId, long playerId, Observation observation) {
+        Long previous = dsl.select(CLAN_GAMES_OBSERVATIONS.VALUE)
+                .from(CLAN_GAMES_OBSERVATIONS)
+                .where(CLAN_GAMES_OBSERVATIONS.EVENT_ID.eq(eventId))
+                .and(CLAN_GAMES_OBSERVATIONS.PLAYER_ID.eq(playerId))
+                .and(CLAN_GAMES_OBSERVATIONS.OBSERVED_AT.le(utc(observation.at())))
+                .orderBy(CLAN_GAMES_OBSERVATIONS.OBSERVED_AT.desc())
+                .limit(1)
+                .fetchOne(CLAN_GAMES_OBSERVATIONS.VALUE);
+        if (previous != null && previous == observation.value()) {
+            return;
+        }
+        dsl.insertInto(CLAN_GAMES_OBSERVATIONS)
+                .set(CLAN_GAMES_OBSERVATIONS.EVENT_ID, eventId)
+                .set(CLAN_GAMES_OBSERVATIONS.PLAYER_ID, playerId)
+                .set(CLAN_GAMES_OBSERVATIONS.OBSERVED_AT, utc(observation.at()))
+                .set(CLAN_GAMES_OBSERVATIONS.VALUE, observation.value())
+                .onConflictDoNothing()
+                .execute();
+    }
+
+    /** Deletes the results and observations of an event. */
     int deleteResults(long eventId) {
+        dsl.deleteFrom(CLAN_GAMES_OBSERVATIONS)
+                .where(CLAN_GAMES_OBSERVATIONS.EVENT_ID.eq(eventId))
+                .execute();
         return dsl.deleteFrom(CLAN_GAMES_RESULTS)
                 .where(CLAN_GAMES_RESULTS.EVENT_ID.eq(eventId))
                 .execute();

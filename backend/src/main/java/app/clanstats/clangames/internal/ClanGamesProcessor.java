@@ -115,6 +115,9 @@ class ClanGamesProcessor {
             log.debug("Skipping Clan Games observation of a player without clan");
             return;
         }
+        if (assignment.phase() == ClanGamesRules.Phase.COUNTING) {
+            repository.addObservation(event.id(), playerId, observation);
+        }
         // The Town Hall level at the baseline decides the player's target.
         @Nullable
         Integer baselineTownHall = merged.get().baseline().equals(observation)

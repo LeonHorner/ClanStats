@@ -1,6 +1,46 @@
 {
   "components" : {
     "schemas" : {
+      "ClanGamesDayResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "end" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "points" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "start" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "day", "end", "points", "start" ],
+        "type" : "object"
+      },
+      "ClanGamesDaysResponse" : {
+        "properties" : {
+          "days" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ClanGamesDayResponse"
+            },
+            "type" : "array"
+          },
+          "players" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ClanGamesPlayerDaysResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "days", "players" ],
+        "type" : "object"
+      },
       "ClanGamesEventResponse" : {
         "properties" : {
           "end" : {
@@ -17,6 +57,25 @@
           }
         },
         "required" : [ "end", "pointsCap", "start" ],
+        "type" : "object"
+      },
+      "ClanGamesPlayerDaysResponse" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "pointsPerDay" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "tag" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "pointsPerDay", "tag" ],
         "type" : "object"
       },
       "ClanGamesResultResponse" : {
@@ -224,6 +283,13 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "pointsPerDay" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
           "reachedCap" : {
             "type" : "boolean"
           },
@@ -240,7 +306,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "clanName", "clanTag", "end", "points", "pointsCap", "reachedCap", "start" ],
+        "required" : [ "clanName", "clanTag", "end", "points", "pointsCap", "pointsPerDay", "reachedCap", "start" ],
         "type" : "object"
       },
       "PlayerClanResponse" : {
@@ -735,6 +801,63 @@
           }
         },
         "summary" : "Clan Games results of a clan",
+        "tags" : [ "Clan Games" ]
+      }
+    },
+    "/api/v1/clans/{tag}/clan-games/{start}/days" : {
+      "get" : {
+        "description" : "Points per event day of the clan and of each player, players by points.",
+        "operationId" : "clanDays",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Start of the event (ISO 8601, UTC)",
+          "in" : "path",
+          "name" : "start",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClanGamesDaysResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan Games points per day of a clan",
         "tags" : [ "Clan Games" ]
       }
     },

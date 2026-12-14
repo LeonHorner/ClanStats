@@ -2,6 +2,7 @@ package app.clanstats.api.internal;
 
 import static app.clanstats.jooq.Tables.CLANS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_OBSERVATIONS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGET_TOWN_HALLS;
@@ -46,6 +47,7 @@ final class ApiTestData {
         dsl.deleteFrom(CLAN_WAR_ATTACKS).execute();
         dsl.deleteFrom(CLAN_WAR_PARTICIPANTS).execute();
         dsl.deleteFrom(CLAN_WARS).execute();
+        dsl.deleteFrom(CLAN_GAMES_OBSERVATIONS).execute();
         dsl.deleteFrom(CLAN_GAMES_RESULTS).execute();
         dsl.deleteFrom(CLAN_GAMES_EVENTS).execute();
         dsl.deleteFrom(CLAN_GAMES_TARGETS).execute();
@@ -124,6 +126,22 @@ final class ApiTestData {
                 .set(CLAN_GAMES_TARGET_TOWN_HALLS.TARGET_ID, id)
                 .set(CLAN_GAMES_TARGET_TOWN_HALLS.FROM_LEVEL, fromTownHall)
                 .set(CLAN_GAMES_TARGET_TOWN_HALLS.POINTS, townHallPoints)
+                .execute();
+    }
+
+    /** Adds an observation of the player's counter, {@code gained} points above the seeded baseline. */
+    void observation(String playerTag, Instant eventStart, long hoursAfterStart, long gained) {
+        dsl.insertInto(CLAN_GAMES_OBSERVATIONS)
+                .set(
+                        CLAN_GAMES_OBSERVATIONS.EVENT_ID,
+                        dsl.select(CLAN_GAMES_EVENTS.ID)
+                                .from(CLAN_GAMES_EVENTS)
+                                .where(CLAN_GAMES_EVENTS.STARTS_AT.eq(utc(eventStart))))
+                .set(
+                        CLAN_GAMES_OBSERVATIONS.PLAYER_ID,
+                        dsl.select(PLAYERS.ID).from(PLAYERS).where(PLAYERS.TAG.eq(playerTag)))
+                .set(CLAN_GAMES_OBSERVATIONS.OBSERVED_AT, utc(eventStart.plusSeconds(hoursAfterStart * 3_600)))
+                .set(CLAN_GAMES_OBSERVATIONS.VALUE, 100_000L + gained)
                 .execute();
     }
 

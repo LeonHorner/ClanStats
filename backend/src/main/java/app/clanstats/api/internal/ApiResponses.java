@@ -61,7 +61,16 @@ final class ApiResponses {
             @Nullable Integer target,
 
             @Schema(allowableValues = {"reached", "missed", "in_progress", "joined_late"}) @Nullable
-            String targetStatus) {}
+            String targetStatus,
+
+            List<Integer> pointsPerDay) {}
+
+    /** An event day: day 1 starts with the event, each day lasts 24 hours or until the event ends. */
+    record ClanGamesDayResponse(int day, Instant start, Instant end, long points) {}
+
+    record ClanGamesPlayerDaysResponse(String tag, String name, List<Integer> pointsPerDay) {}
+
+    record ClanGamesDaysResponse(List<ClanGamesDayResponse> days, List<ClanGamesPlayerDaysResponse> players) {}
 
     record WarTeamResponse(
             String tag, String name, @Nullable String badgeUrl, int stars, double destruction) {}
