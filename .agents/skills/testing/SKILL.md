@@ -27,8 +27,10 @@ split: unit tests cannot depend on Spring test support or Testcontainers.
 - **Fast:** a unit test finishes in milliseconds. The backend build reports unit
   tests slower than 500 ms; make them faster or move them to integration tests.
 - **Independent:** tests run in random order (and backend unit tests in
-  parallel). Never rely on another test's side effects or on shared mutable
-  state. Each integration test creates and cleans up its own data.
+  parallel). A test must never be influenced by another test, before or
+  after it: each test starts from a known state that it sets up itself and
+  never relies on what other tests left behind or cleaned up. Nothing runs in
+  the background of a test that the test does not drive itself.
 - **Repeatable:** same result on every machine and at every time.
   - Never read the current time directly. Production code receives a
     `java.time.Clock`; tests pass `Clock.fixed(...)`. An architecture test
@@ -43,10 +45,8 @@ split: unit tests cannot depend on Spring test support or Testcontainers.
     test thread, and processing by calling the processor directly. Awaitility
     is only for genuinely asynchronous processes, and driving them directly is
     preferred.
-  - Spring contexts that start background work (the collector workers) are
-    closed after their test class (`@DirtiesContext`), so they cannot change
-    the shared database while other classes run. Reset shared data with
-    `TestDatabase`, which also removes what other modules derived from it.
+  - Background work such as the collector workers is driven by the test
+    itself, never left running in a context that later tests reuse.
   - Random values only with a fixed seed.
 - **Self-validating:** a test passes or fails through assertions, never through
   log output that someone has to read.
