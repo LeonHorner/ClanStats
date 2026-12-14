@@ -48,6 +48,8 @@ clanstats:
     maintenance-delay: 5m
     unavailable-delay: 6h
     player-job-expiry: 1d
+    raid-interval: 1h
+    raid-idle-interval: 6h
     # Daily snapshot partition maintenance and job cleanup (UTC).
     maintenance-cron: "0 17 3 * * *"
   clan-games:

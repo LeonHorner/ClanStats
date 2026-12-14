@@ -460,6 +460,21 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "PageRaidWeekendResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RaidWeekendResponse"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "PageWarResponse" : {
         "properties" : {
           "items" : {
@@ -632,6 +647,105 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "RaidMemberResponse" : {
+        "properties" : {
+          "attackLimit" : {
+            "description" : "Attacks available, including bonus attacks",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "attacks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "capitalLoot" : {
+            "description" : "Capital gold looted",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          },
+          "unusedAttacks" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attackLimit", "attacks", "capitalLoot", "name", "tag", "unusedAttacks" ],
+        "type" : "object"
+      },
+      "RaidWeekendDetailsResponse" : {
+        "properties" : {
+          "members" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RaidMemberResponse"
+            },
+            "type" : "array"
+          },
+          "weekend" : {
+            "$ref" : "#/components/schemas/RaidWeekendResponse"
+          }
+        },
+        "required" : [ "members", "weekend" ],
+        "type" : "object"
+      },
+      "RaidWeekendResponse" : {
+        "properties" : {
+          "attackers" : {
+            "description" : "Members who attacked",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "capitalTotalLoot" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "defensiveReward" : {
+            "description" : "Null while the weekend is ongoing",
+            "format" : "int32",
+            "type" : [ "null", "integer" ]
+          },
+          "endTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "enemyDistrictsDestroyed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "offensiveReward" : {
+            "description" : "Null while the weekend is ongoing",
+            "format" : "int32",
+            "type" : [ "null", "integer" ]
+          },
+          "raidsCompleted" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "startTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "ongoing", "ended" ],
+            "type" : "string"
+          },
+          "totalAttacks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "unusedAttacks" : {
+            "description" : "Attacks still open (ongoing) or left unused (ended), including members who did not attack",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attackers", "capitalTotalLoot", "endTime", "enemyDistrictsDestroyed", "raidsCompleted", "startTime", "state", "totalAttacks", "unusedAttacks" ],
         "type" : "object"
       },
       "WarAttackResponse" : {
@@ -1353,6 +1467,127 @@
         },
         "summary" : "Current members",
         "tags" : [ "Clans" ]
+      }
+    },
+    "/api/v1/clans/{tag}/raid-weekends" : {
+      "get" : {
+        "description" : "Clan Capital Raid Weekends with totals and unused attacks, newest first; paged by limit and cursor.",
+        "operationId" : "raidWeekends",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageRaidWeekendResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Raid Weekends of a clan",
+        "tags" : [ "Raid Weekends" ]
+      }
+    },
+    "/api/v1/clans/{tag}/raid-weekends/{startTime}" : {
+      "get" : {
+        "description" : "A Raid Weekend with every member: attacks, unused attacks and capital gold looted. Members who did not attack are included with all attacks unused.",
+        "operationId" : "raidWeekend",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Start of the weekend (ISO 8601, UTC)",
+          "in" : "path",
+          "name" : "startTime",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RaidWeekendDetailsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Raid Weekend details",
+        "tags" : [ "Raid Weekends" ]
       }
     },
     "/api/v1/clans/{tag}/war-league" : {

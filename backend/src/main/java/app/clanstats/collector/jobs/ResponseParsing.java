@@ -54,6 +54,19 @@ final class ResponseParsing {
         return tags;
     }
 
+    /**
+     * Whether the newest Raid Weekend in a response is ongoing, and when it ends. The response lists
+     * weekends newest first in {@code items} (observed) or as a plain array (official schema).
+     */
+    static RaidStatus raidStatus(JsonNode raids) {
+        JsonNode latest = raids.isArray() ? raids.path(0) : raids.path("items").path(0);
+        boolean ongoing = JsonValues.string(latest.path("state"))
+                .filter("ongoing"::equalsIgnoreCase)
+                .isPresent();
+        return new RaidStatus(
+                ongoing, JsonValues.timestamp(latest.path("endTime")).orElse(null));
+    }
+
     /** State and times of a current war response. */
     static WarStatus warStatus(JsonNode war) {
         return new WarStatus(

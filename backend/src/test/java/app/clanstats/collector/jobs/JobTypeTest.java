@@ -19,7 +19,7 @@ class JobTypeTest {
     void storedValues_matchTheDatabaseConstraint() {
         assertThat(JobType.values())
                 .extracting(JobType::value)
-                .containsExactly("current_war", "league_war", "league_group", "clan", "player");
+                .containsExactly("current_war", "league_war", "league_group", "clan", "capital_raids", "player");
     }
 
     @Test
@@ -27,7 +27,8 @@ class JobTypeTest {
         assertThat(JobType.LEAGUE_WAR.priority()).isEqualTo(JobType.CURRENT_WAR.priority());
         assertThat(JobType.CURRENT_WAR.priority()).isGreaterThan(JobType.LEAGUE_GROUP.priority());
         assertThat(JobType.LEAGUE_GROUP.priority()).isGreaterThan(JobType.CLAN.priority());
-        assertThat(JobType.CLAN.priority()).isGreaterThan(JobType.PLAYER.priority());
+        assertThat(JobType.CLAN.priority()).isGreaterThan(JobType.CAPITAL_RAIDS.priority());
+        assertThat(JobType.CAPITAL_RAIDS.priority()).isGreaterThan(JobType.PLAYER.priority());
         assertThat(JobType.PLAYER.priority()).isPositive();
     }
 

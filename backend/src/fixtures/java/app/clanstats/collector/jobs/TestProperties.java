@@ -23,6 +23,8 @@ public final class TestProperties {
                 Duration.ofHours(1),
                 Duration.ofMinutes(5),
                 Duration.ofHours(6),
-                Duration.ofDays(1));
+                Duration.ofDays(1),
+                Duration.ofHours(1),
+                Duration.ofHours(6));
     }
 }

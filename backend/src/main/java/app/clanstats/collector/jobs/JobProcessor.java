@@ -2,6 +2,7 @@ package app.clanstats.collector.jobs;
 
 import app.clanstats.coc.Tag;
 import app.clanstats.coc.WarState;
+import app.clanstats.collector.CapitalRaidsSnapshotStored;
 import app.clanstats.collector.ClanSnapshotStored;
 import app.clanstats.collector.CurrentWarSnapshotStored;
 import app.clanstats.collector.LeagueGroupSnapshotStored;
@@ -87,6 +88,7 @@ final class JobProcessor {
             case CURRENT_WAR -> api.currentWar(job.target());
             case LEAGUE_GROUP -> api.leagueGroup(job.target());
             case LEAGUE_WAR -> api.leagueWar(job.target());
+            case CAPITAL_RAIDS -> api.capitalRaids(job.target());
         };
     }
 
@@ -138,6 +140,11 @@ final class JobProcessor {
                 events.publishEvent(
                         new LeagueGroupSnapshotStored(snapshotId, job.target(), success.fetchedAt(), success.body()));
                 yield scheduling.nextLeagueGroupFetch(now, ResponseParsing.leagueGroupState(body), success.expiresAt());
+            }
+            case CAPITAL_RAIDS -> {
+                events.publishEvent(
+                        new CapitalRaidsSnapshotStored(snapshotId, job.target(), success.fetchedAt(), success.body()));
+                yield scheduling.nextRaidFetch(now, ResponseParsing.raidStatus(body), success.expiresAt());
             }
             case LEAGUE_WAR -> {
                 events.publishEvent(

@@ -38,6 +38,16 @@ public final class FakeCocApi implements CocApi {
         return this;
     }
 
+    public FakeCocApi answerCapitalRaids(Function<Tag, ApiResponse> answer) {
+        answers.put("capitalRaids", answer);
+        return this;
+    }
+
+    @Override
+    public ApiResponse capitalRaids(Tag clanTag) {
+        return answer("capitalRaids", clanTag);
+    }
+
     @Override
     public ApiResponse leagueGroup(Tag clanTag) {
         return answer("leagueGroup", clanTag);

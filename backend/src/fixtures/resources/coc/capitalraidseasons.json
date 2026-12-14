@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "state": "ongoing",
+      "startTime": "20261211T070000.000Z",
+      "endTime": "20261214T070000.000Z",
+      "capitalTotalLoot": 12000,
+      "raidsCompleted": 1,
+      "totalAttacks": 3,
+      "enemyDistrictsDestroyed": 4,
+      "offensiveReward": 0,
+      "defensiveReward": 0,
+      "members": [
+        {
+          "tag": "#8YJ2Q",
+          "name": "Leader Example",
+          "attacks": 3,
+          "attackLimit": 5,
+          "bonusAttackLimit": 0,
+          "capitalResourcesLooted": 12000
+        }
+      ],
+      "attackLog": [],
+      "defenseLog": []
+    },
+    {
+      "state": "ended",
+      "startTime": "20261204T070000.000Z",
+      "endTime": "20261207T070000.000Z",
+      "capitalTotalLoot": 28000,
+      "raidsCompleted": 2,
+      "totalAttacks": 8,
+      "enemyDistrictsDestroyed": 9,
+      "offensiveReward": 800,
+      "defensiveReward": 300,
+      "members": [
+        {
+          "tag": "#8YJ2Q",
+          "name": "Leader Example",
+          "attacks": 6,
+          "attackLimit": 5,
+          "bonusAttackLimit": 1,
+          "capitalResourcesLooted": 25000
+        },
+        {
+          "tag": "#9CUV",
+          "name": "Co-Leader Example",
+          "attacks": 2,
+          "attackLimit": 5,
+          "bonusAttackLimit": 0,
+          "capitalResourcesLooted": 3000
+        }
+      ],
+      "attackLog": [],
+      "defenseLog": []
+    }
+  ],
+  "paging": { "cursors": {} }
+}

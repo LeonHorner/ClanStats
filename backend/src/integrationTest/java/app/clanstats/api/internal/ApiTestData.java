@@ -1,5 +1,7 @@
 package app.clanstats.api.internal;
 
+import static app.clanstats.jooq.Tables.CAPITAL_RAID_MEMBERS;
+import static app.clanstats.jooq.Tables.CAPITAL_RAID_WEEKENDS;
 import static app.clanstats.jooq.Tables.CLANS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_OBSERVATIONS;
@@ -37,6 +39,7 @@ final class ApiTestData {
     static final Instant DECEMBER_GAMES = Instant.parse("2026-12-22T08:00:00Z");
     static final Instant ENDED_WAR = Instant.parse("2026-12-01T12:00:00Z");
     static final Instant CURRENT_WAR = Instant.parse("2026-12-12T12:00:00Z");
+    static final Instant RAID_WEEKEND = Instant.parse("2026-12-18T07:00:00Z");
     static final Instant LEAGUE_WAR = Instant.parse("2026-11-03T08:00:00Z");
     static final Instant UPDATED = Instant.parse("2026-12-13T12:00:00Z");
 
@@ -208,6 +211,39 @@ final class ApiTestData {
                 .set(CLAN_GAMES_RESULTS.LATEST_VALUE, 100_000L + points)
                 .set(CLAN_GAMES_RESULTS.LATEST_OBSERVED_AT, utc(start.plusSeconds(86_400)))
                 .set(CLAN_GAMES_RESULTS.POINTS, points)
+                .execute();
+    }
+
+    /** An ended Raid Weekend of the clan in which only the leader attacked. */
+    void raidWeekend() {
+        long clan = dsl.select(CLANS.ID)
+                .from(CLANS)
+                .where(CLANS.TAG.eq(CLAN))
+                .fetchSingle()
+                .value1();
+        long weekend = dsl.insertInto(CAPITAL_RAID_WEEKENDS)
+                .set(CAPITAL_RAID_WEEKENDS.CLAN_ID, clan)
+                .set(CAPITAL_RAID_WEEKENDS.START_TIME, utc(RAID_WEEKEND))
+                .set(CAPITAL_RAID_WEEKENDS.END_TIME, utc(RAID_WEEKEND.plusSeconds(3 * 86_400)))
+                .set(CAPITAL_RAID_WEEKENDS.STATE, "ended")
+                .set(CAPITAL_RAID_WEEKENDS.CAPITAL_TOTAL_LOOT, 20_000)
+                .set(CAPITAL_RAID_WEEKENDS.RAIDS_COMPLETED, 1)
+                .set(CAPITAL_RAID_WEEKENDS.TOTAL_ATTACKS, 5)
+                .set(CAPITAL_RAID_WEEKENDS.ENEMY_DISTRICTS_DESTROYED, 6)
+                .set(CAPITAL_RAID_WEEKENDS.OFFENSIVE_REWARD, 500)
+                .set(CAPITAL_RAID_WEEKENDS.DEFENSIVE_REWARD, 200)
+                .set(CAPITAL_RAID_WEEKENDS.UPDATED_AT, utc(RAID_WEEKEND.plusSeconds(3 * 86_400)))
+                .returning()
+                .fetchSingle()
+                .getId();
+        dsl.insertInto(CAPITAL_RAID_MEMBERS)
+                .set(CAPITAL_RAID_MEMBERS.WEEKEND_ID, weekend)
+                .set(CAPITAL_RAID_MEMBERS.PLAYER_TAG, LEADER)
+                .set(CAPITAL_RAID_MEMBERS.PLAYER_NAME, "Leader Example")
+                .set(CAPITAL_RAID_MEMBERS.ATTACKS, 5)
+                .set(CAPITAL_RAID_MEMBERS.ATTACK_LIMIT, 5)
+                .set(CAPITAL_RAID_MEMBERS.BONUS_ATTACK_LIMIT, 1)
+                .set(CAPITAL_RAID_MEMBERS.CAPITAL_LOOT, 20_000)
                 .execute();
     }
 
