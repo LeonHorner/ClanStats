@@ -2,7 +2,7 @@ package app.clanstats.api.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,9 +20,9 @@ import tools.jackson.databind.json.JsonMapper;
  * The committed OpenAPI contract ({@code api/openapi.json}) matches the code. Regenerate it with
  * {@code UPDATE_OPENAPI=true ./gradlew integrationTest --tests '*OpenApiContractIT'}.
  */
-@SpringBootTest(properties = {"management.server.port=0", "springdoc.api-docs.enabled=true"})
+@SpringBootTest(properties = {"springdoc.api-docs.enabled=true"})
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import(IntegrationTestConfiguration.class)
 class OpenApiContractIT {
 
     private static final Path CONTRACT = Path.of("..", "api", "openapi.json");

@@ -492,3 +492,13 @@ production with manual approval.
   whatever its cause. Resets of most members at once are still logged, as a
   starting point for finding the rule; the raw snapshots are kept for 12
   months.
+- **Decision (2026-12-14): Integration tests run without background work,
+  with a fixed clock and an empty database.** A test execution listener
+  (`TestIsolation`) sets the test clock back and empties all tables before
+  every test, so no test sees what another one left behind. Collector workers
+  and scheduled tasks are off (`clanstats.collector.workers=0`,
+  `clanstats.scheduling.enabled=false`); tests drive them directly. Listeners
+  of events between modules run synchronously in tests, so their results are
+  visible without waiting. In production, they stay asynchronous; their
+  concurrency is covered by idempotence and the event publication registry,
+  not by these tests.

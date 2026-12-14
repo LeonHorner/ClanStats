@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import app.clanstats.Fixtures;
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.ClanSnapshotStored;
 import app.clanstats.collector.PlayerSnapshotStored;
@@ -25,7 +25,7 @@ import org.springframework.boot.jooq.test.autoconfigure.JooqTest;
 import org.springframework.context.annotation.Import;
 
 @JooqTest
-@Import({TestcontainersConfiguration.class, ClanRepository.class, SnapshotProcessor.class})
+@Import({IntegrationTestConfiguration.class, ClanRepository.class, SnapshotProcessor.class})
 @ImportAutoConfiguration(JacksonAutoConfiguration.class)
 class ClanSnapshotProcessingIT {
 

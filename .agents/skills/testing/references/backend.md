@@ -31,13 +31,29 @@ there only if both suites need them.
 
 ## Integration tests
 
-- Name test classes `<Subject>IT` and import `TestcontainersConfiguration` to
-  get a PostgreSQL 19 container wired through `@ServiceConnection`.
+- Name test classes `<Subject>IT` and import `IntegrationTestConfiguration`. It
+  provides the shared setup:
+  - a PostgreSQL 19 container wired through `@ServiceConnection`;
+  - a `MutableClock` as the `@Primary` `Clock`, at
+    `IntegrationTestConfiguration.NOW`; a test that needs another time calls
+    `clock.set(...)` or `clock.advance(...)`;
+  - a synchronous task executor, so `@ApplicationModuleListener` methods run in
+    the publishing thread right after its transaction commits.
+- `TestIsolation` runs before every test of every Spring context (registered in
+  `src/integrationTest/resources/META-INF/spring.factories`): it sets the clock
+  back to `NOW` and empties all tables except the migration history. Every test
+  therefore starts from an empty database and sets up everything it needs,
+  including configuration that the application stores at startup (call the
+  `ApplicationRunner`, for example `ClanGamesEvents.run`). Never write cleanup
+  code in a test.
+- `src/integrationTest/resources/config/application.properties` turns off
+  everything that would run in the background: no collector workers
+  (`clanstats.collector.workers=0`) and no scheduled tasks
+  (`clanstats.scheduling.enabled=false`). A test drives the collector with
+  `Collector.runDueJobs()` and calls scheduled methods directly. It also sets a
+  random management port.
 - Use the narrowest Spring test slice that covers the behavior (`@JooqTest`,
   `@WebMvcTest`) and `@SpringBootTest` only for end-to-end wiring.
-- Migrations run on an empty database for every test context; a test never
-  depends on data created by another test class. Clean up data created by a
-  test, or run it in a transaction that is rolled back.
 - Use `MockMvcTester` with AssertJ for HTTP assertions.
 
 ## Module boundaries
@@ -57,17 +73,20 @@ another module's internal types, on undeclared dependencies and on cycles.
 - Cross-module events are stored in the event publication registry
   (`event_publication` table) until their listeners complete. Listeners use
   `@ApplicationModuleListener`, run asynchronously after the publishing
-  transaction commits and must be idempotent, because an event is delivered
+  transaction commits (in integration tests in the publishing thread) and must
+  be idempotent, because an event is delivered
   again after a restart if its listener did not complete.
 - Test a listener's behavior in a unit test by calling the listener method;
-  test delivery through the registry in an integration test and wait for the
-  asynchronous result with Awaitility.
+  test delivery through the registry in an integration test. Listeners run
+  synchronously there, so the result is visible when the publishing
+  transaction has committed; never wait for it.
 
 ## Management port and logs in tests
 
 Actuator endpoints (health, liveness, readiness, Prometheus) are only served on
 the management port. Integration tests that call them start the application
-with `webEnvironment = RANDOM_PORT` and `management.server.port=0` and read the
+with `webEnvironment = RANDOM_PORT` (the shared settings use
+`management.server.port=0`) and read the
 ports with `@LocalServerPort` and `@LocalManagementPort`. Logs are JSON; use
 `OutputCaptureExtension` to assert log content, for example the
 `correlationId` field.

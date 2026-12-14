@@ -1,13 +1,11 @@
 package app.clanstats.donations.internal;
 
-import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
-import static app.clanstats.jooq.Tables.DONATION_COUNTERS;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.ClanSnapshotStored;
 import app.clanstats.collector.cocapi.ApiResponse;
@@ -20,14 +18,13 @@ import java.util.ArrayList;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.jooq.Record5;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
-@SpringBootTest(properties = "management.server.port=0")
-@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@Import(IntegrationTestConfiguration.class)
 class DonationsIT {
 
     private static final Tag CLAN = new Tag("#2PQ0LY");
@@ -48,13 +45,6 @@ class DonationsIT {
     private DSLContext dsl;
 
     private long snapshotIds = 1;
-
-    @BeforeEach
-    void empty() {
-        dsl.deleteFrom(DONATION_GAINS).execute();
-        dsl.deleteFrom(DONATION_COUNTERS).execute();
-        dsl.deleteFrom(API_SNAPSHOTS).execute();
-    }
 
     private record Member(String tag, int donated, int received) {}
 

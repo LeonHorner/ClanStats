@@ -1,6 +1,5 @@
 package app.clanstats.wars.internal;
 
-import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
 import static app.clanstats.jooq.Tables.CLAN_WARS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_ATTACKS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_PARTICIPANTS;
@@ -8,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import app.clanstats.Fixtures;
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.CurrentWarSnapshotStored;
 import app.clanstats.collector.cocapi.ApiResponse;
@@ -19,14 +18,13 @@ import java.time.Instant;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.jooq.Record;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
-@SpringBootTest(properties = "management.server.port=0")
-@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@Import(IntegrationTestConfiguration.class)
 class WarProcessingIT {
 
     private static final Tag CLAN = new Tag("#2PQ0LY");
@@ -47,14 +45,6 @@ class WarProcessingIT {
     private DSLContext dsl;
 
     private long snapshotIds = 1;
-
-    @BeforeEach
-    void emptyWars() {
-        dsl.deleteFrom(CLAN_WAR_ATTACKS).execute();
-        dsl.deleteFrom(CLAN_WAR_PARTICIPANTS).execute();
-        dsl.deleteFrom(CLAN_WARS).execute();
-        dsl.deleteFrom(API_SNAPSHOTS).execute();
-    }
 
     /** The preparation fixture belongs to another war; this one matches the in-war and ended fixtures. */
     private static String preparationOfTheWar() {

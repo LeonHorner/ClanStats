@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Import;
 
 /** The generated jOOQ classes match the schema that the Flyway migrations create. */
 @JooqTest
-@Import(TestcontainersConfiguration.class)
+@Import(IntegrationTestConfiguration.class)
 class JooqCodegenIT {
 
     @Autowired

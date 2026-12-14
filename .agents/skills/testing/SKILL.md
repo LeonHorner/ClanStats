@@ -35,18 +35,18 @@ split: unit tests cannot depend on Spring test support or Testcontainers.
   - Never read the current time directly. Production code receives a
     `java.time.Clock`; tests pass `Clock.fixed(...)`. An architecture test
     rejects `Instant.now()`, `LocalDate.now()` and similar calls.
-  - Integration tests whose results depend on "now" (defaults such as the
-    current month, whether an event has ended, replays up to now) provide a
-    `MutableClock` as the `@Primary` `Clock`; fixed dates in test data must
-    never be compared with the real clock.
+  - Integration tests always run with a `MutableClock` from the shared setup,
+    reset before each test; a test whose result depends on "now" sets the time
+    it needs. Fixed dates in test data are never compared with the real clock.
   - No network access to the Clash of Clans API; use synthetic responses.
-  - No `Thread.sleep` and no waiting for synchronous behavior. Test it
-    synchronously: HTTP through `MockMvcTester`, which runs filters in the
-    test thread, and processing by calling the processor directly. Awaitility
-    is only for genuinely asynchronous processes, and driving them directly is
-    preferred.
-  - Background work such as the collector workers is driven by the test
-    itself, never left running in a context that later tests reuse.
+  - No `Thread.sleep` and no waiting. Test synchronously: HTTP through
+    `MockMvcTester`, which runs filters in the test thread, processing by
+    calling the processor directly, and the collector through
+    `Collector.runDueJobs()`. Event listeners between modules run
+    synchronously in integration tests.
+  - Nothing runs in the background of an integration test: no collector
+    workers and no scheduled tasks. The shared setup empties the database
+    before every test, so tests never clean up after themselves.
   - Random values only with a fixed seed.
 - **Self-validating:** a test passes or fails through assertions, never through
   log output that someone has to read.

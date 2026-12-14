@@ -3,7 +3,7 @@ package app.clanstats.collector.snapshots;
 import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.cocapi.ApiResponse;
 import java.time.Duration;
@@ -17,7 +17,8 @@ import org.springframework.boot.jooq.test.autoconfigure.JooqTest;
 import org.springframework.context.annotation.Import;
 
 @JooqTest(properties = {"clanstats.snapshots.retention-months=12", "clanstats.snapshots.partitions-ahead=2"})
-@Import({TestcontainersConfiguration.class, SnapshotPartitions.class, SnapshotStore.class, SnapshotConfiguration.class})
+@Import({IntegrationTestConfiguration.class, SnapshotPartitions.class, SnapshotStore.class, SnapshotConfiguration.class
+})
 class SnapshotsIT {
 
     private static final Instant NOW = Instant.parse("2026-12-13T12:00:00Z");

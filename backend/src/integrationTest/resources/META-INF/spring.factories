@@ -1,0 +1,2 @@
+# Applies to every Spring integration test: see TestIsolation.
+org.springframework.test.context.TestExecutionListener=app.clanstats.TestIsolation

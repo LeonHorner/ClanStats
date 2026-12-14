@@ -9,14 +9,12 @@ import static app.clanstats.api.internal.ApiTestData.NOVEMBER_GAMES;
 import static app.clanstats.api.internal.ApiTestData.OTHER_CLAN;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.MutableClock;
-import app.clanstats.TestcontainersConfiguration;
 import java.nio.charset.StandardCharsets;
-import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import org.jooq.DSLContext;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -24,19 +22,16 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest(properties = "management.server.port=0")
+@SpringBootTest
 @AutoConfigureMockMvc
-@Import({TestcontainersConfiguration.class, ReadEndpointsIT.FixedClock.class})
+@Import(IntegrationTestConfiguration.class)
 class ReadEndpointsIT {
 
     @Autowired
@@ -47,26 +42,15 @@ class ReadEndpointsIT {
 
     private ApiTestData data;
 
+    @Autowired
+    private MutableClock clock;
+
     /** During the December Clan Games, after the November ones. */
-    @TestConfiguration
-    static class FixedClock {
-
-        @Bean
-        @Primary
-        Clock fixedClock() {
-            return new MutableClock(Instant.parse("2026-12-24T12:00:00Z"));
-        }
-    }
-
     @BeforeEach
     void seed() {
+        clock.set(Instant.parse("2026-12-24T12:00:00Z"));
         data = new ApiTestData(dsl);
         data.seed();
-    }
-
-    @AfterEach
-    void reset() {
-        new ApiTestData(dsl).reset();
     }
 
     private String nextCursor(String uri, Object... variables) throws Exception {

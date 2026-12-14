@@ -14,7 +14,6 @@ import static app.clanstats.jooq.Tables.DONATION_GAINS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static app.clanstats.jooq.Tables.TRACKED_CLANS;
 
-import app.clanstats.TestDatabase;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -45,22 +44,7 @@ final class ApiTestData {
         this.dsl = dsl;
     }
 
-    void reset() {
-        dsl.deleteFrom(CLAN_WAR_ATTACKS).execute();
-        dsl.deleteFrom(CLAN_WAR_PARTICIPANTS).execute();
-        dsl.deleteFrom(CLAN_WARS).execute();
-        dsl.deleteFrom(DONATION_GAINS).execute();
-        dsl.deleteFrom(CLAN_GAMES_OBSERVATIONS).execute();
-        dsl.deleteFrom(CLAN_GAMES_RESULTS).execute();
-        dsl.deleteFrom(CLAN_GAMES_EVENTS).execute();
-        dsl.deleteFrom(CLAN_GAMES_TARGETS).execute();
-        dsl.deleteFrom(CLAN_MEMBERSHIPS).execute();
-        TestDatabase.deleteClansAndPlayers(dsl);
-        dsl.deleteFrom(TRACKED_CLANS).execute();
-    }
-
     void seed() {
-        reset();
         dsl.insertInto(TRACKED_CLANS)
                 .set(TRACKED_CLANS.CLAN_TAG, CLAN)
                 .set(TRACKED_CLANS.STATUS, "active")

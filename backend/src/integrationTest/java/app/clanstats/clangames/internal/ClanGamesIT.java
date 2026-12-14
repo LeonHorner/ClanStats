@@ -1,19 +1,15 @@
 package app.clanstats.clangames.internal;
 
-import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
 import static app.clanstats.jooq.Tables.CLANS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_OBSERVATIONS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
-import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
-import static app.clanstats.jooq.Tables.CLAN_MEMBERSHIPS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import app.clanstats.Fixtures;
-import app.clanstats.TestDatabase;
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.clans.ClanDirectory;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.CollectionCalendar;
@@ -37,7 +33,6 @@ import org.springframework.context.annotation.Import;
 
 @SpringBootTest(
         properties = {
-            "management.server.port=0",
             "clanstats.clan-games.events[0].start=2026-12-22T08:00:00Z",
             "clanstats.clan-games.events[0].end=2026-12-28T08:00:00Z",
             "clanstats.clan-games.events[0].points-cap=10000",
@@ -52,7 +47,7 @@ import org.springframework.context.annotation.Import;
             "clanstats.clan-games.targets[1].valid-from=2027-01-22T08:00:00Z",
             "clanstats.clan-games.targets[1].points=2000"
         })
-@Import(TestcontainersConfiguration.class)
+@Import(IntegrationTestConfiguration.class)
 class ClanGamesIT {
 
     private static final Instant START = Instant.parse("2026-12-22T08:00:00Z");
@@ -86,13 +81,10 @@ class ClanGamesIT {
 
     private long snapshotIds = 1;
 
+    /** Stores the configured events and targets, as at startup. */
     @BeforeEach
-    void emptyResults() {
-        dsl.deleteFrom(CLAN_GAMES_OBSERVATIONS).execute();
-        dsl.deleteFrom(CLAN_GAMES_RESULTS).execute();
-        dsl.deleteFrom(CLAN_MEMBERSHIPS).execute();
-        TestDatabase.deleteClansAndPlayers(dsl);
-        dsl.deleteFrom(API_SNAPSHOTS).execute();
+    void storeConfiguration() {
+        startup.run(new DefaultApplicationArguments());
     }
 
     private static Instant hours(Instant from, long hours) {
@@ -306,16 +298,9 @@ class ClanGamesIT {
     void targetAboveTheCapOfAnEvent_isRejectedAtStartup() {
         repository.insertTarget(new ClanGamesTargets.Target(null, NEXT_START, 4_001, List.of()));
 
-        try {
-            assertThatThrownBy(() -> startup.run(new DefaultApplicationArguments()))
-                    .isInstanceOf(IllegalStateException.class)
-                    .hasMessageContaining("4001");
-        } finally {
-            dsl.deleteFrom(CLAN_GAMES_TARGETS)
-                    .where(CLAN_GAMES_TARGETS.VALID_FROM.eq(NEXT_START.atOffset(ZoneOffset.UTC)))
-                    .and(CLAN_GAMES_TARGETS.CLAN_TAG.isNull())
-                    .execute();
-        }
+        assertThatThrownBy(() -> startup.run(new DefaultApplicationArguments()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("4001");
     }
 
     @Test

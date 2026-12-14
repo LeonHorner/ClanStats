@@ -136,7 +136,6 @@ testing {
                 implementation("org.springframework:spring-jdbc")
                 implementation("org.springframework.modulith:spring-modulith-api")
                 implementation("org.springframework.modulith:spring-modulith-events-api")
-                implementation("org.awaitility:awaitility")
                 implementation("io.micrometer:micrometer-core")
             }
             targets.all {

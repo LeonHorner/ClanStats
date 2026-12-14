@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * Settings of the collector ({@code clanstats.collector}).
  *
- * @param workers number of concurrent job workers
+ * @param workers number of concurrent job workers; with 0, jobs run only on demand (in tests)
  * @param idlePollInterval how long an idle worker waits before looking for due jobs again
  * @param lease how long a claimed job may run before another worker may claim it again
  * @param clanInterval time between fetches of a clan
