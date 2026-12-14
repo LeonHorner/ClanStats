@@ -115,8 +115,11 @@ player needs its own request.
   table, so game changes need no release and past seasons keep the rules that
   applied to them.
 - **Time-critical data.** Full war attack data is only available while a war is
-  current. War-end fetches are scheduled for the war's end time and retried
-  until they succeed.
+  current. War-end fetches are scheduled one minute after the war's end time
+  and repeated until the ended state has been stored. If a clan's next war is
+  observed while an earlier war was never seen ended, the earlier war is
+  marked as ended with an unknown result (`result` is empty) and keeps the
+  last observed attacks.
 
 ## HTTP API
 
@@ -366,3 +369,8 @@ production with manual approval.
   stored at startup. Upcoming events follow configuration changes; events that
   have started keep their stored rules. An administrative interface can be
   added later without changing the table.
+- **Decision (2026-12-13): Missed war ends are recorded as unknown results.**
+  Deriving a result from the last in-war observation could report a wrong
+  outcome, because attacks after that observation are missing. The war log
+  endpoint could fill the gap for clans with a public war log; this can be
+  added later without schema changes.

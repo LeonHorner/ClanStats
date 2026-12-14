@@ -8,4 +8,7 @@ public interface SnapshotHistory {
 
     /** Passes every successful player snapshot fetched in {@code [from, to)} in fetch order. */
     void forEachPlayerSnapshot(Instant from, Instant to, Consumer<PlayerSnapshotStored> action);
+
+    /** Passes every successful current war snapshot fetched in {@code [from, to)} in fetch order. */
+    void forEachCurrentWarSnapshot(Instant from, Instant to, Consumer<CurrentWarSnapshotStored> action);
 }

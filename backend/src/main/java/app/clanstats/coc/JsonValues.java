@@ -1,5 +1,6 @@
 package app.clanstats.coc;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -19,6 +20,10 @@ public final class JsonValues {
 
     public static OptionalInt integer(JsonNode node) {
         return node.isIntegralNumber() && node.canConvertToInt() ? OptionalInt.of(node.asInt()) : OptionalInt.empty();
+    }
+
+    public static Optional<BigDecimal> decimal(JsonNode node) {
+        return node.isNumber() ? Optional.of(node.decimalValue()) : Optional.empty();
     }
 
     public static Optional<Tag> tag(JsonNode node) {
