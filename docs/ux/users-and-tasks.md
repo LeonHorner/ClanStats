@@ -67,23 +67,24 @@ not assume that every visitor sees the same data.
 
 ## Terminology
 
-Use the wording of the game client. Terms marked **(verify)** have not been
-checked against the German game client yet.
+Use the wording of the game client. Some concepts have no name in the game,
+only community jargon (marked *community*); for those the interface uses plain
+words that players understand without knowing the jargon.
 
 | Term (English) | Term (German) | Meaning |
 |---|---|---|
 | Clan | Clan | A group of up to 50 players |
-| Clan family | Clan-Familie | Several clans run together, for example a main and a feeder clan |
+| Clan family *(community)* | Clan-Familie | Several clans run together, for example a main and a feeder clan |
 | Leader, Co-Leader, Elder, Member | Anführer, Vize-Anführer, Ältester, Mitglied | Clan roles |
 | Player tag, clan tag | Spieler-Tag, Clan-Tag | Unique id starting with `#`; always shown next to the name |
 | Town Hall | Rathaus | The player's main building; its level indicates progress |
 | Season | Saison | The monthly game season; donations reset with it |
 | Clan Games | Clanspiele | Recurring event in which players earn points for the clan |
-| Points, points cap | Punkte, Punktelimit **(verify)** | Points earned per player in one Clan Games event, and the most that count |
-| Target | Ziel | Minimum points set by the clan, configurable per installation |
+| Points, points cap *(community)* | Punkte, Punktelimit | Points earned per player in one Clan Games event, and the most that count |
+| Target *(community)* | Ziel | Minimum points set by the clan, configurable per installation |
 | Clan war | Clankrieg | A war against another clan |
 | Preparation day, battle day | Vorbereitungstag, Kampftag | The two phases of a war |
 | Attack, stars, destruction | Angriff, Sterne, Zerstörung | An attack earns 0 to 3 stars and a destruction percentage |
-| Missed attack | Ausgelassener Angriff **(verify)** | An attack a war participant did not use |
+| Missed attack *(community)* | Ausgelassener Angriff | An attack a war participant did not use |
 | Clan War League | Clankriegsliga | Monthly league of wars; not tracked yet |
 | Donations, received | Spenden, Erhalten | Troops given to and received from clan mates in the current season |
