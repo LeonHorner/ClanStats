@@ -14,8 +14,14 @@ when a pull request breaks it.
 - **Module:** controllers live in the `api` module
   (`app.clanstats.api.internal`). They read data through the public
   interfaces of the other modules, never through their tables.
-- **DTOs only:** responses are Java records made for the API, never jOOQ
-  records or domain types. Field names are `camelCase` and stable.
+- **DTOs only:** responses are Java records in `ApiResponses`, never jOOQ
+  records or module read models. Field names are `camelCase` and stable.
+  Components without `@Nullable` are required in the contract; components
+  with `@Nullable` may be `null` (`SchemaNullability`). Mark a field
+  `@Nullable` only if absence is a real state.
+- **Read models:** modules expose read access through public query interfaces
+  (`ClanQueries`, `ClanGamesQueries`, `WarQueries`); controllers map their
+  views to responses (`ApiMapping`).
 - **Identifiers:** players and clans are addressed by tag. Accept input with
   or without `#` in any case through `ApiParameters.tag`; return tags in
   normalized form (`#2PQ0LY`). Never expose database ids.

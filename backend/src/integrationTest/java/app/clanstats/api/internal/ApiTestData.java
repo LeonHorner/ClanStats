@@ -1,0 +1,214 @@
+package app.clanstats.api.internal;
+
+import static app.clanstats.jooq.Tables.CLANS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
+import static app.clanstats.jooq.Tables.CLAN_MEMBERSHIPS;
+import static app.clanstats.jooq.Tables.CLAN_WARS;
+import static app.clanstats.jooq.Tables.CLAN_WAR_ATTACKS;
+import static app.clanstats.jooq.Tables.CLAN_WAR_PARTICIPANTS;
+import static app.clanstats.jooq.Tables.PLAYERS;
+import static app.clanstats.jooq.Tables.TRACKED_CLANS;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import org.jooq.DSLContext;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Synthetic statistics for API tests: one tracked clan with two current members and one former
+ * member, another clan, two Clan Games events and two wars.
+ */
+final class ApiTestData {
+
+    static final String CLAN = "#2PQ0LY";
+    static final String OTHER_CLAN = "#YYLQ2";
+    static final String LEADER = "#8YJ2Q";
+    static final String CO_LEADER = "#9CUV";
+    static final String FORMER = "#P2YLQ";
+    static final Instant NOVEMBER_GAMES = Instant.parse("2026-11-22T08:00:00Z");
+    static final Instant DECEMBER_GAMES = Instant.parse("2026-12-22T08:00:00Z");
+    static final Instant ENDED_WAR = Instant.parse("2026-12-01T12:00:00Z");
+    static final Instant CURRENT_WAR = Instant.parse("2026-12-12T12:00:00Z");
+    static final Instant UPDATED = Instant.parse("2026-12-13T12:00:00Z");
+
+    private final DSLContext dsl;
+
+    ApiTestData(DSLContext dsl) {
+        this.dsl = dsl;
+    }
+
+    void reset() {
+        dsl.deleteFrom(CLAN_WAR_ATTACKS).execute();
+        dsl.deleteFrom(CLAN_WAR_PARTICIPANTS).execute();
+        dsl.deleteFrom(CLAN_WARS).execute();
+        dsl.deleteFrom(CLAN_GAMES_RESULTS).execute();
+        dsl.deleteFrom(CLAN_GAMES_EVENTS).execute();
+        dsl.deleteFrom(CLAN_MEMBERSHIPS).execute();
+        dsl.deleteFrom(PLAYERS).execute();
+        dsl.deleteFrom(CLANS).execute();
+        dsl.deleteFrom(TRACKED_CLANS).execute();
+    }
+
+    void seed() {
+        reset();
+        dsl.insertInto(TRACKED_CLANS)
+                .set(TRACKED_CLANS.CLAN_TAG, CLAN)
+                .set(TRACKED_CLANS.STATUS, "active")
+                .set(TRACKED_CLANS.ADDED_AT, utc(UPDATED.minusSeconds(86_400 * 60)))
+                .execute();
+        long clan = clan(CLAN, "Example Clan", "https://example.test/badges/200/example.png");
+        long other = clan(OTHER_CLAN, "Other Clan", null);
+        long leader = player(LEADER, "Leader Example", 16);
+        long coLeader = player(CO_LEADER, "Co-Leader Example", 15);
+        long former = player(FORMER, "Former Member", 12);
+        membership(clan, leader, "leader", Instant.parse("2026-10-01T00:00:00Z"), null);
+        membership(clan, coLeader, "co_leader", Instant.parse("2026-10-02T00:00:00Z"), null);
+        membership(
+                clan, former, "member", Instant.parse("2026-10-03T00:00:00Z"), Instant.parse("2026-12-25T00:00:00Z"));
+        membership(other, former, "member", Instant.parse("2026-12-25T00:00:00Z"), null);
+
+        long november = event(NOVEMBER_GAMES, 10_000);
+        long december = event(DECEMBER_GAMES, 4_000);
+        result(november, leader, clan, 10_000);
+        result(november, coLeader, clan, 2_500);
+        result(december, leader, clan, 4_000);
+        result(december, former, clan, 0);
+
+        long ended = war(clan, ENDED_WAR, "ended", "win", 5, "83.500", 4, "60.000");
+        participant(ended, "clan", LEADER, "Leader Example", 16, 1);
+        participant(ended, "clan", CO_LEADER, "Co-Leader Example", 15, 2);
+        participant(ended, "opponent", "#QQ0GG", "Opponent One", 15, 1);
+        attack(ended, "clan", 1, LEADER, "#QQ0GG", 3, "100", 120);
+        attack(ended, "opponent", 2, "#QQ0GG", CO_LEADER, 2, "75", null);
+        war(clan, CURRENT_WAR, "in_war", null, 1, "20.000", 0, "0.000");
+    }
+
+    private long clan(String tag, String name, @Nullable String badge) {
+        return dsl.insertInto(CLANS)
+                .set(CLANS.TAG, tag)
+                .set(CLANS.NAME, name)
+                .set(CLANS.BADGE_URL, badge)
+                .set(CLANS.UPDATED_AT, utc(UPDATED))
+                .returning()
+                .fetchSingle()
+                .getId();
+    }
+
+    private long player(String tag, String name, int townHall) {
+        return dsl.insertInto(PLAYERS)
+                .set(PLAYERS.TAG, tag)
+                .set(PLAYERS.NAME, name)
+                .set(PLAYERS.TOWN_HALL_LEVEL, townHall)
+                .set(PLAYERS.UPDATED_AT, utc(UPDATED))
+                .returning()
+                .fetchSingle()
+                .getId();
+    }
+
+    private void membership(long clan, long player, String role, Instant joined, @Nullable Instant left) {
+        dsl.insertInto(CLAN_MEMBERSHIPS)
+                .set(CLAN_MEMBERSHIPS.CLAN_ID, clan)
+                .set(CLAN_MEMBERSHIPS.PLAYER_ID, player)
+                .set(CLAN_MEMBERSHIPS.ROLE, role)
+                .set(CLAN_MEMBERSHIPS.JOINED_AT, utc(joined))
+                .set(CLAN_MEMBERSHIPS.LEFT_AT, left == null ? null : utc(left))
+                .execute();
+    }
+
+    private long event(Instant start, int cap) {
+        return dsl.insertInto(CLAN_GAMES_EVENTS)
+                .set(CLAN_GAMES_EVENTS.STARTS_AT, utc(start))
+                .set(CLAN_GAMES_EVENTS.ENDS_AT, utc(start.plusSeconds(6 * 86_400)))
+                .set(CLAN_GAMES_EVENTS.POINTS_CAP, cap)
+                .returning()
+                .fetchSingle()
+                .getId();
+    }
+
+    private void result(long event, long player, long clan, int points) {
+        Instant start = dsl.selectFrom(CLAN_GAMES_EVENTS)
+                .where(CLAN_GAMES_EVENTS.ID.eq(event))
+                .fetchSingle()
+                .getStartsAt()
+                .toInstant();
+        dsl.insertInto(CLAN_GAMES_RESULTS)
+                .set(CLAN_GAMES_RESULTS.EVENT_ID, event)
+                .set(CLAN_GAMES_RESULTS.PLAYER_ID, player)
+                .set(CLAN_GAMES_RESULTS.CLAN_ID, clan)
+                .set(CLAN_GAMES_RESULTS.BASELINE_VALUE, 100_000L)
+                .set(CLAN_GAMES_RESULTS.BASELINE_OBSERVED_AT, utc(start.minusSeconds(300)))
+                .set(CLAN_GAMES_RESULTS.LATEST_VALUE, 100_000L + points)
+                .set(CLAN_GAMES_RESULTS.LATEST_OBSERVED_AT, utc(start.plusSeconds(86_400)))
+                .set(CLAN_GAMES_RESULTS.POINTS, points)
+                .execute();
+    }
+
+    private long war(
+            long clan,
+            Instant preparation,
+            String state,
+            @Nullable String result,
+            int stars,
+            String destruction,
+            int opponentStars,
+            String opponentDestruction) {
+        return dsl.insertInto(CLAN_WARS)
+                .set(CLAN_WARS.CLAN_ID, clan)
+                .set(CLAN_WARS.OPPONENT_TAG, OTHER_CLAN)
+                .set(CLAN_WARS.OPPONENT_NAME, "Other Clan")
+                .set(CLAN_WARS.STATE, state)
+                .set(CLAN_WARS.TEAM_SIZE, 15)
+                .set(CLAN_WARS.ATTACKS_PER_MEMBER, 2)
+                .set(CLAN_WARS.PREPARATION_START_TIME, utc(preparation))
+                .set(CLAN_WARS.START_TIME, utc(preparation.plusSeconds(86_400)))
+                .set(CLAN_WARS.END_TIME, utc(preparation.plusSeconds(2 * 86_400)))
+                .set(CLAN_WARS.CLAN_STARS, stars)
+                .set(CLAN_WARS.CLAN_DESTRUCTION, new BigDecimal(destruction))
+                .set(CLAN_WARS.OPPONENT_STARS, opponentStars)
+                .set(CLAN_WARS.OPPONENT_DESTRUCTION, new BigDecimal(opponentDestruction))
+                .set(CLAN_WARS.RESULT, result)
+                .set(CLAN_WARS.UPDATED_AT, utc(UPDATED))
+                .returning()
+                .fetchSingle()
+                .getId();
+    }
+
+    private void participant(long war, String side, String tag, String name, int townHall, int position) {
+        dsl.insertInto(CLAN_WAR_PARTICIPANTS)
+                .set(CLAN_WAR_PARTICIPANTS.WAR_ID, war)
+                .set(CLAN_WAR_PARTICIPANTS.SIDE, side)
+                .set(CLAN_WAR_PARTICIPANTS.PLAYER_TAG, tag)
+                .set(CLAN_WAR_PARTICIPANTS.PLAYER_NAME, name)
+                .set(CLAN_WAR_PARTICIPANTS.TOWN_HALL_LEVEL, townHall)
+                .set(CLAN_WAR_PARTICIPANTS.MAP_POSITION, position)
+                .execute();
+    }
+
+    private void attack(
+            long war,
+            String side,
+            int order,
+            String attacker,
+            String defender,
+            int stars,
+            String destruction,
+            @Nullable Integer duration) {
+        dsl.insertInto(CLAN_WAR_ATTACKS)
+                .set(CLAN_WAR_ATTACKS.WAR_ID, war)
+                .set(CLAN_WAR_ATTACKS.SIDE, side)
+                .set(CLAN_WAR_ATTACKS.ATTACK_ORDER, order)
+                .set(CLAN_WAR_ATTACKS.ATTACKER_TAG, attacker)
+                .set(CLAN_WAR_ATTACKS.DEFENDER_TAG, defender)
+                .set(CLAN_WAR_ATTACKS.STARS, stars)
+                .set(CLAN_WAR_ATTACKS.DESTRUCTION_PERCENTAGE, new BigDecimal(destruction))
+                .set(CLAN_WAR_ATTACKS.DURATION_SECONDS, duration)
+                .execute();
+    }
+
+    private static OffsetDateTime utc(Instant instant) {
+        return instant.atOffset(ZoneOffset.UTC);
+    }
+}
