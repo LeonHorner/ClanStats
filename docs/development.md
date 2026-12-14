@@ -56,6 +56,22 @@ Configuration uses environment variables with local defaults:
 
 Collection intervals, retries and the snapshot retention are set under
 `clanstats.collector` and `clanstats.snapshots` in `application.yaml`.
+
+Clan Games events are configured per installation, for example in an
+`application.yaml` next to the application or through environment variables
+(`CLANSTATS_CLANGAMES_EVENTS_0_START=2027-01-22T08:00:00Z`,
+`CLANSTATS_CLANGAMES_EVENTS_0_END=…`, `CLANSTATS_CLANGAMES_EVENTS_0_POINTSCAP=10000`):
+
+```yaml
+clanstats:
+  clan-games:
+    events:
+      - start: 2027-01-22T08:00:00Z
+        end: 2027-01-28T08:00:00Z
+        points-cap: 10000
+```
+
+They are stored at startup; events that have started never change.
 Metrics of the collector (`clanstats_collector_*`, `clanstats_coc_api_*`) are
 exposed on the Prometheus endpoint.
 

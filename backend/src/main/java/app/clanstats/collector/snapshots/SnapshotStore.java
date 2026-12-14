@@ -3,9 +3,13 @@ package app.clanstats.collector.snapshots;
 import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
 
 import app.clanstats.coc.Tag;
+import app.clanstats.collector.PlayerSnapshotStored;
+import app.clanstats.collector.SnapshotHistory;
 import app.clanstats.collector.cocapi.ApiResponse;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Objects;
+import java.util.function.Consumer;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
 import org.jspecify.annotations.Nullable;
@@ -17,7 +21,7 @@ import org.springframework.stereotype.Component;
  * the API itself (throttling, maintenance, errors) describe no resource and are not stored.
  */
 @Component
-public class SnapshotStore {
+public class SnapshotStore implements SnapshotHistory {
 
     private final DSLContext dsl;
 
@@ -38,6 +42,27 @@ public class SnapshotStore {
             case ApiResponse.AccessDenied denied -> insert(resource, tag, 403, denied.fetchedAt(), null);
             default -> throw new IllegalArgumentException("Not a resource response: " + response);
         };
+    }
+
+    @Override
+    public void forEachPlayerSnapshot(Instant from, Instant to, Consumer<PlayerSnapshotStored> action) {
+        try (var rows = dsl.selectFrom(API_SNAPSHOTS)
+                .where(API_SNAPSHOTS.RESOURCE.eq("player"))
+                .and(API_SNAPSHOTS.STATUS_CODE.eq(200))
+                .and(API_SNAPSHOTS.PAYLOAD.isNotNull())
+                .and(API_SNAPSHOTS.FETCHED_AT.ge(from.atOffset(ZoneOffset.UTC)))
+                .and(API_SNAPSHOTS.FETCHED_AT.lt(to.atOffset(ZoneOffset.UTC)))
+                .orderBy(API_SNAPSHOTS.FETCHED_AT, API_SNAPSHOTS.ID)
+                .fetchSize(500)
+                .fetchLazy()) {
+            for (var row : rows) {
+                action.accept(new PlayerSnapshotStored(
+                        row.getId(),
+                        new Tag(row.getResourceTag()),
+                        row.getFetchedAt().toInstant(),
+                        Objects.requireNonNull(row.getPayload()).data()));
+            }
+        }
     }
 
     private long insert(String resource, Tag tag, int status, Instant fetchedAt, @Nullable JSONB payload) {

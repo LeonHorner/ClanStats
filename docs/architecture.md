@@ -100,8 +100,15 @@ player needs its own request.
   (configurable) in monthly partitions; expired partitions are dropped as a
   whole. Derived statistics are kept indefinitely.
 - **Cumulative counters.** Clan Games points are derived from the difference
-  between lifetime achievement values. A player's first observation only sets
-  the baseline; missing or malformed data never counts as zero.
+  between lifetime achievement values. Because the counter only grows during
+  Clan Games, an observation up to one day before an event starts is an exact
+  baseline; without one, the player's first observation during the event is
+  the baseline and earlier points are not credited. Observations up to two
+  days after the end count as the final value. Points are capped per event.
+  Missing or malformed data never counts as zero, and observations that would
+  make the counter decrease are ignored. Results do not depend on the order in
+  which snapshots are processed and can be recomputed from the raw snapshots
+  of an event's period.
 - **Clan Games events.** Start, end and per-player point cap of every Clan
   Games event are rows in the `clan_games_events` table, maintained through
   configuration or an administrative command. Processing reads them from the
@@ -348,3 +355,14 @@ production with manual approval.
   leaves when the change is first observed, so times are accurate to the clan
   fetch interval. Snapshots older than the stored data of their clan are
   ignored, which makes processing independent of event order.
+- **Decision (2026-12-13): Clan Games baselines from observations before the
+  start.** The collector fetches every player shortly before an event starts,
+  so the baseline is exact for players already tracked; a player first seen
+  during an event only gets a baseline, never historical points. Baselines are
+  only taken within one day before the start and after the previous event,
+  so points from unobserved earlier events are never credited.
+- **Decision (2026-12-13): Clan Games events from configuration.** Events are
+  configured as `clanstats.clan-games.events` (start, end, point cap) and
+  stored at startup. Upcoming events follow configuration changes; events that
+  have started keep their stored rules. An administrative interface can be
+  added later without changing the table.

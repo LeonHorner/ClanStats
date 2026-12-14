@@ -114,6 +114,9 @@ skill with the result.
   difference between observations inside the Clan Games window.
 - The first valid observation of a player only sets the baseline. Missing or
   malformed achievement data never counts as zero.
+- Implementation: `clangames.internal.ClanGamesRules` (baseline window before
+  the start, settle window after the end, cap, order independence) with
+  `ClanGamesRulesTest` as the executable specification.
 - The Clan Games schedule and the per-player point cap are game configuration
   that can change between seasons **(verify each season; the previous system
   assumed the 22nd to the 28th of each month and a cap of 10,000)**. Keep both

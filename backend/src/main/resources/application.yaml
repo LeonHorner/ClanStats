@@ -46,6 +46,17 @@ clanstats:
     player-job-expiry: 1d
     # Daily snapshot partition maintenance and job cleanup (UTC).
     maintenance-cron: "0 17 3 * * *"
+  clan-games:
+    # A player observation this long before an event is an exact baseline; observations this long
+    # after its end still count as its final value.
+    baseline-window: 1d
+    settle-window: 2d
+    # Events with their rules, for example:
+    # events:
+    #   - start: 2027-01-22T08:00:00Z
+    #     end: 2027-01-28T08:00:00Z
+    #     points-cap: 10000
+    events: []
   snapshots:
     retention-months: 12
     partitions-ahead: 2
