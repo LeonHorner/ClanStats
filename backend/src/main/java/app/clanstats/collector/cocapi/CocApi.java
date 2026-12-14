@@ -19,4 +19,7 @@ public interface CocApi {
 
     /** A Clan War League war, identified by its war tag. */
     ApiResponse leagueWar(Tag warTag) throws InterruptedException;
+
+    /** The clan's latest Raid Weekends in the Clan Capital, newest first. */
+    ApiResponse capitalRaids(Tag clanTag) throws InterruptedException;
 }

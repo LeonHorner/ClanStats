@@ -69,6 +69,18 @@ class CocApiClientTest {
     }
 
     @Test
+    void capitalRaids_requestsTheLatestTwoWeekends() throws Exception {
+        transport.respond(200, "{}");
+
+        client(10).capitalRaids(TAG);
+
+        assertThat(transport.requests())
+                .extracting(request ->
+                        request.uri().getRawPath() + "?" + request.uri().getRawQuery())
+                .containsExactly("/v1/clans/%232PQ0LY/capitalraidseasons?limit=2");
+    }
+
+    @Test
     void leagueGroupAndLeagueWar_requestTheirPaths() throws Exception {
         transport.respond(200, "{}").respond(200, "{}");
         var client = client(10);

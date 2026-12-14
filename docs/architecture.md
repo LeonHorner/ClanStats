@@ -50,7 +50,8 @@ The backend is structured with Spring Modulith. Each direct subpackage of
 | `clangames` | Clan Games events and per-player season results | `clans`, `coc`, `collector`, `jooq` |
 | `wars` | Regular and Clan War League wars, participants and attacks, league seasons | `clans`, `coc`, `collector`, `jooq` |
 | `donations` | Troops donated and received per player over time | `clans`, `coc`, `collector`, `jooq` |
-| `api` | HTTP API (`/api/v1`) | `clans`, `clangames`, `coc`, `donations`, `wars` |
+| `raids` | Clan Capital Raid Weekends: attacks, unused attacks and capital gold per member | `clans`, `coc`, `collector`, `jooq` |
+| `api` | HTTP API (`/api/v1`) | `clans`, `clangames`, `coc`, `donations`, `raids`, `wars` |
 | `jooq` | Generated database schema classes (open module, no logic) | – |
 
 - Types directly in a module package form its public interface; subpackages
@@ -512,3 +513,13 @@ production with manual approval.
   only in ended wars. Earlier wars are no longer ended as "end missed" by a
   league war, because league rounds overlap. A league war fetched before its
   group was stored is skipped until its next fetch.
+- **Decision (2026-12-14): Raid Weekends list every member of the clan.** The
+  collector fetches each tracked clan's two latest Raid Weekends
+  (`capital_raids` job): every `raid-interval` (1 h) while one is ongoing and
+  right after its end, otherwise every `raid-idle-interval` (6 h). The API
+  lists only members who attacked; ClanStats adds the members of the clan at
+  the end of the weekend (or now, while it is ongoing) who did not attack,
+  with the base attack limit of that weekend's attackers (5 if nobody
+  attacked) unused. Bonus attacks count only for members who attacked. If the
+  clan's members were not observed then, only the attackers are listed.
+  Rewards are stored only once a weekend has ended.

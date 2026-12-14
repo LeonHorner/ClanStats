@@ -73,6 +73,12 @@ public final class CocApiClient implements CocApi {
         return get("/clanwarleagues/wars/" + warTag.urlEncoded());
     }
 
+    /** The current and the previous weekend, so that the final state of an ended weekend is seen. */
+    @Override
+    public ApiResponse capitalRaids(Tag clanTag) throws InterruptedException {
+        return get("/clans/" + clanTag.urlEncoded() + "/capitalraidseasons?limit=2");
+    }
+
     private ApiResponse get(String path) throws InterruptedException {
         var reservation = keys.reserve();
         if (reservation.waitTime().isPositive()) {

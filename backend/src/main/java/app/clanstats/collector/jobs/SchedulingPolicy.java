@@ -52,6 +52,17 @@ final class SchedulingPolicy {
     }
 
     /**
+     * The next fetch of a clan's Raid Weekends: regularly while one is ongoing and right after it
+     * ends, rarely between weekends.
+     */
+    Instant nextRaidFetch(Instant now, RaidStatus raids, @Nullable Instant expiresAt) {
+        if (!raids.ongoing()) {
+            return regular(now, properties.raidIdleInterval(), expiresAt);
+        }
+        return earliest(regular(now, properties.raidInterval(), expiresAt), justAfter(raids.endTime(), now));
+    }
+
+    /**
      * The next fetch of a Clan War League group: while the league runs, often enough to see the war
      * tags of a new round during its preparation day; otherwise rarely, to notice the next league.
      */

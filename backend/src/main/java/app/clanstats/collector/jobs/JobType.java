@@ -10,6 +10,8 @@ enum JobType {
     LEAGUE_GROUP("league_group", 25),
     /** A clan with its member list. */
     CLAN("clan", 20),
+    /** A clan's latest Raid Weekends; the API keeps them after the weekend. */
+    CAPITAL_RAIDS("capital_raids", 15),
     /** A player with achievements. */
     PLAYER("player", 10);
 

@@ -689,4 +689,61 @@ class ReadEndpointsIT {
             assertThat(mvc.get().uri("/api/v1/clans/{tag}/war-league", "#QQQQ")).hasStatus(HttpStatus.NOT_FOUND);
         }
     }
+
+    @Nested
+    class RaidWeekends {
+
+        private static final String WEEKEND_JSON = """
+                {"startTime":"2026-12-18T07:00:00Z","endTime":"2026-12-21T07:00:00Z","state":"ended",
+                 "capitalTotalLoot":20000,"raidsCompleted":1,"totalAttacks":5,"enemyDistrictsDestroyed":6,
+                 "offensiveReward":500,"defensiveReward":200,"attackers":1,"unusedAttacks":11}
+                """;
+
+        @BeforeEach
+        void raidWeekend() {
+            data.raidWeekend();
+        }
+
+        @Test
+        void weekends_arePagedNewestFirst() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/raid-weekends", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("{\"items\":[" + WEEKEND_JSON + "],\"nextCursor\":null}");
+        }
+
+        @Test
+        void weekend_listsEveryMemberOfTheClanWithUnusedAttacks() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/raid-weekends/{start}", CLAN, "2026-12-18T07:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"weekend":%s,"members":[
+                              {"tag":"#8YJ2Q","name":"Leader Example","attacks":5,"attackLimit":6,"unusedAttacks":1,
+                               "capitalLoot":20000},
+                              {"tag":"#9CUV","name":"Co-Leader Example","attacks":0,"attackLimit":5,"unusedAttacks":5,
+                               "capitalLoot":0},
+                              {"tag":"#P2YLQ","name":"Former Member","attacks":0,"attackLimit":5,"unusedAttacks":5,
+                               "capitalLoot":0}]}
+                            """.formatted(WEEKEND_JSON));
+        }
+
+        @Test
+        void unknownWeekend_isNotFound() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/raid-weekends/{start}", CLAN, "2026-12-11T07:00:00Z"))
+                    .hasStatus(HttpStatus.NOT_FOUND);
+        }
+
+        @Test
+        void malformedStart_isABadRequest() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/raid-weekends/{start}", CLAN, "friday"))
+                    .hasStatus(HttpStatus.BAD_REQUEST);
+        }
+
+        @Test
+        void weekendsOfAnUnknownClan_areNotFound() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/raid-weekends", "#QQQQ"))
+                    .hasStatus(HttpStatus.NOT_FOUND);
+        }
+    }
 }

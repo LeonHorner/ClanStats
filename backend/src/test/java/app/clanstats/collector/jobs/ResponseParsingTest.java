@@ -101,4 +101,23 @@ class ResponseParsingTest {
         assertThat(ResponseParsing.warClanTags(JSON.readTree("{\"state\":\"notInWar\"}")))
                 .isEmpty();
     }
+
+    @Test
+    void raidStatus_ofAnOngoingWeekend_hasItsEnd() {
+        assertThat(ResponseParsing.raidStatus(fixture("capitalraidseasons.json")))
+                .isEqualTo(new RaidStatus(true, Instant.parse("2026-12-14T07:00:00Z")));
+    }
+
+    @Test
+    void raidStatus_ofAnEndedWeekend_isNotOngoing() {
+        var raids = JSON.readTree("[{\"state\":\"ended\",\"endTime\":\"20261207T070000.000Z\"}]");
+
+        assertThat(ResponseParsing.raidStatus(raids))
+                .isEqualTo(new RaidStatus(false, Instant.parse("2026-12-07T07:00:00Z")));
+    }
+
+    @Test
+    void raidStatus_withoutWeekends_isNotOngoing() {
+        assertThat(ResponseParsing.raidStatus(JSON.readTree("{\"items\":[]}"))).isEqualTo(new RaidStatus(false, null));
+    }
 }

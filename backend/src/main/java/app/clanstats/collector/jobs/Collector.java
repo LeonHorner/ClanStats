@@ -154,7 +154,8 @@ class Collector implements DisposableBean {
         List<Tag> clans = activeClans();
         Instant now = clock.instant();
         transactions.executeWithoutResult(status -> {
-            for (JobType type : List.of(JobType.CLAN, JobType.CURRENT_WAR, JobType.LEAGUE_GROUP)) {
+            for (JobType type :
+                    List.of(JobType.CLAN, JobType.CURRENT_WAR, JobType.LEAGUE_GROUP, JobType.CAPITAL_RAIDS)) {
                 queue.request(type, clans, now);
                 queue.removeAllExcept(type, clans);
             }

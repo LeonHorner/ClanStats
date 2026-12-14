@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import app.clanstats.Fixtures;
 import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.coc.Tag;
+import app.clanstats.collector.CapitalRaidsSnapshotStored;
 import app.clanstats.collector.ClanSnapshotStored;
 import app.clanstats.collector.CurrentWarSnapshotStored;
 import app.clanstats.collector.LeagueGroupSnapshotStored;
@@ -184,6 +185,18 @@ class JobProcessorIT {
     }
 
     private static final Tag WAR_TAG = new Tag("#2Y0JQ8");
+
+    @Test
+    void capitalRaidsJob_publishesTheSnapshotAndFollowsTheOngoingWeekend() throws Exception {
+        api.answerCapitalRaids(tag -> success("capitalraidseasons.json"));
+
+        processor.process(claim(JobType.CAPITAL_RAIDS, CLAN));
+
+        assertThat(events.stream(CapitalRaidsSnapshotStored.class))
+                .singleElement()
+                .satisfies(event -> assertThat(event.clanTag()).isEqualTo(CLAN));
+        assertThat(jobRow(JobType.CAPITAL_RAIDS, CLAN).value3().toInstant()).isEqualTo(NOW.plus(Duration.ofHours(1)));
+    }
 
     @Test
     void leagueWarJob_ofATrackedClanInProgress_followsTheWarSchedule() throws Exception {

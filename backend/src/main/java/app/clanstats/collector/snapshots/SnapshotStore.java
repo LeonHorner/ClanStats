@@ -4,6 +4,7 @@ import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
 import static org.jooq.impl.DSL.noCondition;
 
 import app.clanstats.coc.Tag;
+import app.clanstats.collector.CapitalRaidsSnapshotStored;
 import app.clanstats.collector.ClanSnapshotStored;
 import app.clanstats.collector.CurrentWarSnapshotStored;
 import app.clanstats.collector.LeagueGroupSnapshotStored;
@@ -87,6 +88,21 @@ public class SnapshotStore implements SnapshotHistory {
                 from,
                 to,
                 row -> action.accept(new CurrentWarSnapshotStored(
+                        row.getId(),
+                        new Tag(row.getResourceTag()),
+                        row.getFetchedAt().toInstant(),
+                        payload(row))));
+    }
+
+    @Override
+    public void forEachCapitalRaidsSnapshot(
+            Tag clanTag, Instant from, Instant to, Consumer<CapitalRaidsSnapshotStored> action) {
+        forEach(
+                "capital_raids",
+                API_SNAPSHOTS.RESOURCE_TAG.eq(clanTag.value()),
+                from,
+                to,
+                row -> action.accept(new CapitalRaidsSnapshotStored(
                         row.getId(),
                         new Tag(row.getResourceTag()),
                         row.getFetchedAt().toInstant(),

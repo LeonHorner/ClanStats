@@ -214,4 +214,36 @@ class SchedulingPolicyTest {
             assertThat(policyWith().afterLeagueWar(NOW)).isEqualTo(NOW.plus(Duration.ofDays(10)));
         }
     }
+
+    @Nested
+    class Raids {
+
+        @Test
+        void duringAWeekend_isFetchedAtTheRaidInterval() {
+            var raids = new RaidStatus(true, minutes(24 * 60));
+
+            assertThat(policyWith().nextRaidFetch(NOW, raids, null)).isEqualTo(minutes(60));
+        }
+
+        @Test
+        void shortlyBeforeAWeekendEnds_isFetchedRightAfterItsEnd() {
+            var raids = new RaidStatus(true, minutes(20));
+
+            assertThat(policyWith().nextRaidFetch(NOW, raids, null)).isEqualTo(minutes(21));
+        }
+
+        @Test
+        void betweenWeekends_isFetchedAtTheIdleInterval() {
+            var raids = new RaidStatus(false, minutes(-60));
+
+            assertThat(policyWith().nextRaidFetch(NOW, raids, null)).isEqualTo(minutes(6 * 60));
+        }
+
+        @Test
+        void cachedResponse_delaysTheFetchUntilItExpires() {
+            var raids = new RaidStatus(true, minutes(24 * 60));
+
+            assertThat(policyWith().nextRaidFetch(NOW, raids, minutes(90))).isEqualTo(minutes(90));
+        }
+    }
 }

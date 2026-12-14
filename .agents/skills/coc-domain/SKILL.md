@@ -56,7 +56,7 @@ skill with the result.
 | `GET /clans/{clanTag}/warlog` | Summaries of past wars (no attack details); requires a public war log |
 | `GET /clans/{clanTag}/currentwar/leaguegroup` | The clan's current Clan War League group: season, state, clans and the war tags of each round |
 | `GET /clanwarleagues/wars/{warTag}` | A Clan War League war, same shape as a current war |
-| `GET /clans/{clanTag}/capitalraidseasons` | Raid weekends (later) |
+| `GET /clans/{clanTag}/capitalraidseasons` | The clan's Raid Weekends, newest first (`limit=2`: the current and the previous one) |
 
 ## Responses and errors
 
@@ -123,6 +123,19 @@ skill with the result.
   round's preparation day is the previous round's battle day.
 - Implementation: `wars.internal.LeagueGroup` and `WarSnapshot.parseLeague`;
   `LeagueTotals` sums a season (missed attacks only in ended wars).
+
+## Raid Weekends
+
+- Observed responses list the weekends in `items` with `paging`; the official
+  schema describes a plain array. Accept both **(verify)**.
+- A weekend has `state` `ongoing` or `ended` **(verify)**, `startTime`,
+  `endTime`, totals (`capitalTotalLoot`, `raidsCompleted`, `totalAttacks`,
+  `enemyDistrictsDestroyed`), rewards and `members`.
+- `members` lists only players who attacked, with `attacks`, `attackLimit`,
+  `bonusAttackLimit` and `capitalResourcesLooted`. A member who did not attack
+  has the base limit of 5 attacks **(verify)**.
+- Implementation: `raids.internal.RaidWeekend` (parsing) and `RaidTotals`
+  (members with unused attacks).
 
 ## Clan Games
 

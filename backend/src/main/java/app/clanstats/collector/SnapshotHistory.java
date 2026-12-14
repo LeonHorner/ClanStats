@@ -19,6 +19,10 @@ public interface SnapshotHistory {
     /** Passes every successful Clan War League group snapshot fetched in {@code [from, to)} in fetch order. */
     void forEachLeagueGroupSnapshot(Instant from, Instant to, Consumer<LeagueGroupSnapshotStored> action);
 
+    /** Passes every successful Raid Weekends snapshot of the clan fetched in {@code [from, to)} in fetch order. */
+    void forEachCapitalRaidsSnapshot(
+            Tag clanTag, Instant from, Instant to, Consumer<CapitalRaidsSnapshotStored> action);
+
     /** Passes every successful Clan War League war snapshot fetched in {@code [from, to)} in fetch order. */
     void forEachLeagueWarSnapshot(Instant from, Instant to, Consumer<LeagueWarSnapshotStored> action);
 }

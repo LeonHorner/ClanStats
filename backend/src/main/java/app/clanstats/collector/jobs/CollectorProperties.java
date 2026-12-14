@@ -22,6 +22,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param unavailableDelay delay after the API reported a resource as missing, private or invalid
  * @param playerJobExpiry player jobs not requested by any clan fetch, and league war jobs not listed in any
  *     league group fetch, for this long are removed
+ * @param raidInterval time between fetches of a clan's Raid Weekends while one is ongoing
+ * @param raidIdleInterval time between fetches of a clan's Raid Weekends between weekends
  */
 @ConfigurationProperties("clanstats.collector")
 public record CollectorProperties(
@@ -39,4 +41,6 @@ public record CollectorProperties(
         Duration retryMax,
         Duration maintenanceDelay,
         Duration unavailableDelay,
-        Duration playerJobExpiry) {}
+        Duration playerJobExpiry,
+        Duration raidInterval,
+        Duration raidIdleInterval) {}

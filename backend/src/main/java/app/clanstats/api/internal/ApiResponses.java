@@ -141,6 +141,41 @@ final class ApiResponses {
 
     record PlayerWarResponse(WarResponse war, int mapPosition, List<WarAttackResponse> attacks) {}
 
+    record RaidWeekendResponse(
+            Instant startTime,
+            Instant endTime,
+            @Schema(allowableValues = {"ongoing", "ended"}) String state,
+            int capitalTotalLoot,
+            int raidsCompleted,
+            int totalAttacks,
+            int enemyDistrictsDestroyed,
+
+            @Schema(description = "Null while the weekend is ongoing") @Nullable
+            Integer offensiveReward,
+
+            @Schema(description = "Null while the weekend is ongoing") @Nullable
+            Integer defensiveReward,
+
+            @Schema(description = "Members who attacked") int attackers,
+
+            @Schema(
+                    description =
+                            "Attacks still open (ongoing) or left unused (ended), including members who did not attack")
+            int unusedAttacks) {}
+
+    record RaidMemberResponse(
+            String tag,
+            String name,
+            int attacks,
+
+            @Schema(description = "Attacks available, including bonus attacks")
+            int attackLimit,
+
+            int unusedAttacks,
+            @Schema(description = "Capital gold looted") int capitalLoot) {}
+
+    record RaidWeekendDetailsResponse(RaidWeekendResponse weekend, List<RaidMemberResponse> members) {}
+
     record LeagueSeasonResponse(
             @Schema(description = "Calendar month, for example 2026-12")
             String season,
