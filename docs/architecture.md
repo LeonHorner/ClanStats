@@ -413,3 +413,13 @@ production with manual approval.
   layers are shared, so a new commit usually only adds the application layer.
   The backend jar is built before the image because generating the jOOQ
   classes needs Docker, which is not available inside an image build.
+- **Decision (2026-12-14): Immutable release tags without a creation
+  restriction.** Continuous delivery promotes the image of a released commit,
+  so a version must always name the same commit. A tag ruleset blocks deleting,
+  moving and force-pushing `v*` tags, without any bypass. Restricting tag
+  creation to the release workflow would need the workflow to bypass the
+  ruleset, and GitHub rejects the built-in GitHub Actions app as a bypass actor
+  in repositories owned by a personal account. A dedicated GitHub App with its
+  own token could enforce it, but adds a private key to manage for a project
+  where only the maintainer can push tags; it can be added later without
+  changing the ruleset's other rules.

@@ -169,6 +169,17 @@ No approving review is required while the project has a single maintainer;
 raise `required_approving_review_count` to 1 when more maintainers join.
 Update the file whenever the ruleset changes.
 
+The release tag ruleset in
+[`.github/rulesets/release-tags.json`](../.github/rulesets/release-tags.json)
+is imported the same way. It makes every `v*` tag immutable: nobody, including
+administrators, can delete it, move it to another commit or force-push it. It
+does not restrict who creates `v*` tags. GitHub accepts the built-in GitHub
+Actions app as a ruleset bypass actor only in organizations, so restricting
+creation would also block the release workflow. Release tags are therefore
+created only through the release workflow by convention: never push a `v*` tag
+by hand. A tag pushed by mistake stays, because the ruleset blocks deleting it;
+the next release continues from the highest version.
+
 Pull requests do not have to be up to date with `main` before merging, so
 independent changes merge without repeated branch updates and CI runs. Two
 pull requests that pass individually can still conflict semantically; CI runs
