@@ -5,36 +5,66 @@ It is the reference for frontend design (`ux-design` skill) and usability
 reviews (`usability-review` skill). The content is a set of assumptions, not
 research results; update it when feedback shows otherwise.
 
-> Status: template. To be completed in issue #38.
+ClanStats is self-hosted: each installation tracks its own clan or clan family
+(`CLANSTATS_TRACKED_CLANS`). Its data is public and needs no account. Tracking
+other clans on request may follow later.
 
 ## User groups
 
-For each group: who they are, their goals, and their typical situation of use
-(device, context, frequency).
+### Clan leaders and co-leaders
 
-### Group 1
+- **Goals:** make fair, well-founded decisions about promotions, rewards,
+  warnings and removals; see whether members meet the clan's rules (for
+  example a Clan Games target); follow how the clan or clan family develops.
+- **Situation of use:** mostly on a phone, often while the game is open or
+  during a discussion in the clan chat; links are shared in the chat. Peaks
+  after the Clan Games end, after each war and at the end of a season; a few
+  times per week otherwise. Occasionally on a desktop for a longer review.
 
-- **Goals:**
-- **Situation of use:**
+### Clan members
 
-### Group 2
+- **Goals:** know their own Clan Games points and what is still missing to the
+  target, see their war results and compare themselves with the clan.
+- **Situation of use:** on a phone, in short visits, opened from a link in the
+  clan chat or a saved bookmark. Most frequent while the Clan Games run.
+  Many know their in-game name but not their player tag.
 
-- **Goals:**
-- **Situation of use:**
+Operators who install ClanStats configure it through environment variables and
+the documentation, not through the interface.
 
 ## Top tasks
 
-Five to eight tasks, phrased as the questions users want answered, ordered by
-importance.
+Ordered by importance. Pages refer to the scope of #14.
 
-| # | Task | User group | Page or feature |
+| # | Question users want answered | User group | Page or feature |
 |---|---|---|---|
-| 1 | | | |
+| 1 | Who reached the Clan Games target this season, and who did not? | Leaders | Clan Games season view of a clan, with the configurable target (#55) |
+| 2 | How many Clan Games points do I have, and how many are still missing? | Members | Player details; Clan Games season view (#55) |
+| 3 | Who missed attacks in the current or last war, and how did each attack go? | Leaders, members | Clan war views |
+| 4 | How reliable has a member been over the last seasons in Clan Games, wars and donations? | Leaders | Player details with history (#56) |
+| 5 | Who donated and received how many troops this season? | Leaders, members | Clan overview member table (#56) |
+| 6 | How is the clan developing over time: Clan Games totals, war results, members joining and leaving? | Leaders | Clan overview with history charts; clan family overview later (#57) |
+| 7 | Where is my page or my clan's page? | Members, leaders | Landing page with search by name or tag over the tracked clans |
 
 ## Terminology
 
-Game terms the interface uses, with their German and English wording.
+Use the wording of the game client. Terms marked **(verify)** have not been
+checked against the German game client yet.
 
 | Term (English) | Term (German) | Meaning |
 |---|---|---|
-| | | |
+| Clan | Clan | A group of up to 50 players |
+| Clan family | Clan-Familie | Several clans run together, for example a main and a feeder clan |
+| Leader, Co-Leader, Elder, Member | Anführer, Vize-Anführer, Ältester, Mitglied | Clan roles |
+| Player tag, clan tag | Spieler-Tag, Clan-Tag | Unique id starting with `#`; always shown next to the name |
+| Town Hall | Rathaus | The player's main building; its level indicates progress |
+| Season | Saison | The monthly game season; donations reset with it |
+| Clan Games | Clanspiele | Recurring event in which players earn points for the clan |
+| Points, points cap | Punkte, Punktelimit **(verify)** | Points earned per player in one Clan Games event, and the most that count |
+| Target | Ziel | Minimum points set by the clan, configurable per installation |
+| Clan war | Clankrieg | A war against another clan |
+| Preparation day, battle day | Vorbereitungstag, Kampftag | The two phases of a war |
+| Attack, stars, destruction | Angriff, Sterne, Zerstörung | An attack earns 0 to 3 stars and a destruction percentage |
+| Missed attack | Ausgelassener Angriff **(verify)** | An attack a war participant did not use |
+| Clan War League | Clankriegsliga | Monthly league of wars; not tracked yet |
+| Donations, received | Spenden, Erhalten | Troops given to and received from clan mates in the current season |

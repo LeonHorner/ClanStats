@@ -423,3 +423,10 @@ production with manual approval.
   own token could enforce it, but adds a private key to manage for a project
   where only the maintainer can push tags; it can be added later without
   changing the ruleset's other rules.
+- **Decision (2026-12-14): Scope of v1.0.0 by top task.** The top tasks in
+  `docs/ux/users-and-tasks.md` define the frontend scope. A configurable Clan
+  Games target (#55) and donations (#56) are part of v1.0.0: the target answers
+  the most important leader task, and donations existed in the previous system.
+  Clan families (#57) and tracking clans on request (#58) follow later. v1.0.0
+  has no login: all data is public game data, so accounts would only add
+  personal data and attack surface.
