@@ -71,6 +71,12 @@ clanstats:
     #       - from-level: 12
     #         points: 2000
     targets: []
+  # Clan families: tracked clans shown together, each clan in at most one family, for example:
+  # families:
+  #   - id: example-family
+  #     name: Example Family
+  #     clans: ["#2PQ0LY", "#YYLQ2"]
+  families: []
   snapshots:
     retention-months: 12
     partitions-ahead: 2

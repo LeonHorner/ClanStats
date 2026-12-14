@@ -51,7 +51,8 @@ The backend is structured with Spring Modulith. Each direct subpackage of
 | `wars` | Regular and Clan War League wars, participants and attacks, league seasons | `clans`, `coc`, `collector`, `jooq` |
 | `donations` | Troops donated and received per player over time | `clans`, `coc`, `collector`, `jooq` |
 | `raids` | Clan Capital Raid Weekends: attacks, unused attacks and capital gold per member | `clans`, `coc`, `collector`, `jooq` |
-| `api` | HTTP API (`/api/v1`) | `clans`, `clangames`, `coc`, `donations`, `raids`, `wars` |
+| `families` | Clan families from the configuration, with combined statistics of their clans | `clangames`, `clans`, `coc`, `wars` |
+| `api` | HTTP API (`/api/v1`) | `clans`, `clangames`, `coc`, `donations`, `families`, `raids`, `wars` |
 | `jooq` | Generated database schema classes (open module, no logic) | – |
 
 - Types directly in a module package form its public interface; subpackages
@@ -523,3 +524,12 @@ production with manual approval.
   attacked) unused. Bonus attacks count only for members who attacked. If the
   clan's members were not observed then, only the attackers are listed.
   Rewards are stored only once a weekend has ended.
+- **Decision (2026-12-14): Clan families are configuration, not data.** A
+  family groups tracked clans per installation (`clanstats.families`); each
+  clan belongs to at most one family, and the application refuses to start
+  otherwise. Families are not stored, so regrouping the clans changes their
+  history as well. A family's history is computed when read from the modules
+  of its clans: Clan Games points per event (the last 12 events), ended wars
+  per month and members at the end of each month (the last 12 months). A
+  clan whose members were not observed yet in a month counts as unknown, not
+  as zero.

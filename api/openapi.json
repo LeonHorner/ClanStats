@@ -297,6 +297,159 @@
         "required" : [ "start" ],
         "type" : "object"
       },
+      "FamilyClanGamesResponse" : {
+        "properties" : {
+          "eventEnd" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "eventStart" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "participants" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "playersAtCap" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalPoints" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "eventEnd", "eventStart", "participants", "playersAtCap", "totalPoints" ],
+        "type" : "object"
+      },
+      "FamilyClanMembersResponse" : {
+        "properties" : {
+          "members" : {
+            "description" : "Null if the clan's members had not been observed yet",
+            "format" : "int32",
+            "type" : [ "null", "integer" ]
+          },
+          "tag" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "tag" ],
+        "type" : "object"
+      },
+      "FamilyClanResponse" : {
+        "properties" : {
+          "badgeUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "memberCount" : {
+            "format" : "int32",
+            "type" : [ "null", "integer" ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "tag" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "tag" ],
+        "type" : "object"
+      },
+      "FamilyHistoryResponse" : {
+        "properties" : {
+          "clanGames" : {
+            "description" : "The last 12 Clan Games events, newest first",
+            "items" : {
+              "$ref" : "#/components/schemas/FamilyClanGamesResponse"
+            },
+            "type" : "array"
+          },
+          "members" : {
+            "description" : "The last 12 months, newest first",
+            "items" : {
+              "$ref" : "#/components/schemas/FamilyMembersResponse"
+            },
+            "type" : "array"
+          },
+          "wars" : {
+            "description" : "The last 12 months, newest first",
+            "items" : {
+              "$ref" : "#/components/schemas/FamilyWarsResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "clanGames", "members", "wars" ],
+        "type" : "object"
+      },
+      "FamilyMembersResponse" : {
+        "properties" : {
+          "clans" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FamilyClanMembersResponse"
+            },
+            "type" : "array"
+          },
+          "members" : {
+            "description" : "Members at the end of the month (now for the current month), summed over the clans whose members are known",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "month" : {
+            "description" : "Calendar month, for example 2026-12",
+            "type" : "string"
+          }
+        },
+        "required" : [ "clans", "members", "month" ],
+        "type" : "object"
+      },
+      "FamilyResponse" : {
+        "properties" : {
+          "clans" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FamilyClanResponse"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "description" : "Identifies the family in URLs",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "clans", "id", "name" ],
+        "type" : "object"
+      },
+      "FamilyWarsResponse" : {
+        "properties" : {
+          "losses" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "month" : {
+            "description" : "Calendar month of the wars' preparation start, for example 2026-12",
+            "type" : "string"
+          },
+          "ties" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wars" : {
+            "description" : "Ended wars, regular and Clan War League",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wins" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "losses", "month", "ties", "wars", "wins" ],
+        "type" : "object"
+      },
       "LeagueMemberResponse" : {
         "properties" : {
           "attacks" : {
@@ -1827,6 +1980,147 @@
         },
         "summary" : "War details",
         "tags" : [ "Wars" ]
+      }
+    },
+    "/api/v1/families" : {
+      "get" : {
+        "description" : "The clan families of this installation with their clans.",
+        "operationId" : "families",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FamilyResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan families",
+        "tags" : [ "Families" ]
+      }
+    },
+    "/api/v1/families/{id}" : {
+      "get" : {
+        "description" : "A clan family with its clans.",
+        "operationId" : "family",
+        "parameters" : [ {
+          "description" : "Family id",
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FamilyResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan family",
+        "tags" : [ "Families" ]
+      }
+    },
+    "/api/v1/families/{id}/history" : {
+      "get" : {
+        "description" : "Combined statistics of the family's clans over time: Clan Games points per event, ended wars per month and members at the end of each month.",
+        "operationId" : "history",
+        "parameters" : [ {
+          "description" : "Family id",
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FamilyHistoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan family history",
+        "tags" : [ "Families" ]
       }
     },
     "/api/v1/players/{tag}" : {
