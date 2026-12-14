@@ -221,8 +221,16 @@ staging environment automatically, and a tested release is promoted to
 production with manual approval.
 
 - GitHub Actions builds immutable container images for backend and frontend
-  once per commit and publishes them to the GitHub Container Registry.
-  Production runs exactly the image that was tested on staging.
+  once per commit, starts them against a temporary database until their
+  health checks pass, and publishes every `main` commit to the GitHub
+  Container Registry as `clanstats-backend` and `clanstats-frontend`, tagged
+  `sha-<commit>`. A release adds the version tag (`1.2.3`) to the same images
+  without rebuilding them; `latest` is never used. Deployments reference images
+  by digest. Production runs exactly the image that was tested on staging.
+- Images run as non-root users on minimal Alpine-based runtimes and define
+  health checks (backend readiness on the management port, frontend
+  `/healthz`). A weekly job deletes all but the 30 newest commit images;
+  versioned images are kept.
 - Each environment runs Docker Compose with PostgreSQL, backend, frontend and
   an internal router. Hosts build nothing and hold no source code.
 - TLS terminates at an upstream reverse proxy. Hosts are not reachable directly
@@ -396,3 +404,11 @@ production with manual approval.
   with the committed file, so no build plugin has to start the application.
   oasdiff detects breaking changes in pull requests. Shallow ETags (hash of
   the response) are sufficient because responses are small and precomputed.
+- **Decision (2026-12-13): Publish an image for every main commit.**
+  Continuous delivery to staging needs an image per commit, and promoting the
+  same image to production requires that releases only add a tag instead of
+  building again. Publishing only on release was rejected for that reason.
+  Public packages cost nothing in the GitHub Container Registry, and image
+  layers are shared, so a new commit usually only adds the application layer.
+  The backend jar is built before the image because generating the jOOQ
+  classes needs Docker, which is not available inside an image build.

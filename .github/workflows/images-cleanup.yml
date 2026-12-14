@@ -1,0 +1,40 @@
+name: Container image cleanup
+
+# Keeps the registry small: deletes all but the newest commit images (sha-<commit>) of each
+# component. Images with a version tag are never deleted.
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: Delete old commit images
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      OWNER: ${{ github.repository_owner }}
+      KEEP: '30'
+    steps:
+      - name: Delete commit images beyond the newest ones
+        run: |
+          for component in backend frontend; do
+            package="clanstats-${component}"
+            if ! versions=$(gh api "/users/${OWNER}/packages/container/${package}/versions?per_page=100"); then
+              echo "Package ${package} is not available yet; skipping."
+              continue
+            fi
+            # Versions are listed newest first; version tags look like 1.2.3.
+            ids=$(echo "${versions}" | jq -r --argjson keep "${KEEP}" '
+              [ .[] | select([.metadata.container.tags[] | test("^[0-9]+\\.[0-9]+\\.[0-9]+")] | any | not) ]
+              | .[$keep:] | .[].id')
+            for id in ${ids}; do
+              echo "Deleting ${package} version ${id}"
+              gh api -X DELETE "/users/${OWNER}/packages/container/${package}/versions/${id}"
+            done
+          done

@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write # create the tag and the GitHub Release
+      packages: write # add the version tag to the container images
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,3 +32,25 @@ jobs:
         run: npm run release --prefix tools/release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag the container images with the version
+        # Adds the version to the images CI published for this commit; nothing is rebuilt, so a
+        # release runs exactly the tested images. Skipped if no new version was released.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          REVISION: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          tag=$(git tag --points-at HEAD --list 'v*' | head -n 1)
+          if [ -z "${tag}" ]; then
+            echo "No new release; images are not tagged."
+            exit 0
+          fi
+          version="${tag#v}"
+          echo "${GITHUB_TOKEN}" | docker login ghcr.io -u "${ACTOR}" --password-stdin
+          registry="ghcr.io/${OWNER,,}"
+          for component in backend frontend; do
+            docker buildx imagetools create \
+              -t "${registry}/clanstats-${component}:${version}" \
+              "${registry}/clanstats-${component}:sha-${REVISION}"
+          done
