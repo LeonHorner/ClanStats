@@ -129,8 +129,9 @@ their health checks. Runtime settings are environment variables: the
 host names) and `PORT` (default 4000) for the frontend.
 
 CI publishes the images of every `main` commit to the GitHub Container
-Registry (`ghcr.io/<owner>/clanstats-backend:sha-<commit>`); a release adds the
-version tag. See [releasing](releasing.md).
+Registry (`ghcr.io/<owner>/clanstats-backend:sha-<commit>`, and `preview` for the
+newest commit); a release adds the version tag and `latest`. Deployments use a
+version or digest, never a moving tag. See [releasing](releasing.md).
 
 ## Database migrations
 

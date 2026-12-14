@@ -186,8 +186,8 @@ jobs:
           retention-days: 1
 
   publish-images:
-    # Publishes the tested images of every main commit, tagged sha-<commit>. Releases add the
-    # version tag to these images (release.yml); no image is ever tagged latest.
+    # Publishes the tested images of every main commit, tagged sha-<commit> and preview (the newest
+    # main commit). Releases add the version and latest to these images (release.yml).
     name: Publish container images
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [images]
@@ -211,9 +211,10 @@ jobs:
           echo "${GITHUB_TOKEN}" | docker login ghcr.io -u "${ACTOR}" --password-stdin
           registry="ghcr.io/${OWNER,,}"
           for component in backend frontend; do
-            image="${registry}/clanstats-${component}:sha-${REVISION}"
-            docker tag "clanstats-${component}:ci" "${image}"
-            docker push "${image}"
+            for tag in "sha-${REVISION}" preview; do
+              docker tag "clanstats-${component}:ci" "${registry}/clanstats-${component}:${tag}"
+              docker push "${registry}/clanstats-${component}:${tag}"
+            done
           done
 
   api-contract:

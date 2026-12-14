@@ -33,8 +33,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Tag the container images with the version
-        # Adds the version to the images CI published for this commit; nothing is rebuilt, so a
-        # release runs exactly the tested images. Skipped if no new version was released.
+        # Adds the version and latest to the images CI published for this commit; nothing is
+        # rebuilt, so a release runs exactly the tested images. Skipped if no new version was released.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}
@@ -52,5 +52,6 @@ jobs:
           for component in backend frontend; do
             docker buildx imagetools create \
               -t "${registry}/clanstats-${component}:${version}" \
+              -t "${registry}/clanstats-${component}:latest" \
               "${registry}/clanstats-${component}:sha-${REVISION}"
           done
