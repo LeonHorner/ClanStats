@@ -3,6 +3,7 @@ package app.clanstats.clangames.internal;
 import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
 import static app.clanstats.jooq.Tables.CLANS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_OBSERVATIONS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
 import static app.clanstats.jooq.Tables.CLAN_MEMBERSHIPS;
@@ -87,6 +88,7 @@ class ClanGamesIT {
 
     @BeforeEach
     void emptyResults() {
+        dsl.deleteFrom(CLAN_GAMES_OBSERVATIONS).execute();
         dsl.deleteFrom(CLAN_GAMES_RESULTS).execute();
         dsl.deleteFrom(CLAN_MEMBERSHIPS).execute();
         dsl.deleteFrom(PLAYERS).execute();
@@ -206,6 +208,43 @@ class ClanGamesIT {
                 .containsExactly(tuple(1_000L, 700));
     }
 
+    private List<Long> observedValues() {
+        return dsl.select(CLAN_GAMES_OBSERVATIONS.VALUE)
+                .from(CLAN_GAMES_OBSERVATIONS)
+                .orderBy(CLAN_GAMES_OBSERVATIONS.OBSERVED_AT)
+                .fetch(r -> r.value1());
+    }
+
+    @Test
+    void observationsDuringTheEvent_areStoredWhenTheValueChanges() {
+        observe(hours(START, -1), 1_000);
+        observe(hours(START, 2), 1_200);
+        observe(hours(START, 3), 1_200);
+        observe(hours(START, 5), 1_500);
+        observe(hours(END, 1), 1_900);
+
+        assertThat(observedValues()).containsExactly(1_200L, 1_500L, 1_900L);
+    }
+
+    @Test
+    void anObservationArrivingLate_isStoredInItsPlace() {
+        observe(hours(START, -1), 1_000);
+        observe(hours(START, 5), 1_500);
+
+        observe(hours(START, 2), 1_200);
+
+        assertThat(observedValues()).containsExactly(1_200L, 1_500L);
+    }
+
+    @Test
+    void inconsistentObservations_areNotStored() {
+        observe(hours(START, 2), 1_500);
+
+        observe(hours(START, 3), 1_400);
+
+        assertThat(observedValues()).containsExactly(1_500L);
+    }
+
     @Test
     void observationOutsideAllEvents_storesNothing() {
         observe(hours(START, -48), 1_000);
@@ -235,7 +274,9 @@ class ClanGamesIT {
             processor.process(snapshot(at, body));
         }
         var incremental = results();
+        var observed = observedValues();
         dsl.update(CLAN_GAMES_RESULTS).set(CLAN_GAMES_RESULTS.POINTS, 0).execute();
+        dsl.deleteFrom(CLAN_GAMES_OBSERVATIONS).execute();
 
         long eventId = dsl.select(CLAN_GAMES_EVENTS.ID)
                 .from(CLAN_GAMES_EVENTS)
@@ -245,6 +286,7 @@ class ClanGamesIT {
         processor.recompute(eventId);
 
         assertThat(results()).isEqualTo(incremental);
+        assertThat(observedValues()).isEqualTo(observed).containsExactly(2_200L, 2_900L);
         assertThat(incremental)
                 .extracting(r -> r.get(CLAN_GAMES_RESULTS.POINTS))
                 .containsExactly(1_900);

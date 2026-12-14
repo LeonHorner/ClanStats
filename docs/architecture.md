@@ -175,6 +175,7 @@ owning module's public interface or events.
 | `collector` | `api_snapshots` | Raw API responses (`jsonb`, lz4-compressed), partitioned by month of `fetched_at` |
 | `clangames` | `clan_games_events` | Start, end and per-player point cap of each event; events never overlap |
 | `clangames` | `clan_games_results` | Per event and player: baseline and latest counter value with observation times, the Town Hall level at the baseline, and the points |
+| `clangames` | `clan_games_observations` | Changed values of a player's Clan Games counter during an event, for points per day |
 | `clangames` | `clan_games_targets` | Minimum points per member for a clan or the installation default, valid from an event on |
 | `clangames` | `clan_games_target_town_halls` | Target points by Town Hall level |
 | `wars` | `clan_wars` | Regular wars from the perspective of a tracked clan, with the opponent inline |
@@ -453,3 +454,14 @@ production with manual approval.
   of an event, nobody is marked as joined late. A target above an event's
   points cap stops the application at startup, because such a target could
   never be reached and is a configuration mistake.
+- **Decision (2026-12-14): Clan Games progress is stored as counter values.**
+  Points per day and the progress of a player come from the observed values
+  of the lifetime counter during an event (`clan_games_observations`), not
+  from stored increments. Points are derived when read, relative to the
+  result's baseline and capped, so observations arriving out of order and a
+  more exact baseline that arrives later need no rewrite. Only changed values
+  are stored. Event days start with the event and last 24 hours; points count
+  for the day of the first observation that shows them, so their time is
+  accurate to the collection interval (15 minutes during the Clan Games).
+  Observations after the end count for the last day. Results stored before
+  this table existed fall back to their latest observation.

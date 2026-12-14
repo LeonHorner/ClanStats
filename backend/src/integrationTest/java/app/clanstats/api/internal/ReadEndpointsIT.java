@@ -1,6 +1,7 @@
 package app.clanstats.api.internal;
 
 import static app.clanstats.api.internal.ApiTestData.CLAN;
+import static app.clanstats.api.internal.ApiTestData.CO_LEADER;
 import static app.clanstats.api.internal.ApiTestData.DECEMBER_GAMES;
 import static app.clanstats.api.internal.ApiTestData.FORMER;
 import static app.clanstats.api.internal.ApiTestData.LEADER;
@@ -13,6 +14,7 @@ import app.clanstats.TestcontainersConfiguration;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -230,6 +232,50 @@ class ReadEndpointsIT {
         }
 
         @Test
+        void clanDays_splitThePointsOfEachPlayerAndTheClanIntoEventDays() {
+            data.observation(LEADER, NOVEMBER_GAMES, 2, 6_000);
+            data.observation(LEADER, NOVEMBER_GAMES, 30, 10_000);
+            data.observation(CO_LEADER, NOVEMBER_GAMES, 20, 2_500);
+
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/clan-games/{start}/days", CLAN, "2026-11-22T08:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"days":[
+                              {"day":1,"start":"2026-11-22T08:00:00Z","end":"2026-11-23T08:00:00Z","points":8500},
+                              {"day":2,"start":"2026-11-23T08:00:00Z","end":"2026-11-24T08:00:00Z","points":4000},
+                              {"day":3,"start":"2026-11-24T08:00:00Z","end":"2026-11-25T08:00:00Z","points":0},
+                              {"day":4,"start":"2026-11-25T08:00:00Z","end":"2026-11-26T08:00:00Z","points":0},
+                              {"day":5,"start":"2026-11-26T08:00:00Z","end":"2026-11-27T08:00:00Z","points":0},
+                              {"day":6,"start":"2026-11-27T08:00:00Z","end":"2026-11-28T08:00:00Z","points":0}],
+                             "players":[
+                              {"tag":"#8YJ2Q","name":"Leader Example","pointsPerDay":[6000,4000,0,0,0,0]},
+                              {"tag":"#9CUV","name":"Co-Leader Example","pointsPerDay":[2500,0,0,0,0,0]}]}
+                            """);
+        }
+
+        @Test
+        void clanDaysWithoutStoredObservations_creditTheLatestResult() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/clan-games/{start}/days", CLAN, "2026-11-22T08:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .extractingPath("$.days[*].points")
+                    .isEqualTo(List.of(0, 12500, 0, 0, 0, 0));
+        }
+
+        @Test
+        void daysOfAnUnknownEvent_areNotFound() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/clan-games/{start}/days", CLAN, "2026-10-22T08:00:00Z"))
+                    .hasStatus(HttpStatus.NOT_FOUND);
+        }
+
+        @Test
+        void daysOfAnUnknownClan_areNotFound() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/clan-games/{start}/days", "#QQQQ", "2026-11-22T08:00:00Z"))
+                    .hasStatus(HttpStatus.NOT_FOUND);
+        }
+
+        @Test
         void resultsOfAnUnknownEvent_areNotFound() {
             assertThat(mvc.get().uri("/api/v1/clans/{tag}/clan-games/{start}", CLAN, "2026-10-22T08:00:00Z"))
                     .hasStatus(HttpStatus.NOT_FOUND);
@@ -257,10 +303,10 @@ class ReadEndpointsIT {
                             {"items":[
                               {"start":"2026-12-22T08:00:00Z","end":"2026-12-28T08:00:00Z","pointsCap":4000,
                                "clanTag":"#2PQ0LY","clanName":"Example Clan","points":4000,"reachedCap":true,
-                               "target":null,"targetStatus":null},
+                               "target":null,"targetStatus":null,"pointsPerDay":[0,4000,0,0,0,0]},
                               {"start":"2026-11-22T08:00:00Z","end":"2026-11-28T08:00:00Z","pointsCap":10000,
                                "clanTag":"#2PQ0LY","clanName":"Example Clan","points":10000,"reachedCap":true,
-                               "target":null,"targetStatus":null}],
+                               "target":null,"targetStatus":null,"pointsPerDay":[0,10000,0,0,0,0]}],
                              "nextCursor":null}
                             """);
         }

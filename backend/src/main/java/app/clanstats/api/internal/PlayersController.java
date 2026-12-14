@@ -70,7 +70,8 @@ class PlayersController {
                         season.points(),
                         season.reachedCap(),
                         ApiMapping.targetPoints(season.target()),
-                        ApiMapping.targetStatus(season.target())));
+                        ApiMapping.targetStatus(season.target()),
+                        season.pointsPerDay()));
     }
 
     @GetMapping("/{tag}/wars")

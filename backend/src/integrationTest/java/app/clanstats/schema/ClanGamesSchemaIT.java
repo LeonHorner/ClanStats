@@ -1,6 +1,7 @@
 package app.clanstats.schema;
 
 import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_OBSERVATIONS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGET_TOWN_HALLS;
@@ -146,6 +147,31 @@ class ClanGamesSchemaIT extends SchemaTest {
 
         assertAccepted(() -> resultWithTownHall(refs, 1));
         assertAccepted(() -> resultWithTownHall(other, null));
+    }
+
+    @Test
+    void observation_withNegativeValue_isRejected() {
+        long event = clanGamesEvent(T0, T0.plusDays(6));
+        long player = player("#2PQ0LY");
+
+        assertRejectedBy("ck_clan_games_observations_value", () -> observation(event, player, -1));
+    }
+
+    @Test
+    void observation_withValueZero_isAccepted() {
+        long event = clanGamesEvent(T0, T0.plusDays(6));
+        long player = player("#2PQ0LY");
+
+        assertAccepted(() -> observation(event, player, 0));
+    }
+
+    private void observation(long event, long player, long value) {
+        dsl.insertInto(CLAN_GAMES_OBSERVATIONS)
+                .set(CLAN_GAMES_OBSERVATIONS.EVENT_ID, event)
+                .set(CLAN_GAMES_OBSERVATIONS.PLAYER_ID, player)
+                .set(CLAN_GAMES_OBSERVATIONS.OBSERVED_AT, T0)
+                .set(CLAN_GAMES_OBSERVATIONS.VALUE, value)
+                .execute();
     }
 
     private record Refs(long event, long player, long clan) {}

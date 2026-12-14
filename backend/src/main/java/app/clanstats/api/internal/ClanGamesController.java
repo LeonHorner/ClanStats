@@ -1,6 +1,9 @@
 package app.clanstats.api.internal;
 
+import app.clanstats.api.internal.ApiResponses.ClanGamesDayResponse;
+import app.clanstats.api.internal.ApiResponses.ClanGamesDaysResponse;
 import app.clanstats.api.internal.ApiResponses.ClanGamesEventResponse;
+import app.clanstats.api.internal.ApiResponses.ClanGamesPlayerDaysResponse;
 import app.clanstats.api.internal.ApiResponses.ClanGamesResultResponse;
 import app.clanstats.api.internal.ApiResponses.ClanGamesSeasonResponse;
 import app.clanstats.clangames.ClanGamesQueries;
@@ -74,6 +77,28 @@ class ClanGamesController {
                         ApiMapping.targetPoints(result.target()),
                         ApiMapping.targetStatus(result.target())))
                 .toList();
+    }
+
+    @GetMapping("/api/v1/clans/{tag}/clan-games/{start}/days")
+    @Operation(
+            summary = "Clan Games points per day of a clan",
+            description = "Points per event day of the clan and of each player, players by points.")
+    ClanGamesDaysResponse clanDays(
+            @PathVariable @Parameter(description = "Clan tag, with or without #") String tag,
+            @PathVariable @Parameter(description = "Start of the event (ISO 8601, UTC)") String start) {
+        Tag clanTag = knownClan(tag);
+        Instant eventStart = ApiParameters.instant("start", start);
+        var days = clanGames
+                .clanDays(clanTag, eventStart)
+                .orElseThrow(() -> new NotFoundException("No Clan Games event starts at " + eventStart));
+        return new ClanGamesDaysResponse(
+                days.days().stream()
+                        .map(day -> new ClanGamesDayResponse(day.day(), day.start(), day.end(), day.points()))
+                        .toList(),
+                days.players().stream()
+                        .map(player -> new ClanGamesPlayerDaysResponse(
+                                player.playerTag().value(), player.playerName(), player.pointsPerDay()))
+                        .toList());
     }
 
     private Tag knownClan(String tag) {

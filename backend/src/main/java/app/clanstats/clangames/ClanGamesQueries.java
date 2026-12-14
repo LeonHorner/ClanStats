@@ -49,7 +49,16 @@ public interface ClanGamesQueries {
             String clanName,
             int points,
             boolean reachedCap,
-            @Nullable TargetView target) {}
+            @Nullable TargetView target,
+            List<Integer> pointsPerDay) {}
+
+    /** An event day: day 1 starts with the event, each day lasts 24 hours or until the event ends. */
+    record DayView(int day, Instant start, Instant end, long points) {}
+
+    record PlayerDaysView(Tag playerTag, String playerName, List<Integer> pointsPerDay) {}
+
+    /** A clan's points per event day, in total and per player by points. */
+    record ClanDaysView(List<DayView> days, List<PlayerDaysView> players) {}
 
     List<EventView> events();
 
@@ -58,6 +67,9 @@ public interface ClanGamesQueries {
 
     /** The players' results of the clan in the event starting at {@code eventStart}, by points; empty if no such event. */
     Optional<List<PlayerResultView>> clanResults(Tag clanTag, Instant eventStart);
+
+    /** The clan's points per day in the event starting at {@code eventStart}; empty if no such event. */
+    Optional<ClanDaysView> clanDays(Tag clanTag, Instant eventStart);
 
     List<PlayerSeasonView> playerSeasons(Tag playerTag, int limit, @Nullable Instant startedBefore);
 }
