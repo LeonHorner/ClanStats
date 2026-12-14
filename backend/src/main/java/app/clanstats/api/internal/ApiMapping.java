@@ -1,0 +1,53 @@
+package app.clanstats.api.internal;
+
+import app.clanstats.api.internal.ApiResponses.WarAttackResponse;
+import app.clanstats.api.internal.ApiResponses.WarResponse;
+import app.clanstats.api.internal.ApiResponses.WarTeamResponse;
+import app.clanstats.clangames.ClanGamesQueries.EventView;
+import app.clanstats.wars.WarQueries.AttackView;
+import app.clanstats.wars.WarQueries.TeamView;
+import app.clanstats.wars.WarQueries.WarView;
+import java.util.List;
+
+/** Maps module read models to API responses. */
+final class ApiMapping {
+
+    private ApiMapping() {}
+
+    static ApiResponses.ClanGamesEventResponse event(EventView event) {
+        return new ApiResponses.ClanGamesEventResponse(event.start(), event.end(), event.pointsCap());
+    }
+
+    static WarResponse war(WarView war) {
+        return new WarResponse(
+                war.preparationStartTime(),
+                war.startTime(),
+                war.endTime(),
+                war.state(),
+                war.result(),
+                war.teamSize(),
+                war.attacksPerMember(),
+                team(war.clan()),
+                team(war.opponent()));
+    }
+
+    static List<WarAttackResponse> attacks(List<AttackView> attacks) {
+        return attacks.stream()
+                .map(attack -> new WarAttackResponse(
+                        attack.order(),
+                        attack.defenderTag().value(),
+                        attack.stars(),
+                        attack.destruction().doubleValue(),
+                        attack.durationSeconds()))
+                .toList();
+    }
+
+    private static WarTeamResponse team(TeamView team) {
+        return new WarTeamResponse(
+                team.tag().value(),
+                team.name(),
+                team.badgeUrl(),
+                team.stars(),
+                team.destruction().doubleValue());
+    }
+}

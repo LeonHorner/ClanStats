@@ -1,6 +1,297 @@
 {
   "components" : {
     "schemas" : {
+      "ClanGamesEventResponse" : {
+        "properties" : {
+          "end" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "pointsCap" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "start" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "end", "pointsCap", "start" ],
+        "type" : "object"
+      },
+      "ClanGamesResultResponse" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "points" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reachedCap" : {
+            "type" : "boolean"
+          },
+          "tag" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "points", "reachedCap", "tag" ],
+        "type" : "object"
+      },
+      "ClanGamesSeasonResponse" : {
+        "properties" : {
+          "end" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "participants" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "playersAtCap" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pointsCap" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "start" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "totalPoints" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "end", "participants", "playersAtCap", "pointsCap", "start", "totalPoints" ],
+        "type" : "object"
+      },
+      "ClanMemberResponse" : {
+        "properties" : {
+          "joinedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          },
+          "townHallLevel" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "joinedAt", "name", "role", "tag", "townHallLevel" ],
+        "type" : "object"
+      },
+      "ClanResponse" : {
+        "properties" : {
+          "badgeUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "memberCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          },
+          "tracked" : {
+            "type" : "boolean"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "memberCount", "name", "tag", "tracked", "updatedAt" ],
+        "type" : "object"
+      },
+      "ClanSummaryResponse" : {
+        "properties" : {
+          "badgeUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "memberCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "memberCount", "name", "tag" ],
+        "type" : "object"
+      },
+      "PageClanGamesSeasonResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ClanGamesSeasonResponse"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PagePlayerClanGamesSeasonResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlayerClanGamesSeasonResponse"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PagePlayerWarResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlayerWarResponse"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PageWarResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WarResponse"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PlayerClanGamesSeasonResponse" : {
+        "properties" : {
+          "clanName" : {
+            "type" : "string"
+          },
+          "clanTag" : {
+            "type" : "string"
+          },
+          "end" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "points" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pointsCap" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reachedCap" : {
+            "type" : "boolean"
+          },
+          "start" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "clanName", "clanTag", "end", "points", "pointsCap", "reachedCap", "start" ],
+        "type" : "object"
+      },
+      "PlayerClanResponse" : {
+        "properties" : {
+          "joinedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "joinedAt", "name", "role", "tag" ],
+        "type" : "object"
+      },
+      "PlayerResponse" : {
+        "properties" : {
+          "clan" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PlayerClanResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          },
+          "townHallLevel" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "tag", "townHallLevel", "updatedAt" ],
+        "type" : "object"
+      },
+      "PlayerWarResponse" : {
+        "properties" : {
+          "attacks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WarAttackResponse"
+            },
+            "type" : "array"
+          },
+          "mapPosition" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "war" : {
+            "$ref" : "#/components/schemas/WarResponse"
+          }
+        },
+        "required" : [ "attacks", "mapPosition", "war" ],
+        "type" : "object"
+      },
       "Problem" : {
         "description" : "RFC 9457 problem details",
         "properties" : {
@@ -28,6 +319,136 @@
           }
         },
         "type" : "object"
+      },
+      "WarAttackResponse" : {
+        "properties" : {
+          "defenderTag" : {
+            "type" : "string"
+          },
+          "destruction" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "durationSeconds" : {
+            "format" : "int32",
+            "type" : [ "null", "integer" ]
+          },
+          "order" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "stars" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "defenderTag", "destruction", "order", "stars" ],
+        "type" : "object"
+      },
+      "WarDetailsResponse" : {
+        "properties" : {
+          "participants" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WarParticipantResponse"
+            },
+            "type" : "array"
+          },
+          "war" : {
+            "$ref" : "#/components/schemas/WarResponse"
+          }
+        },
+        "required" : [ "participants", "war" ],
+        "type" : "object"
+      },
+      "WarParticipantResponse" : {
+        "properties" : {
+          "attacks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WarAttackResponse"
+            },
+            "type" : "array"
+          },
+          "mapPosition" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "side" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          },
+          "townHallLevel" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attacks", "mapPosition", "name", "side", "tag", "townHallLevel" ],
+        "type" : "object"
+      },
+      "WarResponse" : {
+        "properties" : {
+          "attacksPerMember" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "clan" : {
+            "$ref" : "#/components/schemas/WarTeamResponse"
+          },
+          "endTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "opponent" : {
+            "$ref" : "#/components/schemas/WarTeamResponse"
+          },
+          "preparationStartTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "result" : {
+            "type" : [ "string", "null" ]
+          },
+          "startTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "teamSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attacksPerMember", "clan", "endTime", "opponent", "preparationStartTime", "startTime", "state", "teamSize" ],
+        "type" : "object"
+      },
+      "WarTeamResponse" : {
+        "properties" : {
+          "badgeUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "destruction" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "stars" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tag" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "destruction", "name", "stars", "tag" ],
+        "type" : "object"
       }
     }
   },
@@ -41,7 +462,617 @@
     "version" : "v1"
   },
   "openapi" : "3.1.0",
-  "paths" : { },
+  "paths" : {
+    "/api/v1/clan-games" : {
+      "get" : {
+        "description" : "All events with their rules, newest first.",
+        "operationId" : "events",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClanGamesEventResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan Games events",
+        "tags" : [ "Clan Games" ]
+      }
+    },
+    "/api/v1/clans" : {
+      "get" : {
+        "description" : "Clans whose statistics are collected, by name.",
+        "operationId" : "trackedClans",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClanSummaryResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Tracked clans",
+        "tags" : [ "Clans" ]
+      }
+    },
+    "/api/v1/clans/{tag}" : {
+      "get" : {
+        "description" : "Any clan known to ClanStats, tracked or not.",
+        "operationId" : "clan",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClanResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan",
+        "tags" : [ "Clans" ]
+      }
+    },
+    "/api/v1/clans/{tag}/clan-games" : {
+      "get" : {
+        "description" : "Totals per event, newest first.",
+        "operationId" : "clanSeasons",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageClanGamesSeasonResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan Games seasons of a clan",
+        "tags" : [ "Clan Games" ]
+      }
+    },
+    "/api/v1/clans/{tag}/clan-games/{start}" : {
+      "get" : {
+        "description" : "Points of each player in one event.",
+        "operationId" : "clanResults",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Start of the event (ISO 8601, UTC)",
+          "in" : "path",
+          "name" : "start",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClanGamesResultResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan Games results of a clan",
+        "tags" : [ "Clan Games" ]
+      }
+    },
+    "/api/v1/clans/{tag}/members" : {
+      "get" : {
+        "description" : "Current members by role, then name.",
+        "operationId" : "members",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClanMemberResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Current members",
+        "tags" : [ "Clans" ]
+      }
+    },
+    "/api/v1/clans/{tag}/wars" : {
+      "get" : {
+        "description" : "Regular wars, newest first; paged by limit and cursor.",
+        "operationId" : "wars_1",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageWarResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Wars of a clan",
+        "tags" : [ "Wars" ]
+      }
+    },
+    "/api/v1/clans/{tag}/wars/{preparationStartTime}" : {
+      "get" : {
+        "description" : "A war with all participants and their attacks.",
+        "operationId" : "war",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Start of the preparation day (ISO 8601, UTC)",
+          "in" : "path",
+          "name" : "preparationStartTime",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WarDetailsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "War details",
+        "tags" : [ "Wars" ]
+      }
+    },
+    "/api/v1/players/{tag}" : {
+      "get" : {
+        "description" : "A player seen in a tracked clan, with their current clan.",
+        "operationId" : "player",
+        "parameters" : [ {
+          "description" : "Player tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlayerResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Player",
+        "tags" : [ "Players" ]
+      }
+    },
+    "/api/v1/players/{tag}/clan-games" : {
+      "get" : {
+        "description" : "Newest first; paged by limit and cursor.",
+        "operationId" : "clanGames",
+        "parameters" : [ {
+          "description" : "Player tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlayerClanGamesSeasonResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan Games results of a player",
+        "tags" : [ "Players" ]
+      }
+    },
+    "/api/v1/players/{tag}/wars" : {
+      "get" : {
+        "description" : "Wars the player fought for a tracked clan, newest first.",
+        "operationId" : "wars",
+        "parameters" : [ {
+          "description" : "Player tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlayerWarResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Wars of a player",
+        "tags" : [ "Players" ]
+      }
+    }
+  },
   "servers" : [ {
     "url" : "/"
   } ]

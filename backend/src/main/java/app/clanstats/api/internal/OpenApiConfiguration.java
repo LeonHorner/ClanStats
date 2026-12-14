@@ -34,6 +34,12 @@ class OpenApiConfiguration {
                 .servers(List.of(new Server().url("/")));
     }
 
+    /** Marks required and nullable response properties from the response records. */
+    @Bean
+    OpenApiCustomizer schemaNullability() {
+        return SchemaNullability::apply;
+    }
+
     /** Documents the problem detail responses that every operation can return. */
     @Bean
     OpenApiCustomizer problemResponses() {

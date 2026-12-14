@@ -136,6 +136,13 @@ player needs its own request.
   generates its types from the committed contract.
 - Read endpoints serve precomputed statistics and support HTTP caching: every
   response carries an ETag and conditional requests are answered with 304.
+- Version 1.0.0 serves clans (`/clans`, `/clans/{tag}`, `/clans/{tag}/members`),
+  players (`/players/{tag}`), Clan Games (`/clan-games`,
+  `/clans/{tag}/clan-games`, `/clans/{tag}/clan-games/{start}`,
+  `/players/{tag}/clan-games`) and wars (`/clans/{tag}/wars`,
+  `/clans/{tag}/wars/{preparationStartTime}`, `/players/{tag}/wars`). Events
+  and wars are addressed by their start time; database ids are never exposed.
+  Successful responses may be cached for 60 seconds.
 - The rules for changing the API are in the
   [api-change skill](../.agents/skills/api-change/SKILL.md).
 

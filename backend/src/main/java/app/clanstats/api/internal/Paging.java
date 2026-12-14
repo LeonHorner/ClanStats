@@ -2,6 +2,8 @@ package app.clanstats.api.internal;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -25,6 +27,16 @@ final class Paging {
             throw new BadRequestException("limit must be between 1 and " + MAX_LIMIT);
         }
         return limit;
+    }
+
+    /**
+     * Builds a page from up to {@code limit + 1} fetched items: the extra item only shows that a
+     * next page exists, whose cursor is the key of the last item on this page.
+     */
+    static <V, T> Page<T> page(List<V> fetched, int limit, Function<V, String> key, Function<V, T> mapper) {
+        List<V> items = fetched.size() > limit ? fetched.subList(0, limit) : fetched;
+        String next = fetched.size() > limit ? cursor(key.apply(items.getLast())) : null;
+        return new Page<>(items.stream().map(mapper).toList(), next);
     }
 
     /** Encodes the sort key of the last item of a page as the cursor of the next page. */

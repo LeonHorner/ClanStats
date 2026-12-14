@@ -3,6 +3,7 @@ package app.clanstats.api.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -53,5 +54,21 @@ class PagingTest {
         assertThatThrownBy(() -> Paging.key(cursor))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("cursor");
+    }
+
+    @Test
+    void page_withMoreItemsThanTheLimit_pointsToTheNextPage() {
+        var page = Paging.page(List.of("a", "b", "c"), 2, key -> key, String::toUpperCase);
+
+        assertThat(page.items()).containsExactly("A", "B");
+        assertThat(Paging.key(page.nextCursor())).isEqualTo("b");
+    }
+
+    @Test
+    void page_withExactlyTheLimit_isTheLastPage() {
+        var page = Paging.page(List.of("a", "b"), 2, key -> key, String::toUpperCase);
+
+        assertThat(page.items()).containsExactly("A", "B");
+        assertThat(page.nextCursor()).isNull();
     }
 }
