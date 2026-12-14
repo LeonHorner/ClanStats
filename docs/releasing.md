@@ -8,6 +8,10 @@ ClanStats has one product version for backend and frontend, following
   `BREAKING CHANGE:` footer → major.
 - A release creates a Git tag `v<version>` and a GitHub Release with generated
   notes. It never commits to `main`.
+- A release adds the version (`<version>`, without `v`) as tag to the container
+  images that CI published for the released commit. Start a release only after
+  CI on that commit has passed, otherwise its images do not exist yet and the
+  release workflow fails at that step.
 - Releases are started manually by a maintainer: **Actions → Release → Run
   workflow** on `main`.
 - No release is published before the v1.0.0 milestone is complete; the first

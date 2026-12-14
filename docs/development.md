@@ -111,6 +111,27 @@ UPDATE_OPENAPI=true ./gradlew integrationTest --tests '*OpenApiContractIT'
 Pull requests fail when the contract differs from the code or contains a
 breaking change. See the [api-change skill](../.agents/skills/api-change/SKILL.md).
 
+## Container images
+
+Both components have a `Dockerfile`. The backend image packages the jar built
+by Gradle; the frontend image builds the application itself:
+
+```bash
+(cd backend && ./gradlew bootJar)
+docker build -t clanstats-backend:local backend
+docker build -t clanstats-frontend:local frontend
+tools/images/smoke-test.sh clanstats-backend:local clanstats-frontend:local
+```
+
+The smoke test starts both images with a temporary PostgreSQL and waits for
+their health checks. Runtime settings are environment variables: the
+`CLANSTATS_*` variables above for the backend, `NG_ALLOWED_HOSTS` (the public
+host names) and `PORT` (default 4000) for the frontend.
+
+CI publishes the images of every `main` commit to the GitHub Container
+Registry (`ghcr.io/<owner>/clanstats-backend:sha-<commit>`); a release adds the
+version tag. See [releasing](releasing.md).
+
 ## Database migrations
 
 Add a new file `backend/src/main/resources/db/migration/V<n>__<description>.sql`.

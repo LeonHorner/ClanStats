@@ -1,0 +1,3 @@
+# The image only needs the executable jar.
+*
+!build/libs/clanstats-backend.jar

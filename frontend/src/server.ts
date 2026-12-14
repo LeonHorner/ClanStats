@@ -13,16 +13,12 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * Health check for the container runtime. Answered before Angular's host validation, so it also
+ * works for requests to localhost that are not in NG_ALLOWED_HOSTS.
  */
+app.get('/healthz', (_req, res) => {
+  res.type('text/plain').send('ok');
+});
 
 /**
  * Serve static files from /browser
