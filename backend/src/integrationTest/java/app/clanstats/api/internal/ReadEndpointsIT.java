@@ -330,12 +330,8 @@ class ReadEndpointsIT {
     @Nested
     class Donations {
 
-        private static final Instant SEASON = Instant.parse("2026-12-01T08:00:00Z");
-
         @BeforeEach
         void donations() {
-            data.donationSeason(CLAN, Instant.parse("2026-11-24T08:00:00Z"));
-            data.donationSeason(CLAN, SEASON);
             data.donation(CLAN, FORMER, Instant.parse("2026-11-25T10:00:00Z"), 50, 0);
             data.donation(CLAN, LEADER, Instant.parse("2026-12-02T10:00:00Z"), 300, 0);
             data.donation(CLAN, LEADER, Instant.parse("2026-12-02T18:00:00Z"), 200, 50);
@@ -344,12 +340,12 @@ class ReadEndpointsIT {
         }
 
         @Test
-        void clanDonations_coverTheCurrentSeasonByDefault() {
+        void clanDonations_coverTheCurrentMonthByDefault() {
             assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations", CLAN))
                     .hasStatusOk()
                     .bodyJson()
                     .isStrictlyEqualTo("""
-                            {"from":"2026-12-01T08:00:00Z","to":"2026-12-24T12:00:00Z","members":[
+                            {"from":"2026-12-01T00:00:00Z","to":"2026-12-24T12:00:00Z","members":[
                               {"tag":"#8YJ2Q","name":"Leader Example","donated":600,"received":50},
                               {"tag":"#9CUV","name":"Co-Leader Example","donated":0,"received":400}]}
                             """);
@@ -391,13 +387,23 @@ class ReadEndpointsIT {
         }
 
         @Test
-        void seasons_areListedNewestFirst() {
+        void seasons_areTheCalendarMonthsWithDonationsNewestFirst() {
             assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/seasons", CLAN))
                     .hasStatusOk()
                     .bodyJson()
                     .isStrictlyEqualTo("""
-                            [{"start":"2026-12-01T08:00:00Z","end":null},
-                             {"start":"2026-11-24T08:00:00Z","end":"2026-12-01T08:00:00Z"}]
+                            [{"start":"2026-12-01T00:00:00Z","end":null},
+                             {"start":"2026-11-01T00:00:00Z","end":"2026-12-01T00:00:00Z"}]
+                            """);
+        }
+
+        @Test
+        void seasons_includeTheCurrentMonthWithoutDonations() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/seasons", OTHER_CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            [{"start":"2026-12-01T00:00:00Z","end":null}]
                             """);
         }
 

@@ -11,7 +11,6 @@ import static app.clanstats.jooq.Tables.CLAN_WARS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_ATTACKS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_PARTICIPANTS;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
-import static app.clanstats.jooq.Tables.DONATION_SEASONS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static app.clanstats.jooq.Tables.TRACKED_CLANS;
 
@@ -50,7 +49,6 @@ final class ApiTestData {
         dsl.deleteFrom(CLAN_WAR_PARTICIPANTS).execute();
         dsl.deleteFrom(CLAN_WARS).execute();
         dsl.deleteFrom(DONATION_GAINS).execute();
-        dsl.deleteFrom(DONATION_SEASONS).execute();
         dsl.deleteFrom(CLAN_GAMES_OBSERVATIONS).execute();
         dsl.deleteFrom(CLAN_GAMES_RESULTS).execute();
         dsl.deleteFrom(CLAN_GAMES_EVENTS).execute();
@@ -144,13 +142,6 @@ final class ApiTestData {
                 .set(DONATION_GAINS.OBSERVED_TO, utc(at))
                 .set(DONATION_GAINS.DONATED, donated)
                 .set(DONATION_GAINS.RECEIVED, received)
-                .execute();
-    }
-
-    void donationSeason(String clanTag, Instant start) {
-        dsl.insertInto(DONATION_SEASONS)
-                .set(DONATION_SEASONS.CLAN_ID, dsl.select(CLANS.ID).from(CLANS).where(CLANS.TAG.eq(clanTag)))
-                .set(DONATION_SEASONS.STARTED_AT, utc(start))
                 .execute();
     }
 

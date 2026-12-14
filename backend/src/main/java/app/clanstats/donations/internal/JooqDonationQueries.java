@@ -2,17 +2,16 @@ package app.clanstats.donations.internal;
 
 import static app.clanstats.jooq.Tables.CLANS;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
-import static app.clanstats.jooq.Tables.DONATION_SEASONS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.lead;
-import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.sum;
 
 import app.clanstats.clans.ClanQueries;
 import app.clanstats.coc.Tag;
 import app.clanstats.donations.DonationQueries;
+import app.clanstats.donations.DonationSeasons;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -23,6 +22,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jspecify.annotations.Nullable;
@@ -42,10 +43,12 @@ class JooqDonationQueries implements DonationQueries {
 
     private final DSLContext dsl;
     private final ClanQueries clans;
+    private final Clock clock;
 
-    JooqDonationQueries(DSLContext dsl, ClanQueries clans) {
+    JooqDonationQueries(DSLContext dsl, ClanQueries clans, Clock clock) {
         this.dsl = dsl;
         this.clans = clans;
+        this.clock = clock;
     }
 
     @Override
@@ -79,27 +82,23 @@ class JooqDonationQueries implements DonationQueries {
     }
 
     @Override
-    public Optional<Instant> seasonStart(Tag clanTag, Instant at) {
-        return Optional.ofNullable(dsl.select(max(DONATION_SEASONS.STARTED_AT))
-                        .from(DONATION_SEASONS)
-                        .join(CLANS)
-                        .on(CLANS.ID.eq(DONATION_SEASONS.CLAN_ID))
-                        .where(CLANS.TAG.eq(clanTag.value()))
-                        .and(DONATION_SEASONS.STARTED_AT.le(utc(at)))
-                        .fetchOne(0, OffsetDateTime.class))
-                .map(OffsetDateTime::toInstant);
-    }
-
-    @Override
     public List<SeasonView> seasons(Tag clanTag) {
-        Field<OffsetDateTime> end = lead(DONATION_SEASONS.STARTED_AT).over().orderBy(DONATION_SEASONS.STARTED_AT);
-        return dsl.select(DONATION_SEASONS.STARTED_AT, end)
-                .from(DONATION_SEASONS)
+        Field<LocalDate> month =
+                field("date_trunc('month', {0} at time zone 'UTC')::date", LocalDate.class, DONATION_GAINS.OBSERVED_TO);
+        LocalDate current = DonationSeasons.monthOf(clock.instant());
+        Set<LocalDate> months = new TreeSet<>(Comparator.reverseOrder());
+        months.add(current);
+        dsl.selectDistinct(month)
+                .from(DONATION_GAINS)
                 .join(CLANS)
-                .on(CLANS.ID.eq(DONATION_SEASONS.CLAN_ID))
+                .on(CLANS.ID.eq(DONATION_GAINS.CLAN_ID))
                 .where(CLANS.TAG.eq(clanTag.value()))
-                .orderBy(DONATION_SEASONS.STARTED_AT.desc())
-                .fetch(row -> new SeasonView(row.value1().toInstant(), instant(row.value2())));
+                .forEach(row -> months.add(row.value1()));
+        return months.stream()
+                .map(first -> new SeasonView(
+                        DonationSeasons.start(first),
+                        first.equals(current) ? null : DonationSeasons.start(first.plusMonths(1))))
+                .toList();
     }
 
     @Override
@@ -115,10 +114,6 @@ class JooqDonationQueries implements DonationQueries {
                 .groupBy(day)
                 .orderBy(day)
                 .fetch(row -> new DayView(row.value1(), total(row.value2()), total(row.value3())));
-    }
-
-    private static @Nullable Instant instant(@Nullable OffsetDateTime time) {
-        return time == null ? null : time.toInstant();
     }
 
     private static long total(@Nullable BigDecimal sum) {

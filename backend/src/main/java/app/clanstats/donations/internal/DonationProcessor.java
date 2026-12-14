@@ -81,8 +81,13 @@ class DonationProcessor {
         }
         Map<Tag, Counters> current = members.stream().collect(Collectors.toMap(Tracked::tag, Tracked::counters));
         var diff = DonationRules.diff(previous, current);
-        if (latest.isEmpty() || diff.seasonReset()) {
-            repository.addSeason(clanId, at);
+        if (diff.seasonReset()) {
+            // Kept in the log to derive the game's reset schedule later; seasons are calendar months for now.
+            log.info(
+                    "Donation counters of most members of clan {} were reset between {} and {}",
+                    clan.tag(),
+                    latest.map(Instant::toString).orElse("?"),
+                    at);
         }
         for (Tracked member : members) {
             Gain gain = diff.gains().get(member.tag());

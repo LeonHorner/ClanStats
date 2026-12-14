@@ -8,6 +8,7 @@ import app.clanstats.api.internal.ApiResponses.PlayerDonationsResponse;
 import app.clanstats.clans.ClanQueries;
 import app.clanstats.coc.Tag;
 import app.clanstats.donations.DonationQueries;
+import app.clanstats.donations.DonationSeasons;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import java.time.Clock;
@@ -39,7 +40,8 @@ class DonationsController {
     @GetMapping("/api/v1/clans/{tag}/donations")
     @Operation(
             summary = "Donations of a clan",
-            description = "Troops donated and received per member in a period, by default the current season.")
+            description =
+                    "Troops donated and received per member in a period, by default the current season (calendar month, UTC).")
     ClanDonationsResponse clanDonations(
             @PathVariable @Parameter(description = "Clan tag, with or without #") String tag,
             @RequestParam(required = false) @Parameter(description = "Start (ISO 8601, UTC), inclusive") @Nullable
@@ -48,9 +50,7 @@ class DonationsController {
                     String to) {
         Tag clanTag = knownClan(tag);
         Instant end = to == null ? clock.instant() : ApiParameters.instant("to", to);
-        Instant start = from == null
-                ? donations.seasonStart(clanTag, end).orElse(end.minus(DEFAULT_PERIOD))
-                : ApiParameters.instant("from", from);
+        Instant start = from == null ? DonationSeasons.startBefore(end) : ApiParameters.instant("from", from);
         requirePeriod(start, end);
         var view = donations.clanDonations(clanTag, start, end).orElseThrow(() -> ClansController.notFound(clanTag));
         return new ClanDonationsResponse(
@@ -63,7 +63,10 @@ class DonationsController {
     }
 
     @GetMapping("/api/v1/clans/{tag}/donations/seasons")
-    @Operation(summary = "Donation seasons of a clan", description = "Seasons as observed in the clan, newest first.")
+    @Operation(
+            summary = "Donation seasons of a clan",
+            description = "The current season and earlier seasons with donations, newest first; seasons are calendar"
+                    + " months (UTC).")
     List<DonationSeasonResponse> seasons(
             @PathVariable @Parameter(description = "Clan tag, with or without #") String tag) {
         Tag clanTag = knownClan(tag);

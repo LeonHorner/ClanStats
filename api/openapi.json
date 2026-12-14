@@ -955,7 +955,7 @@
     },
     "/api/v1/clans/{tag}/donations" : {
       "get" : {
-        "description" : "Troops donated and received per member in a period, by default the current season.",
+        "description" : "Troops donated and received per member in a period, by default the current season (calendar month, UTC).",
         "operationId" : "clanDonations",
         "parameters" : [ {
           "description" : "Clan tag, with or without #",
@@ -1020,7 +1020,7 @@
     },
     "/api/v1/clans/{tag}/donations/seasons" : {
       "get" : {
-        "description" : "Seasons as observed in the clan, newest first.",
+        "description" : "The current season and earlier seasons with donations, newest first; seasons are calendar months (UTC).",
         "operationId" : "seasons",
         "parameters" : [ {
           "description" : "Clan tag, with or without #",
