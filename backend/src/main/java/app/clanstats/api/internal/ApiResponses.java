@@ -141,6 +141,64 @@ final class ApiResponses {
 
     record PlayerWarResponse(WarResponse war, int mapPosition, List<WarAttackResponse> attacks) {}
 
+    /**
+     * A clan of a family; name, badge and member count are null while the clan has not been
+     * collected yet.
+     */
+    record FamilyClanResponse(
+            String tag,
+            @Nullable String name,
+            @Nullable String badgeUrl,
+            @Nullable Integer memberCount) {}
+
+    record FamilyResponse(
+            @Schema(description = "Identifies the family in URLs")
+            String id,
+
+            String name,
+            List<FamilyClanResponse> clans) {}
+
+    record FamilyClanGamesResponse(
+            Instant eventStart, Instant eventEnd, long totalPoints, int participants, int playersAtCap) {}
+
+    record FamilyWarsResponse(
+            @Schema(description = "Calendar month of the wars' preparation start, for example 2026-12")
+            String month,
+
+            @Schema(description = "Ended wars, regular and Clan War League")
+            int wars,
+
+            int wins,
+            int losses,
+            int ties) {}
+
+    record FamilyClanMembersResponse(
+            String tag,
+
+            @Schema(description = "Null if the clan's members had not been observed yet") @Nullable
+            Integer members) {}
+
+    record FamilyMembersResponse(
+            @Schema(description = "Calendar month, for example 2026-12")
+            String month,
+
+            @Schema(
+                    description = "Members at the end of the month (now for the current month), summed over the clans"
+                            + " whose members are known")
+            int members,
+
+            List<FamilyClanMembersResponse> clans) {}
+
+    record FamilyHistoryResponse(
+            @Schema(description = "The last 12 Clan Games events, newest first")
+            List<FamilyClanGamesResponse> clanGames,
+
+            @Schema(description = "The last 12 months, newest first")
+            List<FamilyWarsResponse> wars,
+
+            @Schema(description = "The last 12 months, newest first")
+            List<FamilyMembersResponse> members) {}
+
     record RaidWeekendResponse(
             Instant startTime,
             Instant endTime,

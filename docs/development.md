@@ -105,6 +105,23 @@ so past events keep the target they were judged by; add a target with a later
 `valid-from` instead. The application does not start if a target exceeds the
 points cap of an event it applies to. Players who joined the clan after an
 event started are reported as `joined_late` instead of `missed`.
+
+Clan families group tracked clans, for example a main and a feeder clan, so
+that their development can be seen together. Each clan belongs to at most one
+family; the `id` appears in URLs (`/api/v1/families/{id}`). Families only
+group clans: track every clan with `CLANSTATS_TRACKED_CLANS` as well.
+
+```yaml
+clanstats:
+  families:
+    - id: example-family
+      name: Example Family
+      clans: ["#2PQ0LY", "#YYLQ2"]
+```
+
+Families are not stored: changing them regroups the clans including their
+history. The application does not start if the configuration is invalid.
+
 Metrics of the collector (`clanstats_collector_*`, `clanstats_coc_api_*`) are
 exposed on the Prometheus endpoint.
 
