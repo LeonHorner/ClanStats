@@ -143,11 +143,40 @@ jobs:
         with:
           config-file: ./.github/dependency-review-config.yml
 
+  api-contract:
+    # Rejects breaking changes of the committed OpenAPI contract (api/openapi.json). Pull requests only.
+    name: API contract
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    env:
+      OASDIFF_VERSION: 1.44.0
+      OASDIFF_SHA256: d718efa02a133d67b3615a877f606be45ca413707ddc7bd86ea886c32700f680
+      BASE_REF: ${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install oasdiff
+        run: |
+          archive="oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/${archive}"
+          echo "${OASDIFF_SHA256}  ${archive}" | sha256sum --check
+          tar -xzf "${archive}" oasdiff
+      - name: Check for breaking changes
+        run: |
+          if ! git cat-file -e "origin/${BASE_REF}:api/openapi.json" 2>/dev/null; then
+            echo "The base branch has no API contract yet."
+            exit 0
+          fi
+          git show "origin/${BASE_REF}:api/openapi.json" > "${RUNNER_TEMP}/base-openapi.json"
+          ./oasdiff breaking "${RUNNER_TEMP}/base-openapi.json" api/openapi.json --fail-on ERR
+
   ci:
     # Single required check that summarizes all CI jobs.
     name: ci
     if: always()
-    needs: [backend-unit, backend-integration, backend-mutation, frontend, secrets, agent-skills, dependency-review]
+    needs: [backend-unit, backend-integration, backend-mutation, frontend, secrets, agent-skills, dependency-review, api-contract]
     runs-on: ubuntu-24.04
     steps:
       - name: Require all jobs to succeed

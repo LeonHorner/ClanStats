@@ -20,6 +20,10 @@ spring:
       republish-outstanding-events-on-restart: true
       # Completed publications are removed; incomplete ones stay until their listener succeeds.
       completion-mode: delete
+  mvc:
+    # RFC 9457 problem details for errors handled by Spring MVC itself.
+    problemdetails:
+      enabled: true
   docker:
     compose:
       file: ../compose.yaml
@@ -70,6 +74,14 @@ clanstats:
     connect-timeout: 5s
     request-timeout: 10s
     throttle-backoff: 30s
+
+springdoc:
+  # The contract is committed in api/openapi.json and checked by OpenApiContractIT; the running
+  # application does not serve it.
+  api-docs:
+    enabled: false
+  paths-to-match: /api/v1/**
+  default-produces-media-type: application/json
 
 logging:
   structured:

@@ -98,6 +98,19 @@ The server-side rendering server only accepts requests for allowed host names.
 For a local run of the production build, start it with
 `NG_ALLOWED_HOSTS=localhost node dist/frontend/server/server.mjs`.
 
+## HTTP API
+
+The OpenAPI contract of `/api/v1` is committed in `api/openapi.json`. After
+changing an endpoint, regenerate it and commit the result:
+
+```bash
+cd backend
+UPDATE_OPENAPI=true ./gradlew integrationTest --tests '*OpenApiContractIT'
+```
+
+Pull requests fail when the contract differs from the code or contains a
+breaking change. See the [api-change skill](../.agents/skills/api-change/SKILL.md).
+
 ## Database migrations
 
 Add a new file `backend/src/main/resources/db/migration/V<n>__<description>.sql`.
@@ -113,8 +126,8 @@ backend. See the [db-migration skill](../.agents/skills/db-migration/SKILL.md).
 See [contributing](../CONTRIBUTING.md). CI runs backend unit tests with static
 analysis, backend integration tests, backend mutation tests (report only), the frontend lint, format, test and build
 steps, a secret scan of the full history, a check of the generated Claude Code
-skill pointers and, for pull requests, a dependency review; the single `ci` check summarizes
-them.
+skill pointers and, for pull requests, a dependency review and an API contract
+compatibility check; the single `ci` check summarizes them.
 
 ## Repository settings
 

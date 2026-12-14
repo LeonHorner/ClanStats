@@ -21,6 +21,7 @@ serves them through a versioned HTTP API and an Angular web application. Read
   migrations in `src/main/resources/db/migration`.
 - `frontend/`: Angular with server-side rendering.
 - `deploy/`: production deployment configuration.
+- `api/openapi.json`: the committed OpenAPI contract of `/api/v1`.
 - `docs/`: architecture, development and release documentation.
 - `compose.yaml`: local development services.
 
@@ -36,11 +37,12 @@ Use the skills that match the work. Start every issue with
 | [quality-check](.agents/skills/quality-check/SKILL.md) | before handing over a commit or pull request, or when CI fails |
 | [coc-domain](.agents/skills/coc-domain/SKILL.md) | working on the Clash of Clans API client, collector, Clan Games or clan wars |
 | [db-migration](.agents/skills/db-migration/SKILL.md) | changing the database schema or stored data |
+| [api-change](.agents/skills/api-change/SKILL.md) | adding or changing an HTTP endpoint, a request or response type, or the OpenAPI contract |
 | [ux-design](.agents/skills/ux-design/SKILL.md) | building or changing anything users see or interact with |
 | [usability-review](.agents/skills/usability-review/SKILL.md) | reviewing usability and accessibility, before releases or after larger frontend changes |
 
-Skills for API changes, technical frontend conventions and operations are
-added together with the first issue of each area. When a convention changes, update its skill
+Skills for technical frontend conventions and operations are added together
+with the first issue of each area. When a convention changes, update its skill
 in the same pull request.
 
 ## Validation
@@ -67,9 +69,9 @@ in the same pull request.
   `java.time.Clock`.
 - Schema changes only through new Flyway migrations. Never edit a merged
   migration.
-- API changes follow the rules in [architecture](docs/architecture.md#http-api):
+- API changes follow the [api-change skill](.agents/skills/api-change/SKILL.md):
   DTOs only, problem details for errors, regenerate and commit the OpenAPI
-  contract in the same change.
+  contract (`api/openapi.json`) in the same change.
 - Pin new dependencies to a version and check that their license is compatible
   with AGPL-3.0. CI dependency review rejects known incompatible licenses and
   vulnerable versions.

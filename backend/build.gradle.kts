@@ -70,6 +70,7 @@ dependencies {
     implementation("org.jspecify:jspecify:1.0.1")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
     implementation("org.springframework.modulith:spring-modulith-starter-jdbc")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.3.0")
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
 
@@ -141,6 +142,9 @@ testing {
             targets.all {
                 testTask.configure {
                     shouldRunAfter(tasks.named("test"))
+                    // UPDATE_OPENAPI=true rewrites the committed contract instead of comparing with it.
+                    environment("UPDATE_OPENAPI", providers.environmentVariable("UPDATE_OPENAPI").getOrElse("false"))
+                    inputs.files(layout.projectDirectory.file("../api/openapi.json")).withPropertyName("openApiContract")
                 }
             }
         }
