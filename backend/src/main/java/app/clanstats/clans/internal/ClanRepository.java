@@ -30,6 +30,10 @@ class ClanRepository {
         this.dsl = dsl;
     }
 
+    Optional<Long> clanId(Tag tag) {
+        return dsl.select(CLANS.ID).from(CLANS).where(CLANS.TAG.eq(tag.value())).fetchOptional(CLANS.ID);
+    }
+
     Optional<Instant> clanUpdatedAt(Tag tag) {
         return dsl.select(CLANS.UPDATED_AT)
                 .from(CLANS)

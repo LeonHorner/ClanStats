@@ -59,7 +59,8 @@ Configuration uses environment variables with local defaults:
 | `CLANSTATS_COC_API_KEYS` | none: comma-separated Clash of Clans API keys; without keys nothing is collected |
 | `CLANSTATS_TRACKED_CLANS` | none: comma-separated tags of the clans to collect, for example `#2PQ0LY,#8YJ2Q` |
 
-Collection intervals, retries and the snapshot retention are set under
+Clan member lists, which include the donation counters, are collected every
+5 minutes; collection intervals, retries and the snapshot retention are set under
 `clanstats.collector` and `clanstats.snapshots` in `application.yaml`.
 
 Clan Games events are configured per installation, for example in an

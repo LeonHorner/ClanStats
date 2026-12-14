@@ -11,8 +11,8 @@
   "members": 3,
   "isWarLogPublic": true,
   "memberList": [
-    {"tag": "#8YJ2Q", "name": "Leader Example", "role": "leader", "townHallLevel": 16, "expLevel": 220, "trophies": 5000},
-    {"tag": "#9CUV", "name": "Co-Leader Example", "role": "coLeader", "townHallLevel": 15, "expLevel": 200, "trophies": 4800},
-    {"tag": "#P2YLQ", "name": "Elder Example", "role": "admin", "townHallLevel": 12, "expLevel": 150, "trophies": 3000}
+    {"tag": "#8YJ2Q", "name": "Leader Example", "role": "leader", "townHallLevel": 16, "expLevel": 220, "trophies": 5000, "donations": 1200, "donationsReceived": 300},
+    {"tag": "#9CUV", "name": "Co-Leader Example", "role": "coLeader", "townHallLevel": 15, "expLevel": 200, "trophies": 4800, "donations": 800, "donationsReceived": 900},
+    {"tag": "#P2YLQ", "name": "Elder Example", "role": "admin", "townHallLevel": 12, "expLevel": 150, "trophies": 3000, "donations": 0, "donationsReceived": 150}
   ]
 }

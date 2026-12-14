@@ -49,7 +49,8 @@ The backend is structured with Spring Modulith. Each direct subpackage of
 | `clans` | Tracked clans, clans, players and memberships | `coc`, `collector`, `jooq` |
 | `clangames` | Clan Games events and per-player season results | `clans`, `coc`, `collector`, `jooq` |
 | `wars` | Clan wars, participants and attacks | `clans`, `coc`, `collector`, `jooq` |
-| `api` | HTTP API (`/api/v1`) | `clans`, `clangames`, `coc`, `wars` |
+| `donations` | Troops donated and received per player over time | `clans`, `coc`, `collector`, `jooq` |
+| `api` | HTTP API (`/api/v1`) | `clans`, `clangames`, `coc`, `donations`, `wars` |
 | `jooq` | Generated database schema classes (open module, no logic) | – |
 
 - Types directly in a module package form its public interface; subpackages
@@ -178,6 +179,9 @@ owning module's public interface or events.
 | `clangames` | `clan_games_observations` | Changed values of a player's Clan Games counter during an event, for points per day |
 | `clangames` | `clan_games_targets` | Minimum points per member for a clan or the installation default, valid from an event on |
 | `clangames` | `clan_games_target_town_halls` | Target points by Town Hall level |
+| `donations` | `donation_counters` | Latest donation counters of each member of a clan, to compute the next gain |
+| `donations` | `donation_gains` | Troops donated and received by a member between two snapshots of a clan |
+| `donations` | `donation_seasons` | Season starts per clan, detected from counter resets |
 | `wars` | `clan_wars` | Regular wars from the perspective of a tracked clan, with the opponent inline |
 | `wars` | `clan_war_participants` | Members of both sides with town hall level and map position |
 | `wars` | `clan_war_attacks` | Attacks of both sides with stars, destruction, order and duration |
@@ -465,3 +469,17 @@ production with manual approval.
   accurate to the collection interval (15 minutes during the Clan Games).
   Observations after the end count for the last day. Results stored before
   this table existed fall back to their latest observation.
+- **Decision (2026-12-14): Donations are gains between member lists.**
+  Donations come from the `donations` and `donationsReceived` counters of the
+  clan member list, which is now collected every 5 minutes instead of every
+  30. The game resets these counters when a player changes clans and at the
+  end of a season, so ClanStats stores the gain between two snapshots instead
+  of counter values: a decrease, or a member missing from the previous
+  snapshot, counts from zero, and a short visit to another clan loses at most
+  what happened between the last snapshot and leaving. A reset of most active
+  members at once starts a new season. Lifetime achievements were considered
+  instead, because they never reset, but they need a request per player, and
+  it is not verified that they count troops the way the game's donation
+  counter does; with a 5-minute interval the counters lose little. Snapshots
+  are processed in fetch order per clan; an older one is ignored. Days are UTC
+  days.

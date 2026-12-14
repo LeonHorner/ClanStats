@@ -1,0 +1,111 @@
+package app.clanstats.api.internal;
+
+import app.clanstats.api.internal.ApiResponses.ClanDonationsResponse;
+import app.clanstats.api.internal.ApiResponses.DonationDayResponse;
+import app.clanstats.api.internal.ApiResponses.DonationSeasonResponse;
+import app.clanstats.api.internal.ApiResponses.MemberDonationsResponse;
+import app.clanstats.api.internal.ApiResponses.PlayerDonationsResponse;
+import app.clanstats.clans.ClanQueries;
+import app.clanstats.coc.Tag;
+import app.clanstats.donations.DonationQueries;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import org.jspecify.annotations.Nullable;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Donations")
+class DonationsController {
+
+    private static final Duration DEFAULT_PERIOD = Duration.ofDays(30);
+
+    private final ClanQueries clans;
+    private final DonationQueries donations;
+    private final Clock clock;
+
+    DonationsController(ClanQueries clans, DonationQueries donations, Clock clock) {
+        this.clans = clans;
+        this.donations = donations;
+        this.clock = clock;
+    }
+
+    @GetMapping("/api/v1/clans/{tag}/donations")
+    @Operation(
+            summary = "Donations of a clan",
+            description = "Troops donated and received per member in a period, by default the current season.")
+    ClanDonationsResponse clanDonations(
+            @PathVariable @Parameter(description = "Clan tag, with or without #") String tag,
+            @RequestParam(required = false) @Parameter(description = "Start (ISO 8601, UTC), inclusive") @Nullable
+                    String from,
+            @RequestParam(required = false) @Parameter(description = "End (ISO 8601, UTC), exclusive") @Nullable
+                    String to) {
+        Tag clanTag = knownClan(tag);
+        Instant end = to == null ? clock.instant() : ApiParameters.instant("to", to);
+        Instant start = from == null
+                ? donations.seasonStart(clanTag, end).orElse(end.minus(DEFAULT_PERIOD))
+                : ApiParameters.instant("from", from);
+        requirePeriod(start, end);
+        var view = donations.clanDonations(clanTag, start, end).orElseThrow(() -> ClansController.notFound(clanTag));
+        return new ClanDonationsResponse(
+                view.from(),
+                view.to(),
+                view.members().stream()
+                        .map(member -> new MemberDonationsResponse(
+                                member.playerTag().value(), member.playerName(), member.donated(), member.received()))
+                        .toList());
+    }
+
+    @GetMapping("/api/v1/clans/{tag}/donations/seasons")
+    @Operation(summary = "Donation seasons of a clan", description = "Seasons as observed in the clan, newest first.")
+    List<DonationSeasonResponse> seasons(
+            @PathVariable @Parameter(description = "Clan tag, with or without #") String tag) {
+        Tag clanTag = knownClan(tag);
+        return donations.seasons(clanTag).stream()
+                .map(season -> new DonationSeasonResponse(season.start(), season.end()))
+                .toList();
+    }
+
+    @GetMapping("/api/v1/players/{tag}/donations")
+    @Operation(
+            summary = "Donations of a player per day",
+            description =
+                    "Troops donated and received per day (UTC), in all tracked clans; by default the last 30 days.")
+    PlayerDonationsResponse playerDonations(
+            @PathVariable @Parameter(description = "Player tag, with or without #") String tag,
+            @RequestParam(required = false) @Parameter(description = "Start (ISO 8601, UTC), inclusive") @Nullable
+                    String from,
+            @RequestParam(required = false) @Parameter(description = "End (ISO 8601, UTC), exclusive") @Nullable
+                    String to) {
+        Tag playerTag = ApiParameters.tag(tag);
+        Instant end = to == null ? clock.instant() : ApiParameters.instant("to", to);
+        Instant start = from == null ? end.minus(DEFAULT_PERIOD) : ApiParameters.instant("from", from);
+        requirePeriod(start, end);
+        return new PlayerDonationsResponse(
+                start,
+                end,
+                donations.playerDays(playerTag, start, end).stream()
+                        .map(day -> new DonationDayResponse(day.date(), day.donated(), day.received()))
+                        .toList());
+    }
+
+    private static void requirePeriod(Instant from, Instant to) {
+        if (!from.isBefore(to)) {
+            throw new BadRequestException("from must be before to");
+        }
+    }
+
+    private Tag knownClan(String tag) {
+        Tag clanTag = ApiParameters.tag(tag);
+        if (clans.clan(clanTag).isEmpty()) {
+            throw ClansController.notFound(clanTag);
+        }
+        return clanTag;
+    }
+}

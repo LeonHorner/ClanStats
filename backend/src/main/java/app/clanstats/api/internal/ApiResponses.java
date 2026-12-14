@@ -2,6 +2,7 @@ package app.clanstats.api.internal;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -71,6 +72,19 @@ final class ApiResponses {
     record ClanGamesPlayerDaysResponse(String tag, String name, List<Integer> pointsPerDay) {}
 
     record ClanGamesDaysResponse(List<ClanGamesDayResponse> days, List<ClanGamesPlayerDaysResponse> players) {}
+
+    record MemberDonationsResponse(String tag, String name, long donated, long received) {}
+
+    /** Donations in the half-open period {@code [from, to)}. */
+    record ClanDonationsResponse(Instant from, Instant to, List<MemberDonationsResponse> members) {}
+
+    /** A donation season; the current season has no end. */
+    record DonationSeasonResponse(Instant start, @Nullable Instant end) {}
+
+    /** Donations on one day (UTC). */
+    record DonationDayResponse(LocalDate date, long donated, long received) {}
+
+    record PlayerDonationsResponse(Instant from, Instant to, List<DonationDayResponse> days) {}
 
     record WarTeamResponse(
             String tag, String name, @Nullable String badgeUrl, int stars, double destruction) {}
