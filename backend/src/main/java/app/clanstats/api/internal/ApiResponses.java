@@ -84,6 +84,22 @@ final class ApiResponses {
     /** Donations on one day (UTC). */
     record DonationDayResponse(LocalDate date, long donated, long received) {}
 
+    /** Donations in one bucket of a history, starting at {@code start}. */
+    record DonationBucketResponse(Instant start, long donated, long received) {}
+
+    /**
+     * Donations per bucket; buckets are aligned in UTC (weeks start on Monday), and the first and last
+     * bucket may extend beyond the period, whose gains alone count.
+     */
+    record DonationHistoryResponse(
+            Instant from,
+            Instant to,
+
+            @Schema(allowableValues = {"hour", "day", "week", "month"})
+            String interval,
+
+            List<DonationBucketResponse> buckets) {}
+
     record PlayerDonationsResponse(Instant from, Instant to, List<DonationDayResponse> days) {}
 
     record WarTeamResponse(

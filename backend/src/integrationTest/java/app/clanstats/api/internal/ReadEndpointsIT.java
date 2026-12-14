@@ -408,6 +408,86 @@ class ReadEndpointsIT {
         }
 
         @Test
+        void playerHistory_perHour_listsEveryHourOfThePeriod() {
+            assertThat(mvc.get()
+                            .uri(
+                                    "/api/v1/players/{tag}/donations/history?interval=hour&from={from}&to={to}",
+                                    LEADER,
+                                    "2026-12-02T09:00:00Z",
+                                    "2026-12-02T12:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"from":"2026-12-02T09:00:00Z","to":"2026-12-02T12:00:00Z","interval":"hour","buckets":[
+                              {"start":"2026-12-02T09:00:00Z","donated":0,"received":0},
+                              {"start":"2026-12-02T10:00:00Z","donated":300,"received":0},
+                              {"start":"2026-12-02T11:00:00Z","donated":0,"received":0}]}
+                            """);
+        }
+
+        @Test
+        void clanHistory_perWeek_sumsAllPlayersOfTheClan() {
+            assertThat(mvc.get()
+                            .uri(
+                                    "/api/v1/clans/{tag}/donations/history?interval=week&from={from}&to={to}",
+                                    CLAN,
+                                    "2026-11-23T00:00:00Z",
+                                    "2026-12-07T00:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"from":"2026-11-23T00:00:00Z","to":"2026-12-07T00:00:00Z","interval":"week","buckets":[
+                              {"start":"2026-11-23T00:00:00Z","donated":50,"received":0},
+                              {"start":"2026-11-30T00:00:00Z","donated":600,"received":450}]}
+                            """);
+        }
+
+        @Test
+        void clanHistory_byDefault_coversTheLast30DaysPerDay() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/history", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isLenientlyEqualTo("""
+                            {"from":"2026-11-25T00:00:00Z","to":"2026-12-24T12:00:00Z","interval":"day"}
+                            """);
+        }
+
+        @Test
+        void clanHistory_perMonth_coversTheLast12MonthsByDefault() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/history?interval=month", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isLenientlyEqualTo("""
+                            {"from":"2026-01-01T00:00:00Z","interval":"month"}
+                            """);
+        }
+
+        @Test
+        void history_withAnUnknownInterval_isABadRequest() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/history?interval=quarter", CLAN))
+                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        }
+
+        @Test
+        void history_withTooManyBuckets_isABadRequest() {
+            assertThat(mvc.get()
+                            .uri(
+                                    "/api/v1/players/{tag}/donations/history?interval=hour&from={from}&to={to}",
+                                    LEADER,
+                                    "2025-01-01T00:00:00Z",
+                                    "2026-12-01T00:00:00Z"))
+                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        }
+
+        @Test
+        void historyOfAnUnknownClan_isNotFound() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/history", "#QQQQ"))
+                    .hasStatus(HttpStatus.NOT_FOUND);
+        }
+
+        @Test
         void playerDonations_arePerDayOfTheLast30DaysByDefault() {
             assertThat(mvc.get().uri("/api/v1/players/{tag}/donations", LEADER))
                     .hasStatusOk()

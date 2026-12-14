@@ -10,6 +10,7 @@ import app.clanstats.clans.ClanQueries;
 import app.clanstats.coc.Tag;
 import app.clanstats.donations.DonationQueries;
 import app.clanstats.donations.DonationSeasons;
+import app.clanstats.donations.Interval;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -24,8 +25,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
+import org.jooq.Record3;
+import org.jooq.Result;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -114,6 +118,51 @@ class JooqDonationQueries implements DonationQueries {
                 .groupBy(day)
                 .orderBy(day)
                 .fetch(row -> new DayView(row.value1(), total(row.value2()), total(row.value3())));
+    }
+
+    @Override
+    public List<BucketView> playerHistory(Tag playerTag, Instant from, Instant to, Interval interval, int maxBuckets) {
+        List<Instant> starts = interval.starts(from, to, maxBuckets);
+        return buckets(starts, interval, gains(PLAYERS.TAG.eq(playerTag.value()), from, to));
+    }
+
+    @Override
+    public Optional<List<BucketView>> clanHistory(
+            Tag clanTag, Instant from, Instant to, Interval interval, int maxBuckets) {
+        List<Instant> starts = interval.starts(from, to, maxBuckets);
+        if (clans.clan(clanTag).isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(buckets(starts, interval, gains(CLANS.TAG.eq(clanTag.value()), from, to)));
+    }
+
+    private Result<Record3<OffsetDateTime, Integer, Integer>> gains(Condition who, Instant from, Instant to) {
+        return dsl.select(DONATION_GAINS.OBSERVED_TO, DONATION_GAINS.DONATED, DONATION_GAINS.RECEIVED)
+                .from(DONATION_GAINS)
+                .join(CLANS)
+                .on(CLANS.ID.eq(DONATION_GAINS.CLAN_ID))
+                .join(PLAYERS)
+                .on(PLAYERS.ID.eq(DONATION_GAINS.PLAYER_ID))
+                .where(who)
+                .and(DONATION_GAINS.OBSERVED_TO.ge(utc(from)))
+                .and(DONATION_GAINS.OBSERVED_TO.lt(utc(to)))
+                .fetch();
+    }
+
+    private static List<BucketView> buckets(
+            List<Instant> starts, Interval interval, Result<Record3<OffsetDateTime, Integer, Integer>> gains) {
+        Map<Instant, long[]> totals = new LinkedHashMap<>();
+        starts.forEach(start -> totals.put(start, new long[2]));
+        for (var gain : gains) {
+            long[] total = totals.get(interval.start(gain.value1().toInstant()));
+            if (total != null) {
+                total[0] += gain.value2();
+                total[1] += gain.value3();
+            }
+        }
+        return totals.entrySet().stream()
+                .map(entry -> new BucketView(entry.getKey(), entry.getValue()[0], entry.getValue()[1]))
+                .toList();
     }
 
     private static long total(@Nullable BigDecimal sum) {

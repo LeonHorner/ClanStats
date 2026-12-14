@@ -21,6 +21,9 @@ public interface DonationQueries {
      */
     record SeasonView(Instant start, @Nullable Instant end) {}
 
+    /** Donations in one bucket of a history, starting at {@code start}. */
+    record BucketView(Instant start, long donated, long received) {}
+
     /** A player's donations on one day (UTC). */
     record DayView(LocalDate date, long donated, long received) {}
 
@@ -37,4 +40,20 @@ public interface DonationQueries {
 
     /** The player's donations per day in the period, in all clans, only days with donations. */
     List<DayView> playerDays(Tag playerTag, Instant from, Instant to);
+
+    /**
+     * The player's donations in every bucket that overlaps the period, in all clans; only gains in the
+     * period count.
+     *
+     * @throws IllegalArgumentException if the period has more than {@code maxBuckets} buckets
+     */
+    List<BucketView> playerHistory(Tag playerTag, Instant from, Instant to, Interval interval, int maxBuckets);
+
+    /**
+     * The donations of all players of the clan in every bucket that overlaps the period.
+     *
+     * @return empty if the clan is unknown
+     * @throws IllegalArgumentException if the period has more than {@code maxBuckets} buckets
+     */
+    Optional<List<BucketView>> clanHistory(Tag clanTag, Instant from, Instant to, Interval interval, int maxBuckets);
 }

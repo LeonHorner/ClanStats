@@ -223,6 +223,24 @@
         "required" : [ "memberCount", "name", "tag" ],
         "type" : "object"
       },
+      "DonationBucketResponse" : {
+        "properties" : {
+          "donated" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "received" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "start" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "donated", "received", "start" ],
+        "type" : "object"
+      },
       "DonationDayResponse" : {
         "properties" : {
           "date" : {
@@ -239,6 +257,30 @@
           }
         },
         "required" : [ "date", "donated", "received" ],
+        "type" : "object"
+      },
+      "DonationHistoryResponse" : {
+        "properties" : {
+          "buckets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DonationBucketResponse"
+            },
+            "type" : "array"
+          },
+          "from" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "interval" : {
+            "enum" : [ "hour", "day", "week", "month" ],
+            "type" : "string"
+          },
+          "to" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "buckets", "from", "interval", "to" ],
         "type" : "object"
       },
       "DonationSeasonResponse" : {
@@ -1018,6 +1060,79 @@
         "tags" : [ "Donations" ]
       }
     },
+    "/api/v1/clans/{tag}/donations/history" : {
+      "get" : {
+        "description" : "Troops donated and received by all players of the clan per hour, day, week or month (UTC); by default 48 hours, 30 days, 26 weeks or 12 months up to now.",
+        "operationId" : "clanHistory",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "hour, day (default), week or month",
+          "in" : "query",
+          "name" : "interval",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Start (ISO 8601, UTC), inclusive",
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "End (ISO 8601, UTC), exclusive",
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DonationHistoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Donation history of a clan",
+        "tags" : [ "Donations" ]
+      }
+    },
     "/api/v1/clans/{tag}/donations/seasons" : {
       "get" : {
         "description" : "The current season and earlier seasons with donations, newest first; seasons are calendar months (UTC).",
@@ -1418,6 +1533,79 @@
           }
         },
         "summary" : "Donations of a player per day",
+        "tags" : [ "Donations" ]
+      }
+    },
+    "/api/v1/players/{tag}/donations/history" : {
+      "get" : {
+        "description" : "Troops donated and received per hour, day, week or month (UTC), in all tracked clans; by default 48 hours, 30 days, 26 weeks or 12 months up to now.",
+        "operationId" : "playerHistory",
+        "parameters" : [ {
+          "description" : "Player tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "hour, day (default), week or month",
+          "in" : "query",
+          "name" : "interval",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Start (ISO 8601, UTC), inclusive",
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "End (ISO 8601, UTC), exclusive",
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DonationHistoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Donation history of a player",
         "tags" : [ "Donations" ]
       }
     },

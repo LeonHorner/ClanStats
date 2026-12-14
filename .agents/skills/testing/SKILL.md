@@ -33,9 +33,20 @@ split: unit tests cannot depend on Spring test support or Testcontainers.
   - Never read the current time directly. Production code receives a
     `java.time.Clock`; tests pass `Clock.fixed(...)`. An architecture test
     rejects `Instant.now()`, `LocalDate.now()` and similar calls.
+  - Integration tests whose results depend on "now" (defaults such as the
+    current month, whether an event has ended, replays up to now) provide a
+    `MutableClock` as the `@Primary` `Clock`; fixed dates in test data must
+    never be compared with the real clock.
   - No network access to the Clash of Clans API; use synthetic responses.
-  - No `Thread.sleep`; wait for a condition with a timeout (Awaitility) or
-    control time through the clock.
+  - No `Thread.sleep` and no waiting for synchronous behavior. Test it
+    synchronously: HTTP through `MockMvcTester`, which runs filters in the
+    test thread, and processing by calling the processor directly. Awaitility
+    is only for genuinely asynchronous processes, and driving them directly is
+    preferred.
+  - Spring contexts that start background work (the collector workers) are
+    closed after their test class (`@DirtiesContext`), so they cannot change
+    the shared database while other classes run. Reset shared data with
+    `TestDatabase`, which also removes what other modules derived from it.
   - Random values only with a fixed seed.
 - **Self-validating:** a test passes or fails through assertions, never through
   log output that someone has to read.
