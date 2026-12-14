@@ -72,6 +72,9 @@ heuristics.
 
 - Mobile first; layouts adapt from small phones to desktop. Primary actions
   are within thumb reach on phones.
+- Desktop uses the space instead of stretching the phone layout: more table
+  columns, related panels and charts side by side, comparisons across seasons
+  in one view.
 - Use design tokens for color, spacing, typography, radius and elevation;
   never hard-coded values. Spacing follows a 4 px scale.
 - Body text at least 16 px on mobile; no text below 12 px.
