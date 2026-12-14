@@ -1,11 +1,16 @@
 name: Container image cleanup
 
 # Keeps the registry small: deletes all but the newest commit images (sha-<commit>) of each
-# component. Images with a version tag are never deleted.
+# component. Images with a version, latest or main tag are never deleted.
 on:
   schedule:
     - cron: '41 4 * * 1'
   workflow_dispatch:
+    inputs:
+      keep:
+        description: Number of newest commit images to keep per component
+        default: '30'
+        required: true
 
 permissions:
   contents: read
@@ -19,7 +24,7 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       OWNER: ${{ github.repository_owner }}
-      KEEP: '30'
+      KEEP: ${{ inputs.keep || '30' }}
     steps:
       - name: Delete commit images beyond the newest ones
         run: |
@@ -31,7 +36,7 @@ jobs:
             fi
             # Versions are listed newest first; version tags look like 1.2.3.
             ids=$(echo "${versions}" | jq -r --argjson keep "${KEEP}" '
-              [ .[] | select([.metadata.container.tags[] | test("^[0-9]+\\.[0-9]+\\.[0-9]+")] | any | not) ]
+              [ .[] | select([.metadata.container.tags[] | test("^([0-9]+\\.[0-9]+\\.[0-9]+|latest|main)$")] | any | not) ]
               | .[$keep:] | .[].id')
             for id in ${ids}; do
               echo "Deleting ${package} version ${id}"
