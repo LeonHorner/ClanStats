@@ -5,6 +5,7 @@ import app.clanstats.coc.Tag;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
@@ -20,6 +21,11 @@ class JooqClanDirectory implements ClanDirectory {
     @Override
     public long clanId(Tag tag, String name, @Nullable String badgeUrl, Instant observedAt) {
         return repository.upsertClan(new ClanResponse(tag, name, badgeUrl, List.of()), observedAt);
+    }
+
+    @Override
+    public Optional<Long> knownClanId(Tag tag) {
+        return repository.clanId(tag);
     }
 
     @Override

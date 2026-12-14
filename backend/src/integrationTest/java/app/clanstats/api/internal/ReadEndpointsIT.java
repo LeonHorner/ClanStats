@@ -328,6 +328,107 @@ class ReadEndpointsIT {
     }
 
     @Nested
+    class Donations {
+
+        private static final Instant SEASON = Instant.parse("2026-12-01T08:00:00Z");
+
+        @BeforeEach
+        void donations() {
+            data.donationSeason(CLAN, Instant.parse("2026-11-24T08:00:00Z"));
+            data.donationSeason(CLAN, SEASON);
+            data.donation(CLAN, FORMER, Instant.parse("2026-11-25T10:00:00Z"), 50, 0);
+            data.donation(CLAN, LEADER, Instant.parse("2026-12-02T10:00:00Z"), 300, 0);
+            data.donation(CLAN, LEADER, Instant.parse("2026-12-02T18:00:00Z"), 200, 50);
+            data.donation(CLAN, LEADER, Instant.parse("2026-12-03T09:00:00Z"), 100, 0);
+            data.donation(CLAN, CO_LEADER, Instant.parse("2026-12-05T12:00:00Z"), 0, 400);
+        }
+
+        @Test
+        void clanDonations_coverTheCurrentSeasonByDefault() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"from":"2026-12-01T08:00:00Z","to":"2026-12-24T12:00:00Z","members":[
+                              {"tag":"#8YJ2Q","name":"Leader Example","donated":600,"received":50},
+                              {"tag":"#9CUV","name":"Co-Leader Example","donated":0,"received":400}]}
+                            """);
+        }
+
+        @Test
+        void clanDonations_ofAPeriod_includeFormerMembersAndMembersWithoutDonations() {
+            assertThat(mvc.get()
+                            .uri(
+                                    "/api/v1/clans/{tag}/donations?from={from}&to={to}",
+                                    CLAN,
+                                    "2026-11-24T08:00:00Z",
+                                    "2026-12-01T08:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"from":"2026-11-24T08:00:00Z","to":"2026-12-01T08:00:00Z","members":[
+                              {"tag":"#P2YLQ","name":"Former Member","donated":50,"received":0},
+                              {"tag":"#9CUV","name":"Co-Leader Example","donated":0,"received":0},
+                              {"tag":"#8YJ2Q","name":"Leader Example","donated":0,"received":0}]}
+                            """);
+        }
+
+        @Test
+        void clanDonations_withAnEmptyPeriod_areABadRequest() {
+            assertThat(mvc.get()
+                            .uri(
+                                    "/api/v1/clans/{tag}/donations?from={from}&to={to}",
+                                    CLAN,
+                                    "2026-12-01T08:00:00Z",
+                                    "2026-12-01T08:00:00Z"))
+                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        }
+
+        @Test
+        void donationsOfAnUnknownClan_areNotFound() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations", "#QQQQ")).hasStatus(HttpStatus.NOT_FOUND);
+        }
+
+        @Test
+        void seasons_areListedNewestFirst() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/seasons", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            [{"start":"2026-12-01T08:00:00Z","end":null},
+                             {"start":"2026-11-24T08:00:00Z","end":"2026-12-01T08:00:00Z"}]
+                            """);
+        }
+
+        @Test
+        void playerDonations_arePerDayOfTheLast30DaysByDefault() {
+            assertThat(mvc.get().uri("/api/v1/players/{tag}/donations", LEADER))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"from":"2026-11-24T12:00:00Z","to":"2026-12-24T12:00:00Z","days":[
+                              {"date":"2026-12-02","donated":500,"received":50},
+                              {"date":"2026-12-03","donated":100,"received":0}]}
+                            """);
+        }
+
+        @Test
+        void playerDonations_ofAPeriod_onlyIncludeItsDays() {
+            assertThat(mvc.get()
+                            .uri(
+                                    "/api/v1/players/{tag}/donations?from={from}&to={to}",
+                                    LEADER,
+                                    "2026-12-03T00:00:00Z",
+                                    "2026-12-04T00:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .extractingPath("$.days[*].date")
+                    .isEqualTo(List.of("2026-12-03"));
+        }
+    }
+
+    @Nested
     class Players {
 
         @Test

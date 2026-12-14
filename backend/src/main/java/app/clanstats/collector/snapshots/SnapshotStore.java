@@ -1,8 +1,10 @@
 package app.clanstats.collector.snapshots;
 
 import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
+import static org.jooq.impl.DSL.noCondition;
 
 import app.clanstats.coc.Tag;
+import app.clanstats.collector.ClanSnapshotStored;
 import app.clanstats.collector.CurrentWarSnapshotStored;
 import app.clanstats.collector.PlayerSnapshotStored;
 import app.clanstats.collector.SnapshotHistory;
@@ -12,6 +14,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Objects;
 import java.util.function.Consumer;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
 import org.jspecify.annotations.Nullable;
@@ -47,9 +50,24 @@ public class SnapshotStore implements SnapshotHistory {
     }
 
     @Override
+    public void forEachClanSnapshot(Tag clanTag, Instant from, Instant to, Consumer<ClanSnapshotStored> action) {
+        forEach(
+                "clan",
+                API_SNAPSHOTS.RESOURCE_TAG.eq(clanTag.value()),
+                from,
+                to,
+                row -> action.accept(new ClanSnapshotStored(
+                        row.getId(),
+                        new Tag(row.getResourceTag()),
+                        row.getFetchedAt().toInstant(),
+                        payload(row))));
+    }
+
+    @Override
     public void forEachPlayerSnapshot(Instant from, Instant to, Consumer<PlayerSnapshotStored> action) {
         forEach(
                 "player",
+                noCondition(),
                 from,
                 to,
                 row -> action.accept(new PlayerSnapshotStored(
@@ -63,6 +81,7 @@ public class SnapshotStore implements SnapshotHistory {
     public void forEachCurrentWarSnapshot(Instant from, Instant to, Consumer<CurrentWarSnapshotStored> action) {
         forEach(
                 "current_war",
+                noCondition(),
                 from,
                 to,
                 row -> action.accept(new CurrentWarSnapshotStored(
@@ -72,9 +91,11 @@ public class SnapshotStore implements SnapshotHistory {
                         payload(row))));
     }
 
-    private void forEach(String resource, Instant from, Instant to, Consumer<ApiSnapshotsRecord> action) {
+    private void forEach(
+            String resource, Condition condition, Instant from, Instant to, Consumer<ApiSnapshotsRecord> action) {
         try (var rows = dsl.selectFrom(API_SNAPSHOTS)
                 .where(API_SNAPSHOTS.RESOURCE.eq(resource))
+                .and(condition)
                 .and(API_SNAPSHOTS.STATUS_CODE.eq(200))
                 .and(API_SNAPSHOTS.PAYLOAD.isNotNull())
                 .and(API_SNAPSHOTS.FETCHED_AT.ge(from.atOffset(ZoneOffset.UTC)))

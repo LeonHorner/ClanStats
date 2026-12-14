@@ -36,7 +36,7 @@ clanstats:
     workers: 4
     idle-poll-interval: 1s
     lease: 10m
-    clan-interval: 30m
+    clan-interval: 5m
     player-interval: 6h
     player-intensive-interval: 15m
     boundary-margin: 5m

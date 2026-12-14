@@ -126,6 +126,17 @@ skill with the result.
   assumed the 22nd to the 28th of each month and a cap of 10,000)**. Keep both
   configurable, never hard-coded in logic.
 
+## Donations
+
+- The clan member list reports `donations` and `donationsReceived` per member
+  for the current season. The game resets both when a player changes clans
+  and for everyone at the end of a season **(verify the reset time)**.
+- Never store counter differences that can be negative: a decrease, or a
+  member missing from the previous snapshot of the clan, counts from zero; a
+  reset of most active members at once is a new season.
+- Implementation: `donations.internal.DonationRules` with
+  `DonationRulesTest` as the executable specification.
+
 ## Test fixtures
 
 - Store synthetic API responses as JSON under
