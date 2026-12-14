@@ -68,7 +68,9 @@ class PlayersController {
                         season.clanTag().value(),
                         season.clanName(),
                         season.points(),
-                        season.reachedCap()));
+                        season.reachedCap(),
+                        ApiMapping.targetPoints(season.target()),
+                        ApiMapping.targetStatus(season.target())));
     }
 
     @GetMapping("/{tag}/wars")

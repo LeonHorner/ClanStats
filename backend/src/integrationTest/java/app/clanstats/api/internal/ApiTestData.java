@@ -3,6 +3,8 @@ package app.clanstats.api.internal;
 import static app.clanstats.jooq.Tables.CLANS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGET_TOWN_HALLS;
 import static app.clanstats.jooq.Tables.CLAN_MEMBERSHIPS;
 import static app.clanstats.jooq.Tables.CLAN_WARS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_ATTACKS;
@@ -46,6 +48,7 @@ final class ApiTestData {
         dsl.deleteFrom(CLAN_WARS).execute();
         dsl.deleteFrom(CLAN_GAMES_RESULTS).execute();
         dsl.deleteFrom(CLAN_GAMES_EVENTS).execute();
+        dsl.deleteFrom(CLAN_GAMES_TARGETS).execute();
         dsl.deleteFrom(CLAN_MEMBERSHIPS).execute();
         dsl.deleteFrom(PLAYERS).execute();
         dsl.deleteFrom(CLANS).execute();
@@ -106,6 +109,48 @@ final class ApiTestData {
                 .returning()
                 .fetchSingle()
                 .getId();
+    }
+
+    /** Adds a target of the clan (or the default if null) with points from a Town Hall level. */
+    void target(@Nullable String clan, Instant validFrom, int points, int fromTownHall, int townHallPoints) {
+        long id = dsl.insertInto(CLAN_GAMES_TARGETS)
+                .set(CLAN_GAMES_TARGETS.CLAN_TAG, clan)
+                .set(CLAN_GAMES_TARGETS.VALID_FROM, utc(validFrom))
+                .set(CLAN_GAMES_TARGETS.POINTS, points)
+                .returning()
+                .fetchSingle()
+                .getId();
+        dsl.insertInto(CLAN_GAMES_TARGET_TOWN_HALLS)
+                .set(CLAN_GAMES_TARGET_TOWN_HALLS.TARGET_ID, id)
+                .set(CLAN_GAMES_TARGET_TOWN_HALLS.FROM_LEVEL, fromTownHall)
+                .set(CLAN_GAMES_TARGET_TOWN_HALLS.POINTS, townHallPoints)
+                .execute();
+    }
+
+    /** Sets the Town Hall level at the baseline of every result of the player. */
+    void baselineTownHall(String playerTag, int level) {
+        dsl.update(CLAN_GAMES_RESULTS)
+                .set(CLAN_GAMES_RESULTS.BASELINE_TOWN_HALL_LEVEL, level)
+                .where(CLAN_GAMES_RESULTS.PLAYER_ID.eq(
+                        dsl.select(PLAYERS.ID).from(PLAYERS).where(PLAYERS.TAG.eq(playerTag))))
+                .execute();
+    }
+
+    /** Adds a player who joined the clan one day after the event started, with a result in it. */
+    void lateMember(String playerTag, Instant eventStart, int points) {
+        long clan = dsl.select(CLANS.ID)
+                .from(CLANS)
+                .where(CLANS.TAG.eq(CLAN))
+                .fetchSingle()
+                .value1();
+        long event = dsl.select(CLAN_GAMES_EVENTS.ID)
+                .from(CLAN_GAMES_EVENTS)
+                .where(CLAN_GAMES_EVENTS.STARTS_AT.eq(utc(eventStart)))
+                .fetchSingle()
+                .value1();
+        long player = player(playerTag, "Late Member", 14);
+        membership(clan, player, "member", eventStart.plusSeconds(86_400), null);
+        result(event, player, clan, points);
     }
 
     private void membership(long clan, long player, String role, Instant joined, @Nullable Instant left) {

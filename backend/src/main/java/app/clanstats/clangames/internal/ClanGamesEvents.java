@@ -2,6 +2,7 @@ package app.clanstats.clangames.internal;
 
 import app.clanstats.clangames.internal.EventSync.ConfiguredEvent;
 import java.time.Clock;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -10,7 +11,10 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Stores the configured Clan Games events at startup. */
+/**
+ * Stores the configured Clan Games events and targets at startup, and refuses to start if a target
+ * exceeds the points cap of an event it applies to.
+ */
 @Component
 @EnableConfigurationProperties(ClanGamesProperties.class)
 class ClanGamesEvents implements ApplicationRunner {
@@ -45,5 +49,35 @@ class ClanGamesEvents implements ApplicationRunner {
                 configured.size(),
                 plan.toAdd().size(),
                 plan.toUpdate().size());
+        syncTargets();
+        validateTargets();
+    }
+
+    private void syncTargets() {
+        var configured = properties.targets().stream()
+                .map(ClanGamesProperties.TargetProperties::toTarget)
+                .toList();
+        var plan = TargetSync.plan(configured, repository.targets(), clock.instant());
+        plan.toAdd().forEach(repository::insertTarget);
+        plan.toUpdate().forEach(repository::updateTarget);
+        plan.conflicts()
+                .forEach(target -> log.warn(
+                        "Ignoring the configuration of the Clan Games target valid from {}: it is in force and keeps its stored points",
+                        target.validFrom()));
+        log.info(
+                "Clan Games targets: {} configured, {} added, {} updated",
+                configured.size(),
+                plan.toAdd().size(),
+                plan.toUpdate().size());
+    }
+
+    private void validateTargets() {
+        var targets = new ClanGamesTargets(repository.targets().stream()
+                .map(TargetSync.StoredTarget::target)
+                .toList());
+        List<String> violations = targets.violations(repository.events());
+        if (!violations.isEmpty()) {
+            throw new IllegalStateException(String.join("; ", violations));
+        }
     }
 }

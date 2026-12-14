@@ -77,6 +77,33 @@ clanstats:
 ```
 
 They are stored at startup; events that have started never change.
+
+Clan Games targets, the minimum points a clan expects from each member, are
+configured the same way. Without a target the API reports none. A target
+applies to events starting at or after `valid-from` until a later target of
+the same scope replaces it; a clan's own target takes precedence over the
+default without `clan`. Points by Town Hall level apply from that level
+upwards; the level at the start of the event decides:
+
+```yaml
+clanstats:
+  clan-games:
+    targets:
+      - valid-from: 2027-01-22T08:00:00Z
+        points: 1000
+        town-halls:
+          - from-level: 12
+            points: 2000
+      - clan: "#2PQ0LY"
+        valid-from: 2027-03-22T08:00:00Z
+        points: 3000
+```
+
+Targets are stored at startup. Targets that are already valid never change,
+so past events keep the target they were judged by; add a target with a later
+`valid-from` instead. The application does not start if a target exceeds the
+points cap of an event it applies to. Players who joined the clan after an
+event started are reported as `joined_late` instead of `missed`.
 Metrics of the collector (`clanstats_collector_*`, `clanstats_coc_api_*`) are
 exposed on the Prometheus endpoint.
 

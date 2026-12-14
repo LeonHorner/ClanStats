@@ -9,6 +9,7 @@ import app.clanstats.collector.SnapshotHistory;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -84,11 +85,16 @@ class ClanGamesProcessor {
                 .map(clan -> directory.clanId(clan.tag(), clan.name(), clan.badgeUrl(), snapshot.fetchedAt()));
         var observation = new Observation(value.getAsLong(), snapshot.fetchedAt());
         for (Assignment assignment : assignments) {
-            apply(assignment, playerId, clanId, observation);
+            apply(assignment, playerId, clanId, observation, player.townHallLevel());
         }
     }
 
-    private void apply(Assignment assignment, long playerId, Optional<Long> observedClan, Observation observation) {
+    private void apply(
+            Assignment assignment,
+            long playerId,
+            Optional<Long> observedClan,
+            Observation observation,
+            int townHallLevel) {
         Event event = assignment.event();
         var stored = repository.result(event.id(), playerId);
         var merged = rules.merge(
@@ -109,10 +115,17 @@ class ClanGamesProcessor {
             log.debug("Skipping Clan Games observation of a player without clan");
             return;
         }
-        if (stored.isPresent() && stored.get().equals(new ClanGamesRepository.StoredResult(merged.get(), clan.get()))) {
+        // The Town Hall level at the baseline decides the player's target.
+        @Nullable
+        Integer baselineTownHall = merged.get().baseline().equals(observation)
+                ? Integer.valueOf(townHallLevel)
+                : stored.map(ClanGamesRepository.StoredResult::baselineTownHallLevel)
+                        .orElse(null);
+        var result = new ClanGamesRepository.StoredResult(merged.get(), clan.get(), baselineTownHall);
+        if (stored.isPresent() && stored.get().equals(result)) {
             return;
         }
-        repository.save(event.id(), playerId, clan.get(), merged.get());
+        repository.save(event.id(), playerId, result);
     }
 
     private Optional<PlayerSnapshot> parse(PlayerSnapshotStored snapshot) {

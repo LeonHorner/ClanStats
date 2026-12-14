@@ -4,9 +4,11 @@ import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
 import static app.clanstats.jooq.Tables.CLANS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
 import static app.clanstats.jooq.Tables.CLAN_MEMBERSHIPS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import app.clanstats.Fixtures;
@@ -28,6 +30,7 @@ import org.jooq.Record;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
@@ -39,7 +42,14 @@ import org.springframework.context.annotation.Import;
             "clanstats.clan-games.events[0].points-cap=10000",
             "clanstats.clan-games.events[1].start=2027-01-22T08:00:00Z",
             "clanstats.clan-games.events[1].end=2027-01-28T08:00:00Z",
-            "clanstats.clan-games.events[1].points-cap=4000"
+            "clanstats.clan-games.events[1].points-cap=4000",
+            "clanstats.clan-games.targets[0].valid-from=2026-12-22T08:00:00Z",
+            "clanstats.clan-games.targets[0].points=1000",
+            "clanstats.clan-games.targets[0].town-halls[0].from-level=15",
+            "clanstats.clan-games.targets[0].town-halls[0].points=4000",
+            "clanstats.clan-games.targets[1].clan=2PQ0LY",
+            "clanstats.clan-games.targets[1].valid-from=2027-01-22T08:00:00Z",
+            "clanstats.clan-games.targets[1].points=2000"
         })
 @Import(TestcontainersConfiguration.class)
 class ClanGamesIT {
@@ -67,6 +77,12 @@ class ClanGamesIT {
     @Autowired
     private DSLContext dsl;
 
+    @Autowired
+    private ClanGamesEvents startup;
+
+    @Autowired
+    private ClanGamesRepository repository;
+
     private long snapshotIds = 1;
 
     @BeforeEach
@@ -91,6 +107,11 @@ class ClanGamesIT {
 
     private void observe(Instant at, long gamesChampion) {
         processor.process(snapshot(at, playerWith(gamesChampion)));
+    }
+
+    private void observe(Instant at, long gamesChampion, int townHallLevel) {
+        processor.process(snapshot(
+                at, playerWith(gamesChampion).replace("\"townHallLevel\": 16", "\"townHallLevel\": " + townHallLevel)));
     }
 
     private List<Record> results() {
@@ -227,6 +248,54 @@ class ClanGamesIT {
         assertThat(incremental)
                 .extracting(r -> r.get(CLAN_GAMES_RESULTS.POINTS))
                 .containsExactly(1_900);
+    }
+
+    @Test
+    void configuredTargets_areStoredWithTheirTownHallPoints() {
+        assertThat(repository.targets())
+                .extracting(stored -> stored.target())
+                .containsExactly(
+                        new ClanGamesTargets.Target(
+                                null, START, 1_000, List.of(new ClanGamesTargets.TownHallPoints(15, 4_000))),
+                        new ClanGamesTargets.Target(new Tag("#2PQ0LY"), NEXT_START, 2_000, List.of()));
+    }
+
+    @Test
+    void targetAboveTheCapOfAnEvent_isRejectedAtStartup() {
+        repository.insertTarget(new ClanGamesTargets.Target(null, NEXT_START, 4_001, List.of()));
+
+        try {
+            assertThatThrownBy(() -> startup.run(new DefaultApplicationArguments()))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("4001");
+        } finally {
+            dsl.deleteFrom(CLAN_GAMES_TARGETS)
+                    .where(CLAN_GAMES_TARGETS.VALID_FROM.eq(NEXT_START.atOffset(ZoneOffset.UTC)))
+                    .and(CLAN_GAMES_TARGETS.CLAN_TAG.isNull())
+                    .execute();
+        }
+    }
+
+    @Test
+    void baselineTownHallLevel_isTheLevelAtTheBaselineObservation() {
+        observe(hours(START, -1), 1_000, 15);
+        observe(hours(START, 5), 2_000, 16);
+
+        assertThat(dsl.select(CLAN_GAMES_RESULTS.BASELINE_TOWN_HALL_LEVEL)
+                        .from(CLAN_GAMES_RESULTS)
+                        .fetch(r -> r.value1()))
+                .containsExactly(15);
+    }
+
+    @Test
+    void baselineTownHallLevel_followsAnEarlierBaselineObservedLater() {
+        observe(hours(START, 5), 2_000, 16);
+        observe(hours(START, -1), 1_000, 15);
+
+        assertThat(dsl.select(CLAN_GAMES_RESULTS.BASELINE_TOWN_HALL_LEVEL)
+                        .from(CLAN_GAMES_RESULTS)
+                        .fetch(r -> r.value1()))
+                .containsExactly(15);
     }
 
     @Test
