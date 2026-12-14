@@ -330,12 +330,8 @@ class ReadEndpointsIT {
     @Nested
     class Donations {
 
-        private static final Instant SEASON = Instant.parse("2026-12-01T08:00:00Z");
-
         @BeforeEach
         void donations() {
-            data.donationSeason(CLAN, Instant.parse("2026-11-24T08:00:00Z"));
-            data.donationSeason(CLAN, SEASON);
             data.donation(CLAN, FORMER, Instant.parse("2026-11-25T10:00:00Z"), 50, 0);
             data.donation(CLAN, LEADER, Instant.parse("2026-12-02T10:00:00Z"), 300, 0);
             data.donation(CLAN, LEADER, Instant.parse("2026-12-02T18:00:00Z"), 200, 50);
@@ -344,12 +340,12 @@ class ReadEndpointsIT {
         }
 
         @Test
-        void clanDonations_coverTheCurrentSeasonByDefault() {
+        void clanDonations_coverTheCurrentMonthByDefault() {
             assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations", CLAN))
                     .hasStatusOk()
                     .bodyJson()
                     .isStrictlyEqualTo("""
-                            {"from":"2026-12-01T08:00:00Z","to":"2026-12-24T12:00:00Z","members":[
+                            {"from":"2026-12-01T00:00:00Z","to":"2026-12-24T12:00:00Z","members":[
                               {"tag":"#8YJ2Q","name":"Leader Example","donated":600,"received":50},
                               {"tag":"#9CUV","name":"Co-Leader Example","donated":0,"received":400}]}
                             """);
@@ -391,14 +387,104 @@ class ReadEndpointsIT {
         }
 
         @Test
-        void seasons_areListedNewestFirst() {
+        void seasons_areTheCalendarMonthsWithDonationsNewestFirst() {
             assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/seasons", CLAN))
                     .hasStatusOk()
                     .bodyJson()
                     .isStrictlyEqualTo("""
-                            [{"start":"2026-12-01T08:00:00Z","end":null},
-                             {"start":"2026-11-24T08:00:00Z","end":"2026-12-01T08:00:00Z"}]
+                            [{"start":"2026-12-01T00:00:00Z","end":null},
+                             {"start":"2026-11-01T00:00:00Z","end":"2026-12-01T00:00:00Z"}]
                             """);
+        }
+
+        @Test
+        void seasons_includeTheCurrentMonthWithoutDonations() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/seasons", OTHER_CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            [{"start":"2026-12-01T00:00:00Z","end":null}]
+                            """);
+        }
+
+        @Test
+        void playerHistory_perHour_listsEveryHourOfThePeriod() {
+            assertThat(mvc.get()
+                            .uri(
+                                    "/api/v1/players/{tag}/donations/history?interval=hour&from={from}&to={to}",
+                                    LEADER,
+                                    "2026-12-02T09:00:00Z",
+                                    "2026-12-02T12:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"from":"2026-12-02T09:00:00Z","to":"2026-12-02T12:00:00Z","interval":"hour","buckets":[
+                              {"start":"2026-12-02T09:00:00Z","donated":0,"received":0},
+                              {"start":"2026-12-02T10:00:00Z","donated":300,"received":0},
+                              {"start":"2026-12-02T11:00:00Z","donated":0,"received":0}]}
+                            """);
+        }
+
+        @Test
+        void clanHistory_perWeek_sumsAllPlayersOfTheClan() {
+            assertThat(mvc.get()
+                            .uri(
+                                    "/api/v1/clans/{tag}/donations/history?interval=week&from={from}&to={to}",
+                                    CLAN,
+                                    "2026-11-23T00:00:00Z",
+                                    "2026-12-07T00:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"from":"2026-11-23T00:00:00Z","to":"2026-12-07T00:00:00Z","interval":"week","buckets":[
+                              {"start":"2026-11-23T00:00:00Z","donated":50,"received":0},
+                              {"start":"2026-11-30T00:00:00Z","donated":600,"received":450}]}
+                            """);
+        }
+
+        @Test
+        void clanHistory_byDefault_coversTheLast30DaysPerDay() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/history", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isLenientlyEqualTo("""
+                            {"from":"2026-11-25T00:00:00Z","to":"2026-12-24T12:00:00Z","interval":"day"}
+                            """);
+        }
+
+        @Test
+        void clanHistory_perMonth_coversTheLast12MonthsByDefault() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/history?interval=month", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isLenientlyEqualTo("""
+                            {"from":"2026-01-01T00:00:00Z","interval":"month"}
+                            """);
+        }
+
+        @Test
+        void history_withAnUnknownInterval_isABadRequest() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/history?interval=quarter", CLAN))
+                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        }
+
+        @Test
+        void history_withTooManyBuckets_isABadRequest() {
+            assertThat(mvc.get()
+                            .uri(
+                                    "/api/v1/players/{tag}/donations/history?interval=hour&from={from}&to={to}",
+                                    LEADER,
+                                    "2025-01-01T00:00:00Z",
+                                    "2026-12-01T00:00:00Z"))
+                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        }
+
+        @Test
+        void historyOfAnUnknownClan_isNotFound() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/donations/history", "#QQQQ"))
+                    .hasStatus(HttpStatus.NOT_FOUND);
         }
 
         @Test

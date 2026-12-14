@@ -3,7 +3,6 @@ package app.clanstats.donations.internal;
 import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
 import static app.clanstats.jooq.Tables.DONATION_COUNTERS;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
-import static app.clanstats.jooq.Tables.DONATION_SEASONS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -54,7 +53,6 @@ class DonationsIT {
     void empty() {
         dsl.deleteFrom(DONATION_GAINS).execute();
         dsl.deleteFrom(DONATION_COUNTERS).execute();
-        dsl.deleteFrom(DONATION_SEASONS).execute();
         dsl.deleteFrom(API_SNAPSHOTS).execute();
     }
 
@@ -97,19 +95,11 @@ class DonationsIT {
                 .fetch());
     }
 
-    private List<Instant> seasons() {
-        return dsl.select(DONATION_SEASONS.STARTED_AT)
-                .from(DONATION_SEASONS)
-                .orderBy(DONATION_SEASONS.STARTED_AT)
-                .fetch(r -> r.value1().toInstant());
-    }
-
     @Test
-    void firstSnapshot_onlySetsTheBaselineAndStartsASeason() {
+    void firstSnapshot_onlySetsTheBaseline() {
         observe(T0, member(LEADER, 500, 100));
 
         assertThat(gains()).isEmpty();
-        assertThat(seasons()).containsExactly(T0);
     }
 
     @Test
@@ -136,16 +126,14 @@ class DonationsIT {
         assertThat(gains())
                 .extracting(r -> r.value1(), r -> r.value4(), r -> r.value5())
                 .containsExactly(tuple(LEADER, 40, 10));
-        assertThat(seasons()).containsExactly(T0);
     }
 
     @Test
-    void aClanWideReset_startsANewSeason() {
+    void aClanWideReset_countsEveryMemberFromZero() {
         observe(T0, member(LEADER, 500, 100), member(MEMBER, 300, 50));
         observe(minutes(5), member(LEADER, 10, 0), member(MEMBER, 0, 0));
 
         assertThat(gains()).extracting(r -> r.value1(), r -> r.value4()).containsExactly(tuple(LEADER, 10));
-        assertThat(seasons()).containsExactly(T0, minutes(5));
     }
 
     @Test
@@ -181,12 +169,10 @@ class DonationsIT {
             processor.process(new ClanSnapshotStored(snapshotIds++, CLAN, at, bodies.get(i)));
         }
         var incremental = gains();
-        var seasons = seasons();
         dsl.deleteFrom(DONATION_GAINS).execute();
 
         processor.recompute(CLAN);
 
         assertThat(gains()).isEqualTo(incremental).hasSize(1);
-        assertThat(seasons()).isEqualTo(seasons).containsExactly(T0, minutes(10));
     }
 }

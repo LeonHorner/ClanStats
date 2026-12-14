@@ -22,6 +22,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.annotation.DirtiesContext;
 
 /**
  * The collector end to end with a fake API: the tracked clan from the configuration is fetched,
@@ -34,6 +35,9 @@ import org.springframework.context.annotation.Import;
             "management.server.port=0"
         })
 @Import({TestcontainersConfiguration.class, CollectorIT.FakeApiConfiguration.class})
+// The workers keep collecting while the context is open; closing it after this class keeps them from
+// changing the shared database while other test classes run.
+@DirtiesContext
 class CollectorIT {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(30);

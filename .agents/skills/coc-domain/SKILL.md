@@ -133,7 +133,9 @@ skill with the result.
   and for everyone at the end of a season **(verify the reset time)**.
 - Never store counter differences that can be negative: a decrease, or a
   member missing from the previous snapshot of the clan, counts from zero; a
-  reset of most active members at once is a new season.
+  reset of most active members at once counts everyone from zero and is
+  logged. Seasons are calendar months (UTC) until a rule for the game's reset
+  is derived from the raw snapshots (`donations.DonationSeasons`).
 - Implementation: `donations.internal.DonationRules` with
   `DonationRulesTest` as the executable specification.
 

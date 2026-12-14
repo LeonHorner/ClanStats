@@ -5,6 +5,7 @@ import static app.clanstats.jooq.Tables.CLAN_MEMBERSHIPS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.clanstats.TestDatabase;
 import app.clanstats.TestcontainersConfiguration;
 import app.clanstats.clans.MembershipHistory;
 import app.clanstats.coc.Tag;
@@ -38,17 +39,11 @@ class MembershipHistoryIT {
 
     @BeforeEach
     void emptyClan() {
-        dsl.deleteFrom(CLAN_MEMBERSHIPS).execute();
-        dsl.deleteFrom(PLAYERS)
-                .where(PLAYERS.TAG.in(MEMBER.value(), OTHER.value()))
-                .execute();
+        TestDatabase.deleteClansAndPlayers(dsl);
         clanId = dsl.insertInto(CLANS)
                 .set(CLANS.TAG, CLAN.value())
                 .set(CLANS.NAME, "Example Clan")
                 .set(CLANS.UPDATED_AT, utc(T0))
-                .onConflict(CLANS.TAG)
-                .doUpdate()
-                .set(CLANS.NAME, "Example Clan")
                 .returning(CLANS.ID)
                 .fetchSingle()
                 .getId();

@@ -15,8 +15,14 @@ public interface DonationQueries {
     /** Donations in a clan; members by donated, then received troops, then name. */
     record ClanDonationsView(Instant from, Instant to, List<MemberDonationsView> members) {}
 
-    /** A donation season of a clan; the current season has no end. */
+    /**
+     * A donation season of a clan: a calendar month (UTC) until the game's reset schedule is verified;
+     * the current season has no end.
+     */
     record SeasonView(Instant start, @Nullable Instant end) {}
+
+    /** Donations in one bucket of a history, starting at {@code start}. */
+    record BucketView(Instant start, long donated, long received) {}
 
     /** A player's donations on one day (UTC). */
     record DayView(LocalDate date, long donated, long received) {}
@@ -29,12 +35,25 @@ public interface DonationQueries {
      */
     Optional<ClanDonationsView> clanDonations(Tag clanTag, Instant from, Instant to);
 
-    /** The start of the clan's season at {@code at}, if one was recorded. */
-    Optional<Instant> seasonStart(Tag clanTag, Instant at);
-
-    /** The clan's seasons, newest first. */
+    /** The current season and the earlier seasons with donations in the clan, newest first. */
     List<SeasonView> seasons(Tag clanTag);
 
     /** The player's donations per day in the period, in all clans, only days with donations. */
     List<DayView> playerDays(Tag playerTag, Instant from, Instant to);
+
+    /**
+     * The player's donations in every bucket that overlaps the period, in all clans; only gains in the
+     * period count.
+     *
+     * @throws IllegalArgumentException if the period has more than {@code maxBuckets} buckets
+     */
+    List<BucketView> playerHistory(Tag playerTag, Instant from, Instant to, Interval interval, int maxBuckets);
+
+    /**
+     * The donations of all players of the clan in every bucket that overlaps the period.
+     *
+     * @return empty if the clan is unknown
+     * @throws IllegalArgumentException if the period has more than {@code maxBuckets} buckets
+     */
+    Optional<List<BucketView>> clanHistory(Tag clanTag, Instant from, Instant to, Interval interval, int maxBuckets);
 }

@@ -181,7 +181,6 @@ owning module's public interface or events.
 | `clangames` | `clan_games_target_town_halls` | Target points by Town Hall level |
 | `donations` | `donation_counters` | Latest donation counters of each member of a clan, to compute the next gain |
 | `donations` | `donation_gains` | Troops donated and received by a member between two snapshots of a clan |
-| `donations` | `donation_seasons` | Season starts per clan, detected from counter resets |
 | `wars` | `clan_wars` | Regular wars from the perspective of a tracked clan, with the opponent inline |
 | `wars` | `clan_war_participants` | Members of both sides with town hall level and map position |
 | `wars` | `clan_war_attacks` | Attacks of both sides with stars, destruction, order and duration |
@@ -483,3 +482,13 @@ production with manual approval.
   counter does; with a 5-minute interval the counters lose little. Snapshots
   are processed in fetch order per clan; an older one is ignored. Days are UTC
   days.
+- **Decision (2026-12-14): Donation seasons are calendar months for now.**
+  This replaces the detected season starts of the previous decision. The
+  sources on the game's reset schedule disagree, and detection per clan is
+  unreliable for small or quiet clans. Until a fixed rule is derived from the
+  raw snapshots, seasons are calendar months (UTC): the default period of a
+  clan's donations is the current month, and `/donations/seasons` lists
+  months. Gains are not affected, because a decrease counts from zero
+  whatever its cause. Resets of most members at once are still logged, as a
+  starting point for finding the rule; the raw snapshots are kept for 12
+  months.

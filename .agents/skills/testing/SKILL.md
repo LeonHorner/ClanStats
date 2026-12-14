@@ -27,15 +27,26 @@ split: unit tests cannot depend on Spring test support or Testcontainers.
 - **Fast:** a unit test finishes in milliseconds. The backend build reports unit
   tests slower than 500 ms; make them faster or move them to integration tests.
 - **Independent:** tests run in random order (and backend unit tests in
-  parallel). Never rely on another test's side effects or on shared mutable
-  state. Each integration test creates and cleans up its own data.
+  parallel). A test must never be influenced by another test, before or
+  after it: each test starts from a known state that it sets up itself and
+  never relies on what other tests left behind or cleaned up. Nothing runs in
+  the background of a test that the test does not drive itself.
 - **Repeatable:** same result on every machine and at every time.
   - Never read the current time directly. Production code receives a
     `java.time.Clock`; tests pass `Clock.fixed(...)`. An architecture test
     rejects `Instant.now()`, `LocalDate.now()` and similar calls.
+  - Integration tests whose results depend on "now" (defaults such as the
+    current month, whether an event has ended, replays up to now) provide a
+    `MutableClock` as the `@Primary` `Clock`; fixed dates in test data must
+    never be compared with the real clock.
   - No network access to the Clash of Clans API; use synthetic responses.
-  - No `Thread.sleep`; wait for a condition with a timeout (Awaitility) or
-    control time through the clock.
+  - No `Thread.sleep` and no waiting for synchronous behavior. Test it
+    synchronously: HTTP through `MockMvcTester`, which runs filters in the
+    test thread, and processing by calling the processor directly. Awaitility
+    is only for genuinely asynchronous processes, and driving them directly is
+    preferred.
+  - Background work such as the collector workers is driven by the test
+    itself, never left running in a context that later tests reuse.
   - Random values only with a fixed seed.
 - **Self-validating:** a test passes or fails through assertions, never through
   log output that someone has to read.

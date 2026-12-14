@@ -7,12 +7,12 @@ import static app.clanstats.jooq.Tables.CLAN_GAMES_OBSERVATIONS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
 import static app.clanstats.jooq.Tables.CLAN_MEMBERSHIPS;
-import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import app.clanstats.Fixtures;
+import app.clanstats.TestDatabase;
 import app.clanstats.TestcontainersConfiguration;
 import app.clanstats.clans.ClanDirectory;
 import app.clanstats.coc.Tag;
@@ -91,7 +91,7 @@ class ClanGamesIT {
         dsl.deleteFrom(CLAN_GAMES_OBSERVATIONS).execute();
         dsl.deleteFrom(CLAN_GAMES_RESULTS).execute();
         dsl.deleteFrom(CLAN_MEMBERSHIPS).execute();
-        dsl.deleteFrom(PLAYERS).execute();
+        TestDatabase.deleteClansAndPlayers(dsl);
         dsl.deleteFrom(API_SNAPSHOTS).execute();
     }
 

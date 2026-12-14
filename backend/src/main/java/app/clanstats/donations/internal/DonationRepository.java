@@ -2,7 +2,6 @@ package app.clanstats.donations.internal;
 
 import static app.clanstats.jooq.Tables.DONATION_COUNTERS;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
-import static app.clanstats.jooq.Tables.DONATION_SEASONS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.jooq.impl.DSL.max;
 
@@ -17,7 +16,7 @@ import java.util.Optional;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
-/** Stores donation counters, gains and season starts. */
+/** Stores donation counters and gains. */
 @Component
 class DonationRepository {
 
@@ -74,22 +73,11 @@ class DonationRepository {
                 .execute();
     }
 
-    void addSeason(long clanId, Instant start) {
-        dsl.insertInto(DONATION_SEASONS)
-                .set(DONATION_SEASONS.CLAN_ID, clanId)
-                .set(DONATION_SEASONS.STARTED_AT, utc(start))
-                .onConflictDoNothing()
-                .execute();
-    }
-
     /** Deletes everything derived for the clan. */
     void deleteClan(long clanId) {
         dsl.deleteFrom(DONATION_GAINS).where(DONATION_GAINS.CLAN_ID.eq(clanId)).execute();
         dsl.deleteFrom(DONATION_COUNTERS)
                 .where(DONATION_COUNTERS.CLAN_ID.eq(clanId))
-                .execute();
-        dsl.deleteFrom(DONATION_SEASONS)
-                .where(DONATION_SEASONS.CLAN_ID.eq(clanId))
                 .execute();
     }
 

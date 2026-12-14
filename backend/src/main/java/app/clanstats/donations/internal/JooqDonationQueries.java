@@ -2,17 +2,17 @@ package app.clanstats.donations.internal;
 
 import static app.clanstats.jooq.Tables.CLANS;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
-import static app.clanstats.jooq.Tables.DONATION_SEASONS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.lead;
-import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.sum;
 
 import app.clanstats.clans.ClanQueries;
 import app.clanstats.coc.Tag;
 import app.clanstats.donations.DonationQueries;
+import app.clanstats.donations.DonationSeasons;
+import app.clanstats.donations.Interval;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -23,8 +23,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
+import org.jooq.Record3;
+import org.jooq.Result;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,10 +47,12 @@ class JooqDonationQueries implements DonationQueries {
 
     private final DSLContext dsl;
     private final ClanQueries clans;
+    private final Clock clock;
 
-    JooqDonationQueries(DSLContext dsl, ClanQueries clans) {
+    JooqDonationQueries(DSLContext dsl, ClanQueries clans, Clock clock) {
         this.dsl = dsl;
         this.clans = clans;
+        this.clock = clock;
     }
 
     @Override
@@ -79,27 +86,23 @@ class JooqDonationQueries implements DonationQueries {
     }
 
     @Override
-    public Optional<Instant> seasonStart(Tag clanTag, Instant at) {
-        return Optional.ofNullable(dsl.select(max(DONATION_SEASONS.STARTED_AT))
-                        .from(DONATION_SEASONS)
-                        .join(CLANS)
-                        .on(CLANS.ID.eq(DONATION_SEASONS.CLAN_ID))
-                        .where(CLANS.TAG.eq(clanTag.value()))
-                        .and(DONATION_SEASONS.STARTED_AT.le(utc(at)))
-                        .fetchOne(0, OffsetDateTime.class))
-                .map(OffsetDateTime::toInstant);
-    }
-
-    @Override
     public List<SeasonView> seasons(Tag clanTag) {
-        Field<OffsetDateTime> end = lead(DONATION_SEASONS.STARTED_AT).over().orderBy(DONATION_SEASONS.STARTED_AT);
-        return dsl.select(DONATION_SEASONS.STARTED_AT, end)
-                .from(DONATION_SEASONS)
+        Field<LocalDate> month =
+                field("date_trunc('month', {0} at time zone 'UTC')::date", LocalDate.class, DONATION_GAINS.OBSERVED_TO);
+        LocalDate current = DonationSeasons.monthOf(clock.instant());
+        Set<LocalDate> months = new TreeSet<>(Comparator.reverseOrder());
+        months.add(current);
+        dsl.selectDistinct(month)
+                .from(DONATION_GAINS)
                 .join(CLANS)
-                .on(CLANS.ID.eq(DONATION_SEASONS.CLAN_ID))
+                .on(CLANS.ID.eq(DONATION_GAINS.CLAN_ID))
                 .where(CLANS.TAG.eq(clanTag.value()))
-                .orderBy(DONATION_SEASONS.STARTED_AT.desc())
-                .fetch(row -> new SeasonView(row.value1().toInstant(), instant(row.value2())));
+                .forEach(row -> months.add(row.value1()));
+        return months.stream()
+                .map(first -> new SeasonView(
+                        DonationSeasons.start(first),
+                        first.equals(current) ? null : DonationSeasons.start(first.plusMonths(1))))
+                .toList();
     }
 
     @Override
@@ -117,8 +120,49 @@ class JooqDonationQueries implements DonationQueries {
                 .fetch(row -> new DayView(row.value1(), total(row.value2()), total(row.value3())));
     }
 
-    private static @Nullable Instant instant(@Nullable OffsetDateTime time) {
-        return time == null ? null : time.toInstant();
+    @Override
+    public List<BucketView> playerHistory(Tag playerTag, Instant from, Instant to, Interval interval, int maxBuckets) {
+        List<Instant> starts = interval.starts(from, to, maxBuckets);
+        return buckets(starts, interval, gains(PLAYERS.TAG.eq(playerTag.value()), from, to));
+    }
+
+    @Override
+    public Optional<List<BucketView>> clanHistory(
+            Tag clanTag, Instant from, Instant to, Interval interval, int maxBuckets) {
+        List<Instant> starts = interval.starts(from, to, maxBuckets);
+        if (clans.clan(clanTag).isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(buckets(starts, interval, gains(CLANS.TAG.eq(clanTag.value()), from, to)));
+    }
+
+    private Result<Record3<OffsetDateTime, Integer, Integer>> gains(Condition who, Instant from, Instant to) {
+        return dsl.select(DONATION_GAINS.OBSERVED_TO, DONATION_GAINS.DONATED, DONATION_GAINS.RECEIVED)
+                .from(DONATION_GAINS)
+                .join(CLANS)
+                .on(CLANS.ID.eq(DONATION_GAINS.CLAN_ID))
+                .join(PLAYERS)
+                .on(PLAYERS.ID.eq(DONATION_GAINS.PLAYER_ID))
+                .where(who)
+                .and(DONATION_GAINS.OBSERVED_TO.ge(utc(from)))
+                .and(DONATION_GAINS.OBSERVED_TO.lt(utc(to)))
+                .fetch();
+    }
+
+    private static List<BucketView> buckets(
+            List<Instant> starts, Interval interval, Result<Record3<OffsetDateTime, Integer, Integer>> gains) {
+        Map<Instant, long[]> totals = new LinkedHashMap<>();
+        starts.forEach(start -> totals.put(start, new long[2]));
+        for (var gain : gains) {
+            long[] total = totals.get(interval.start(gain.value1().toInstant()));
+            if (total != null) {
+                total[0] += gain.value2();
+                total[1] += gain.value3();
+            }
+        }
+        return totals.entrySet().stream()
+                .map(entry -> new BucketView(entry.getKey(), entry.getValue()[0], entry.getValue()[1]))
+                .toList();
     }
 
     private static long total(@Nullable BigDecimal sum) {
