@@ -79,4 +79,12 @@ class LeagueGroupTest {
         assertThat(LeagueGroup.parse(groupWith("\"name\": \"Example Clan\",", ""), CLAN))
                 .isEmpty();
     }
+
+    @Test
+    void parse_ofAClanWithOnlyASmallBadge_usesIt() {
+        assertThat(LeagueGroup.parse(group(), new Tag("#QQ0GG")))
+                .get()
+                .extracting(group -> group.clan().badgeUrl())
+                .isEqualTo("https://example.test/badges/70/opponent.png");
+    }
 }
