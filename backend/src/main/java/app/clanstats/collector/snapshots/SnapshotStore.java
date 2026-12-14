@@ -3,9 +3,11 @@ package app.clanstats.collector.snapshots;
 import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
 
 import app.clanstats.coc.Tag;
+import app.clanstats.collector.CurrentWarSnapshotStored;
 import app.clanstats.collector.PlayerSnapshotStored;
 import app.clanstats.collector.SnapshotHistory;
 import app.clanstats.collector.cocapi.ApiResponse;
+import app.clanstats.jooq.tables.records.ApiSnapshotsRecord;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Objects;
@@ -46,8 +48,33 @@ public class SnapshotStore implements SnapshotHistory {
 
     @Override
     public void forEachPlayerSnapshot(Instant from, Instant to, Consumer<PlayerSnapshotStored> action) {
+        forEach(
+                "player",
+                from,
+                to,
+                row -> action.accept(new PlayerSnapshotStored(
+                        row.getId(),
+                        new Tag(row.getResourceTag()),
+                        row.getFetchedAt().toInstant(),
+                        payload(row))));
+    }
+
+    @Override
+    public void forEachCurrentWarSnapshot(Instant from, Instant to, Consumer<CurrentWarSnapshotStored> action) {
+        forEach(
+                "current_war",
+                from,
+                to,
+                row -> action.accept(new CurrentWarSnapshotStored(
+                        row.getId(),
+                        new Tag(row.getResourceTag()),
+                        row.getFetchedAt().toInstant(),
+                        payload(row))));
+    }
+
+    private void forEach(String resource, Instant from, Instant to, Consumer<ApiSnapshotsRecord> action) {
         try (var rows = dsl.selectFrom(API_SNAPSHOTS)
-                .where(API_SNAPSHOTS.RESOURCE.eq("player"))
+                .where(API_SNAPSHOTS.RESOURCE.eq(resource))
                 .and(API_SNAPSHOTS.STATUS_CODE.eq(200))
                 .and(API_SNAPSHOTS.PAYLOAD.isNotNull())
                 .and(API_SNAPSHOTS.FETCHED_AT.ge(from.atOffset(ZoneOffset.UTC)))
@@ -55,14 +82,12 @@ public class SnapshotStore implements SnapshotHistory {
                 .orderBy(API_SNAPSHOTS.FETCHED_AT, API_SNAPSHOTS.ID)
                 .fetchSize(500)
                 .fetchLazy()) {
-            for (var row : rows) {
-                action.accept(new PlayerSnapshotStored(
-                        row.getId(),
-                        new Tag(row.getResourceTag()),
-                        row.getFetchedAt().toInstant(),
-                        Objects.requireNonNull(row.getPayload()).data()));
-            }
+            rows.forEach(action);
         }
+    }
+
+    private static String payload(ApiSnapshotsRecord row) {
+        return Objects.requireNonNull(row.getPayload()).data();
     }
 
     private long insert(String resource, Tag tag, int status, Instant fetchedAt, @Nullable JSONB payload) {

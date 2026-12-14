@@ -103,6 +103,10 @@ skill with the result.
   summary in the war log. Fetch every war after `endTime` and retry until the
   `warEnded` state has been stored.
 - A war is identified by both clan tags and its `preparationStartTime`.
+- Implementation: `wars.internal.WarSnapshot` reads a response from the
+  tracked clan's perspective (sides are swapped if the clan is the
+  `opponent`); `WarResult` compares stars, then destruction. A war whose end
+  was missed is stored as ended with an unknown result.
 
 ## Clan Games
 
