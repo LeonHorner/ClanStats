@@ -6,8 +6,10 @@ reviews (`usability-review` skill). The content is a set of assumptions, not
 research results; update it when feedback shows otherwise.
 
 ClanStats is self-hosted: each installation tracks its own clan or clan family
-(`CLANSTATS_TRACKED_CLANS`). Its data is public and needs no account. Tracking
-other clans on request may follow later.
+(`CLANSTATS_TRACKED_CLANS`). In v1.0.0 all data is public and needs no account.
+Later versions add accounts, clan leaders deciding what is public, personal
+views and tracking other clans on request; v1.0.0 must not block them (see
+[Later](#later)).
 
 ## User groups
 
@@ -29,6 +31,10 @@ other clans on request may follow later.
   clan chat or a saved bookmark. Most frequent while the Clan Games run.
   Many know their in-game name but not their player tag.
 
+After v1.0.0, leaders also decide which data is public and whether
+co-leaders may change the clan's settings, and members get a personal view of
+their own performance.
+
 Operators who install ClanStats configure it through environment variables and
 the documentation, not through the interface.
 
@@ -43,8 +49,21 @@ Ordered by importance. Pages refer to the scope of #14.
 | 3 | Who missed attacks in the current or last war, and how did each attack go? | Leaders, members | Clan war views |
 | 4 | How reliable has a member been over the last seasons in Clan Games, wars and donations? | Leaders | Player details with history (#56) |
 | 5 | Who donated and received how many troops this season? | Leaders, members | Clan overview member table (#56) |
-| 6 | How is the clan developing over time: Clan Games totals, war results, members joining and leaving? | Leaders | Clan overview with history charts; clan family overview later (#57) |
+| 6 | How is the clan developing over time: Clan Games totals, war results, members joining and leaving? | Leaders | Clan overview with history charts |
 | 7 | Where is my page or my clan's page? | Members, leaders | Landing page with search by name or tag over the tracked clans |
+
+## Later
+
+Tasks after v1.0.0. They are listed here so that v1.0.0 designs leave room for
+them: navigation has a place for signing in and a personal area, and pages do
+not assume that every visitor sees the same data.
+
+| # | Question users want answered | User group | Page or feature |
+|---|---|---|---|
+| 8 | Who can see our clan's data, and who may change that? | Leaders | Clan settings (#60) |
+| 9 | Which data of my clan may I see? | Members | Sign-in and clan visibility (#60) |
+| 10 | How am I doing over time compared with my clan, and how has my clan developed? | Members | Personal view (#61) |
+| 11 | How does our clan family perform as a whole? | Leaders | Clan family overview (#57) |
 
 ## Terminology
 

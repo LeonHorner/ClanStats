@@ -427,6 +427,15 @@ production with manual approval.
   `docs/ux/users-and-tasks.md` define the frontend scope. A configurable Clan
   Games target (#55) and donations (#56) are part of v1.0.0: the target answers
   the most important leader task, and donations existed in the previous system.
-  Clan families (#57) and tracking clans on request (#58) follow later. v1.0.0
+  Clan families (#57), tracking clans on request (#58), user accounts with
+  clan visibility settings (#60) and personal views (#61) follow later. v1.0.0
   has no login: all data is public game data, so accounts would only add
-  personal data and attack surface.
+  personal data and attack surface before they are needed.
+- **Decision (2026-12-14): v1.0.0 keeps room for access control.** Accounts and
+  per-clan visibility (#60) will come after v1.0.0. Until then: API resources
+  stay scoped by clan or player tag, so visibility can be checked in one place
+  per resource; cache headers are set centrally in `CacheHeaders`, so responses
+  can become `private` without touching controllers; the frontend does not
+  cache rendered pages in a way that would later serve one user's view to
+  another. Players will prove ownership with the game's API token verification
+  instead of a password tied to a game account.
