@@ -1,7 +1,7 @@
 name: Container image cleanup
 
 # Keeps the registry small: deletes all but the newest commit images (sha-<commit>) of each
-# component. Images with a version, latest or main tag are never deleted.
+# component. Images with a version, latest or preview tag are never deleted.
 on:
   schedule:
     - cron: '41 4 * * 1'
@@ -36,7 +36,7 @@ jobs:
             fi
             # Versions are listed newest first; version tags look like 1.2.3.
             ids=$(echo "${versions}" | jq -r --argjson keep "${KEEP}" '
-              [ .[] | select([.metadata.container.tags[] | test("^([0-9]+\\.[0-9]+\\.[0-9]+|latest|main)$")] | any | not) ]
+              [ .[] | select([.metadata.container.tags[] | test("^([0-9]+\\.[0-9]+\\.[0-9]+|latest|preview)$")] | any | not) ]
               | .[$keep:] | .[].id')
             for id in ${ids}; do
               echo "Deleting ${package} version ${id}"

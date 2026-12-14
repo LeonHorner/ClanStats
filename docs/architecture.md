@@ -224,14 +224,14 @@ production with manual approval.
   once per commit, starts them against a temporary database until their
   health checks pass, and publishes every `main` commit to the GitHub
   Container Registry as `clanstats-backend` and `clanstats-frontend`, tagged
-  `sha-<commit>`; `main` points to the newest of them. A release adds the
+  `sha-<commit>`; `preview` points to the newest of them. A release adds the
   version tag (`1.2.3`) and `latest` to the same images without rebuilding
-  them. `main` and `latest` are conveniences for trying ClanStats out;
+  them. `preview` and `latest` are conveniences for trying ClanStats out;
   deployments always reference a version or a digest, never a moving tag. Production runs exactly the image that was tested on staging.
 - Images run as non-root users on minimal Alpine-based runtimes and define
   health checks (backend readiness on the management port, frontend
   `/healthz`). A weekly job deletes all but the 30 newest commit images;
-  images tagged with a version, `latest` or `main` are kept.
+  images tagged with a version, `latest` or `preview` are kept.
 - Each environment runs Docker Compose with PostgreSQL, backend, frontend and
   an internal router. Hosts build nothing and hold no source code.
 - TLS terminates at an upstream reverse proxy. Hosts are not reachable directly
