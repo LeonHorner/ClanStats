@@ -18,6 +18,11 @@ cd backend
 ./gradlew build            # everything CI checks for the backend
 ```
 
+Gradle's build cache is enabled (`backend/gradle.properties`): tasks whose
+inputs did not change, such as the jOOQ generation, compilation and tests, are
+taken from the cache instead of running again. CI saves the cache only on
+`main`; pull requests read it.
+
 `bootRun` starts the services in `compose.yaml` automatically and leaves them
 running. The backend serves the API on `http://localhost:8080`. Operational
 endpoints are only available on the separate management port
