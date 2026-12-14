@@ -5,7 +5,7 @@ import static app.clanstats.jooq.Tables.COLLECTOR_JOBS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import app.clanstats.Fixtures;
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.ClanSnapshotStored;
 import app.clanstats.collector.CurrentWarSnapshotStored;
@@ -36,7 +36,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @JooqTest(properties = {"clanstats.snapshots.retention-months=12", "clanstats.snapshots.partitions-ahead=1"})
 @Import({
-    TestcontainersConfiguration.class,
+    IntegrationTestConfiguration.class,
     JobQueue.class,
     SnapshotStore.class,
     SnapshotPartitions.class,

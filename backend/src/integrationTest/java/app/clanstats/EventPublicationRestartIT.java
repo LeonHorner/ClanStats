@@ -1,9 +1,7 @@
 package app.clanstats;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
 
-import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -16,6 +14,8 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.task.SyncTaskExecutor;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -24,11 +24,10 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 /**
  * Events between modules are stored in the event publication registry until their listeners complete,
  * so an event whose listener failed or did not run before a shutdown is delivered after the restart.
+ * Listeners run in the publishing thread, as in all integration tests, so the test needs no waiting.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class EventPublicationRestartIT {
-
-    private static final Duration TIMEOUT = Duration.ofSeconds(20);
 
     private final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:19-alpine");
 
@@ -47,17 +46,15 @@ class EventPublicationRestartIT {
         try (var beforeRestart = start(true)) {
             publish(beforeRestart, new RestartTestEvent("event-1"));
 
-            await().atMost(TIMEOUT)
-                    .until(() ->
-                            beforeRestart.getBean(RestartTestListener.class).attempts() > 0);
+            assertThat(beforeRestart.getBean(RestartTestListener.class).attempts())
+                    .isOne();
             assertThat(incompletePublications(beforeRestart)).isEqualTo(1);
         }
 
         try (var afterRestart = start(false)) {
-            RestartTestListener listener = afterRestart.getBean(RestartTestListener.class);
-
-            await().atMost(TIMEOUT).until(() -> incompletePublications(afterRestart) == 0);
-            assertThat(listener.received()).containsExactly(new RestartTestEvent("event-1"));
+            assertThat(incompletePublications(afterRestart)).isZero();
+            assertThat(afterRestart.getBean(RestartTestListener.class).received())
+                    .containsExactly(new RestartTestEvent("event-1"));
         }
     }
 
@@ -69,7 +66,6 @@ class EventPublicationRestartIT {
                         "--spring.datasource.username=" + postgres.getUsername(),
                         "--spring.datasource.password=" + postgres.getPassword(),
                         "--server.port=0",
-                        "--management.server.port=0",
                         "--restart-test.listener-fails=" + listenerFails);
     }
 
@@ -116,6 +112,12 @@ class EventPublicationRestartIT {
 
     @TestConfiguration(proxyBeanMethods = false)
     static class RestartTestConfiguration {
+
+        /** Runs listeners in the publishing thread, as {@link IntegrationTestConfiguration} does. */
+        @Bean
+        TaskExecutor taskExecutor() {
+            return new SyncTaskExecutor();
+        }
 
         @Bean
         RestartTestListener restartTestListener(@Value("${restart-test.listener-fails}") boolean fails) {

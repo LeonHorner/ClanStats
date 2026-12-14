@@ -6,41 +6,31 @@ import static app.clanstats.jooq.Tables.COLLECTOR_JOBS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static app.clanstats.jooq.Tables.TRACKED_CLANS;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
 
 import app.clanstats.Fixtures;
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.collector.cocapi.ApiResponse;
 import app.clanstats.collector.cocapi.CocApi;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
-import java.time.Duration;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.annotation.DirtiesContext;
 
 /**
  * The collector end to end with a fake API: the tracked clan from the configuration is fetched,
  * its members are fetched once each, and the clans module stores clan, players and memberships.
  */
-@SpringBootTest(
-        properties = {
-            "clanstats.tracked-clans=2pq0ly",
-            "clanstats.collector.idle-poll-interval=100ms",
-            "management.server.port=0"
-        })
-@Import({TestcontainersConfiguration.class, CollectorIT.FakeApiConfiguration.class})
-// The workers keep collecting while the context is open; closing it after this class keeps them from
-// changing the shared database while other test classes run.
-@DirtiesContext
+@SpringBootTest(properties = "clanstats.tracked-clans=2pq0ly")
+@Import({IntegrationTestConfiguration.class, CollectorIT.FakeApiConfiguration.class})
 class CollectorIT {
-
-    private static final Duration TIMEOUT = Duration.ofSeconds(30);
 
     @TestConfiguration(proxyBeanMethods = false)
     static class FakeApiConfiguration {
@@ -62,18 +52,30 @@ class CollectorIT {
     @Autowired
     private MeterRegistry meters;
 
+    @Autowired
+    private ObjectProvider<ApplicationRunner> startupTasks;
+
+    @Autowired
+    private Collector collector;
+
     @Test
-    void trackedClan_isCollectedWithItsMembers() {
-        await().atMost(TIMEOUT).untilAsserted(() -> {
-            assertThat(dsl.selectFrom(TRACKED_CLANS).fetchSingle().getClanTag()).isEqualTo("#2PQ0LY");
-            assertThat(dsl.fetchCount(CLAN_MEMBERSHIPS)).isEqualTo(3);
-            assertThat(dsl.select(COLLECTOR_JOBS.TYPE).from(COLLECTOR_JOBS).fetch(COLLECTOR_JOBS.TYPE))
-                    .containsExactlyInAnyOrder("clan", "current_war", "player", "player", "player");
-            assertThat(dsl.fetchCount(API_SNAPSHOTS.where(API_SNAPSHOTS.RESOURCE.eq("player"))))
-                    .isEqualTo(3);
-            assertThat(dsl.select(PLAYERS.NAME).from(PLAYERS).fetch(PLAYERS.NAME))
-                    .containsOnly("Leader Example");
-        });
+    void trackedClan_isCollectedWithItsMembers() throws Exception {
+        for (ApplicationRunner task : startupTasks.orderedStream().toList()) {
+            task.run(new DefaultApplicationArguments());
+        }
+        collector.registerTrackedClans();
+
+        int jobs = collector.runDueJobs();
+        collector.refreshMetrics();
+
+        assertThat(jobs).isEqualTo(5);
+        assertThat(dsl.selectFrom(TRACKED_CLANS).fetchSingle().getClanTag()).isEqualTo("#2PQ0LY");
+        assertThat(dsl.fetchCount(CLAN_MEMBERSHIPS)).isEqualTo(3);
+        assertThat(dsl.select(COLLECTOR_JOBS.TYPE).from(COLLECTOR_JOBS).fetch(COLLECTOR_JOBS.TYPE))
+                .containsExactlyInAnyOrder("clan", "current_war", "player", "player", "player");
+        assertThat(dsl.fetchCount(API_SNAPSHOTS.where(API_SNAPSHOTS.RESOURCE.eq("player"))))
+                .isEqualTo(3);
+        assertThat(dsl.select(PLAYERS.NAME).from(PLAYERS).fetch(PLAYERS.NAME)).containsOnly("Leader Example");
         assertThat(meters.get("clanstats.coc.api.responses")
                         .tag("outcome", "Success")
                         .counters())

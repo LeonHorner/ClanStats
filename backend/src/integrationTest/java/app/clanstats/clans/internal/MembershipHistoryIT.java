@@ -5,8 +5,7 @@ import static app.clanstats.jooq.Tables.CLAN_MEMBERSHIPS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import app.clanstats.TestDatabase;
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.clans.MembershipHistory;
 import app.clanstats.coc.Tag;
 import java.time.Instant;
@@ -20,8 +19,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
-@SpringBootTest(properties = "management.server.port=0")
-@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@Import(IntegrationTestConfiguration.class)
 class MembershipHistoryIT {
 
     private static final Tag CLAN = new Tag("#2PQ0LY");
@@ -38,8 +37,7 @@ class MembershipHistoryIT {
     private long clanId;
 
     @BeforeEach
-    void emptyClan() {
-        TestDatabase.deleteClansAndPlayers(dsl);
+    void clan() {
         clanId = dsl.insertInto(CLANS)
                 .set(CLANS.TAG, CLAN.value())
                 .set(CLANS.NAME, "Example Clan")

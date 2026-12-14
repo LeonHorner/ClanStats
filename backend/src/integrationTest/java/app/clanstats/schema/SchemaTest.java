@@ -7,7 +7,7 @@ import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -22,7 +22,7 @@ import org.springframework.dao.DataIntegrityViolationException;
  * insert the parent rows a test needs.
  */
 @JooqTest
-@Import(TestcontainersConfiguration.class)
+@Import(IntegrationTestConfiguration.class)
 abstract class SchemaTest {
 
     static final OffsetDateTime T0 = OffsetDateTime.of(2026, 12, 13, 12, 0, 0, 0, ZoneOffset.UTC);

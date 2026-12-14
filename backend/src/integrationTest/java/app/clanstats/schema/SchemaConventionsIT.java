@@ -2,7 +2,7 @@ package app.clanstats.schema;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Import;
 
 /** Checks the conventions of the db-migration skill against the migrated schema. */
 @JooqTest
-@Import(TestcontainersConfiguration.class)
+@Import(IntegrationTestConfiguration.class)
 class SchemaConventionsIT {
 
     @Autowired

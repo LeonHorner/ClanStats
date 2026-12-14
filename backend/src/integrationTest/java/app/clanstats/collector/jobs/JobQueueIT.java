@@ -4,7 +4,7 @@ import static app.clanstats.jooq.Tables.COLLECTOR_JOBS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.coc.Tag;
 import java.time.Duration;
 import java.time.Instant;
@@ -15,7 +15,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
 import org.jooq.DSLContext;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jooq.test.autoconfigure.JooqTest;
@@ -25,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Runs without a test transaction so that claims commit like in production; cleans up itself. */
 @JooqTest
-@Import({TestcontainersConfiguration.class, JobQueue.class})
+@Import({IntegrationTestConfiguration.class, JobQueue.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class JobQueueIT {
 
@@ -40,11 +39,6 @@ class JobQueueIT {
 
     @Autowired
     private DSLContext dsl;
-
-    @BeforeEach
-    void emptyQueue() {
-        dsl.deleteFrom(COLLECTOR_JOBS).execute();
-    }
 
     @Test
     void request_createsJobsDueImmediately() {

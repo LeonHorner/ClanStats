@@ -2,7 +2,7 @@ package app.clanstats.api.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import app.clanstats.TestcontainersConfiguration;
+import app.clanstats.IntegrationTestConfiguration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -20,9 +20,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-@SpringBootTest(properties = "management.server.port=0")
+@SpringBootTest
 @AutoConfigureMockMvc
-@Import({TestcontainersConfiguration.class, ApiConventionsIT.ConventionsTestController.class})
+@Import({IntegrationTestConfiguration.class, ApiConventionsIT.ConventionsTestController.class})
 class ApiConventionsIT {
 
     @Autowired

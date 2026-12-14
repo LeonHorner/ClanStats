@@ -16,9 +16,9 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * Runs requests through MockMvc, which executes the filter chain in the test thread: when a request
  * returns, its log line has been written, so the test does not depend on timing.
  */
-@SpringBootTest(properties = "management.server.port=0")
+@SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import(IntegrationTestConfiguration.class)
 @ExtendWith(OutputCaptureExtension.class)
 class StructuredLoggingIT {
 

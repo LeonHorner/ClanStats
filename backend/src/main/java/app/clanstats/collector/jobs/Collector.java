@@ -9,6 +9,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -24,8 +25,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Starts the collector when the application is ready: prepares snapshot partitions, registers the
- * jobs of the tracked clans and runs the workers. Without an API client (no API key configured), the
- * workers do not start.
+ * jobs of the tracked clans and runs the workers. Without an API client (no API key configured) or
+ * with zero workers, the workers do not start; {@link #runDueJobs()} then runs the due jobs on demand,
+ * which tests use instead of waiting for background work.
  */
 @Component
 class Collector implements DisposableBean {
@@ -47,6 +49,7 @@ class Collector implements DisposableBean {
     private final TransactionTemplate transactions;
     private final List<Thread> workers = new ArrayList<>();
     private volatile boolean running;
+    private @Nullable JobProcessor processor;
 
     Collector(
             ObjectProvider<CocApi> apis,
@@ -81,18 +84,52 @@ class Collector implements DisposableBean {
     void start() {
         partitions.ensure(clock.instant());
         registerTrackedClans();
-        CocApi api = apis.getIfAvailable();
-        if (api == null) {
+        JobProcessor processor = processor();
+        if (processor == null) {
             log.warn("No Clash of Clans API key configured (CLANSTATS_COC_API_KEYS); data collection is disabled");
             return;
         }
-        var processor = new JobProcessor(
-                api, queue, snapshots, events, scheduling, retries, clock, json, transactions, metrics);
+        if (properties.workers() == 0) {
+            log.warn("No collector workers configured; jobs run only on demand");
+            return;
+        }
         running = true;
         for (int i = 1; i <= properties.workers(); i++) {
             workers.add(Thread.ofVirtual().name("collector-" + i).start(() -> work(processor)));
         }
         log.info("Collector started with {} workers", properties.workers());
+    }
+
+    private synchronized @Nullable JobProcessor processor() {
+        if (processor == null) {
+            CocApi api = apis.getIfAvailable();
+            if (api != null) {
+                processor = new JobProcessor(
+                        api, queue, snapshots, events, scheduling, retries, clock, json, transactions, metrics);
+            }
+        }
+        return processor;
+    }
+
+    /**
+     * Runs the jobs that are due now, one after the other in the calling thread, including jobs that
+     * become due while they run, and returns how many ran.
+     *
+     * @throws IllegalStateException without an API client
+     */
+    int runDueJobs() throws InterruptedException {
+        JobProcessor processor = processor();
+        if (processor == null) {
+            throw new IllegalStateException("No Clash of Clans API client");
+        }
+        int count = 0;
+        List<Job> jobs = queue.claim(1, clock.instant(), properties.lease());
+        while (!jobs.isEmpty()) {
+            run(processor, jobs.getFirst());
+            count++;
+            jobs = queue.claim(1, clock.instant(), properties.lease());
+        }
+        return count;
     }
 
     /** Creates the jobs of the active tracked clans and removes those of clans no longer tracked. */

@@ -92,5 +92,5 @@ Database access uses jOOQ with classes generated from the migrated schema.
   return domain types, never generated records, from them.
 - Bulk writes use batched statements or multi-row
   `INSERT … ON CONFLICT … DO UPDATE` (upsert) instead of one statement per row.
-- Test repositories with `@JooqTest` and `TestcontainersConfiguration`
+- Test repositories with `@JooqTest` and `IntegrationTestConfiguration`
   (integration test suite).
