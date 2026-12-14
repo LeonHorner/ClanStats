@@ -105,6 +105,9 @@ final class ApiResponses {
     record WarTeamResponse(
             String tag, String name, @Nullable String badgeUrl, int stars, double destruction) {}
 
+    /** Season (a calendar month, for example {@code 2026-12}) and round of a Clan War League war. */
+    record WarLeagueRoundResponse(String season, int round) {}
+
     record WarResponse(
             Instant preparationStartTime,
             Instant startTime,
@@ -114,7 +117,10 @@ final class ApiResponses {
             int teamSize,
             int attacksPerMember,
             WarTeamResponse clan,
-            WarTeamResponse opponent) {}
+            WarTeamResponse opponent,
+
+            @Schema(description = "Set for Clan War League wars, null for regular wars") @Nullable
+            WarLeagueRoundResponse league) {}
 
     record WarAttackResponse(
             int order,
@@ -134,4 +140,38 @@ final class ApiResponses {
     record WarDetailsResponse(WarResponse war, List<WarParticipantResponse> participants) {}
 
     record PlayerWarResponse(WarResponse war, int mapPosition, List<WarAttackResponse> attacks) {}
+
+    record LeagueSeasonResponse(
+            @Schema(description = "Calendar month, for example 2026-12")
+            String season,
+
+            @Schema(allowableValues = {"preparation", "in_war", "ended"})
+            String state,
+
+            int wars,
+            int wins,
+            int losses,
+            int ties,
+            int stars,
+            int attacks,
+
+            @Schema(description = "Attacks that participants did not use in ended wars")
+            int missedAttacks) {}
+
+    record LeagueMemberResponse(
+            String tag,
+            String name,
+            int wars,
+            int attacks,
+
+            @Schema(description = "Attacks not used in ended wars")
+            int missedAttacks,
+
+            int stars,
+
+            @Schema(description = "Sum of the destruction of the member's attacks")
+            double destruction) {}
+
+    record LeagueSeasonDetailsResponse(
+            LeagueSeasonResponse season, List<WarResponse> wars, List<LeagueMemberResponse> members) {}
 }

@@ -1,6 +1,7 @@
 package app.clanstats.api.internal;
 
 import app.clanstats.api.internal.ApiResponses.WarAttackResponse;
+import app.clanstats.api.internal.ApiResponses.WarLeagueRoundResponse;
 import app.clanstats.api.internal.ApiResponses.WarResponse;
 import app.clanstats.api.internal.ApiResponses.WarTeamResponse;
 import app.clanstats.clangames.ClanGamesQueries.EventView;
@@ -39,7 +40,11 @@ final class ApiMapping {
                 war.teamSize(),
                 war.attacksPerMember(),
                 team(war.clan()),
-                team(war.opponent()));
+                team(war.opponent()),
+                war.league() == null
+                        ? null
+                        : new WarLeagueRoundResponse(
+                                war.league().season().toString(), war.league().round()));
     }
 
     static List<WarAttackResponse> attacks(List<AttackView> attacks) {

@@ -1,14 +1,20 @@
 package app.clanstats.wars.internal;
 
+import static app.clanstats.jooq.Tables.CLANS;
 import static app.clanstats.jooq.Tables.CLAN_WARS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_ATTACKS;
+import static app.clanstats.jooq.Tables.CLAN_WAR_LEAGUE_GROUPS;
+import static app.clanstats.jooq.Tables.CLAN_WAR_LEAGUE_ROUNDS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_PARTICIPANTS;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.excluded;
 import static org.jooq.impl.DSL.select;
 
+import app.clanstats.coc.Tag;
 import app.clanstats.coc.WarState;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Locale;
@@ -37,8 +43,22 @@ class WarRepository {
                 .map(OffsetDateTime::toInstant);
     }
 
-    /** Creates or updates the war and returns its id. */
-    long upsertWar(long clanId, WarSnapshot war, @Nullable WarResult result, Instant observedAt) {
+    /** Where a Clan War League war belongs: its group, its round and its war tag. */
+    record LeagueRound(long groupId, int round, Tag warTag) {}
+
+    /** A round of a stored league group that lists a war tag, with the group's clan. */
+    record GroupRound(long groupId, Tag clanTag, int round) {}
+
+    /**
+     * Creates or updates the war and returns its id. A league war carries its {@code league} round;
+     * a regular snapshot of the same war never removes it.
+     */
+    long upsertWar(
+            long clanId,
+            WarSnapshot war,
+            @Nullable WarResult result,
+            Instant observedAt,
+            @Nullable LeagueRound league) {
         String state = state(war.state());
         String resultValue = result == null ? null : result.value();
         dsl.insertInto(CLAN_WARS)
@@ -58,6 +78,9 @@ class WarRepository {
                 .set(CLAN_WARS.OPPONENT_DESTRUCTION, war.opponent().destruction())
                 .set(CLAN_WARS.RESULT, resultValue)
                 .set(CLAN_WARS.UPDATED_AT, utc(observedAt))
+                .set(CLAN_WARS.LEAGUE_GROUP_ID, league == null ? null : league.groupId())
+                .set(CLAN_WARS.LEAGUE_ROUND, league == null ? null : league.round())
+                .set(CLAN_WARS.WAR_TAG, league == null ? null : league.warTag().value())
                 .onConflict(CLAN_WARS.CLAN_ID, CLAN_WARS.PREPARATION_START_TIME)
                 .doUpdate()
                 .set(CLAN_WARS.OPPONENT_NAME, excluded(CLAN_WARS.OPPONENT_NAME))
@@ -73,6 +96,11 @@ class WarRepository {
                 .set(CLAN_WARS.OPPONENT_DESTRUCTION, excluded(CLAN_WARS.OPPONENT_DESTRUCTION))
                 .set(CLAN_WARS.RESULT, excluded(CLAN_WARS.RESULT))
                 .set(CLAN_WARS.UPDATED_AT, excluded(CLAN_WARS.UPDATED_AT))
+                .set(
+                        CLAN_WARS.LEAGUE_GROUP_ID,
+                        coalesce(excluded(CLAN_WARS.LEAGUE_GROUP_ID), CLAN_WARS.LEAGUE_GROUP_ID))
+                .set(CLAN_WARS.LEAGUE_ROUND, coalesce(excluded(CLAN_WARS.LEAGUE_ROUND), CLAN_WARS.LEAGUE_ROUND))
+                .set(CLAN_WARS.WAR_TAG, coalesce(excluded(CLAN_WARS.WAR_TAG), CLAN_WARS.WAR_TAG))
                 .execute();
         return dsl.selectFrom(CLAN_WARS)
                 .where(CLAN_WARS.CLAN_ID.eq(clanId))
@@ -148,14 +176,16 @@ class WarRepository {
     }
 
     /**
-     * Marks earlier wars of the clan that never reached the ended state as ended with an unknown
-     * result: their end was not observed before the next war started.
+     * Marks earlier regular wars of the clan that never reached the ended state as ended with an
+     * unknown result: their end was not observed before the next war started. League wars overlap
+     * and are followed by their war tag until they end.
      */
     int endMissedWars(long clanId, Instant preparationStartTime) {
         return dsl.update(CLAN_WARS)
                 .set(CLAN_WARS.STATE, "ended")
                 .setNull(CLAN_WARS.RESULT)
                 .where(CLAN_WARS.CLAN_ID.eq(clanId))
+                .and(CLAN_WARS.LEAGUE_GROUP_ID.isNull())
                 .and(CLAN_WARS.PREPARATION_START_TIME.lt(utc(preparationStartTime)))
                 .and(CLAN_WARS.STATE.ne("ended"))
                 .execute();
@@ -175,6 +205,56 @@ class WarRepository {
                 .where(CLAN_WARS.PREPARATION_START_TIME.ge(utc(from)))
                 .and(CLAN_WARS.PREPARATION_START_TIME.lt(utc(to)))
                 .execute();
+    }
+
+    /** When the stored league group was last updated, if it exists. */
+    Optional<Instant> groupUpdatedAt(long clanId, YearMonth season) {
+        return dsl.select(CLAN_WAR_LEAGUE_GROUPS.UPDATED_AT)
+                .from(CLAN_WAR_LEAGUE_GROUPS)
+                .where(CLAN_WAR_LEAGUE_GROUPS.CLAN_ID.eq(clanId))
+                .and(CLAN_WAR_LEAGUE_GROUPS.SEASON.eq(season.toString()))
+                .fetchOptional(CLAN_WAR_LEAGUE_GROUPS.UPDATED_AT)
+                .map(OffsetDateTime::toInstant);
+    }
+
+    /** Creates or updates a clan's league group with the war tags of its rounds and returns its id. */
+    long upsertGroup(long clanId, LeagueGroup group, Instant observedAt) {
+        long groupId = dsl.insertInto(CLAN_WAR_LEAGUE_GROUPS)
+                .set(CLAN_WAR_LEAGUE_GROUPS.CLAN_ID, clanId)
+                .set(CLAN_WAR_LEAGUE_GROUPS.SEASON, group.season().toString())
+                .set(CLAN_WAR_LEAGUE_GROUPS.STATE, state(group.state()))
+                .set(CLAN_WAR_LEAGUE_GROUPS.UPDATED_AT, utc(observedAt))
+                .onConflict(CLAN_WAR_LEAGUE_GROUPS.CLAN_ID, CLAN_WAR_LEAGUE_GROUPS.SEASON)
+                .doUpdate()
+                .set(CLAN_WAR_LEAGUE_GROUPS.STATE, excluded(CLAN_WAR_LEAGUE_GROUPS.STATE))
+                .set(CLAN_WAR_LEAGUE_GROUPS.UPDATED_AT, excluded(CLAN_WAR_LEAGUE_GROUPS.UPDATED_AT))
+                .returning(CLAN_WAR_LEAGUE_GROUPS.ID)
+                .fetchSingle()
+                .getId();
+        for (LeagueGroup.Round round : group.rounds()) {
+            for (Tag warTag : round.warTags()) {
+                dsl.insertInto(CLAN_WAR_LEAGUE_ROUNDS)
+                        .set(CLAN_WAR_LEAGUE_ROUNDS.GROUP_ID, groupId)
+                        .set(CLAN_WAR_LEAGUE_ROUNDS.ROUND, round.number())
+                        .set(CLAN_WAR_LEAGUE_ROUNDS.WAR_TAG, warTag.value())
+                        .onConflictDoNothing()
+                        .execute();
+            }
+        }
+        return groupId;
+    }
+
+    /** The stored group rounds that list the war tag. */
+    List<GroupRound> groupRounds(Tag warTag) {
+        return dsl.select(CLAN_WAR_LEAGUE_ROUNDS.GROUP_ID, CLANS.TAG, CLAN_WAR_LEAGUE_ROUNDS.ROUND)
+                .from(CLAN_WAR_LEAGUE_ROUNDS)
+                .join(CLAN_WAR_LEAGUE_GROUPS)
+                .on(CLAN_WAR_LEAGUE_GROUPS.ID.eq(CLAN_WAR_LEAGUE_ROUNDS.GROUP_ID))
+                .join(CLANS)
+                .on(CLANS.ID.eq(CLAN_WAR_LEAGUE_GROUPS.CLAN_ID))
+                .where(CLAN_WAR_LEAGUE_ROUNDS.WAR_TAG.eq(warTag.value()))
+                .orderBy(CLAN_WAR_LEAGUE_ROUNDS.GROUP_ID)
+                .fetch(r -> new GroupRound(r.value1(), new Tag(r.value2()), r.value3()));
     }
 
     private static String state(WarState state) {

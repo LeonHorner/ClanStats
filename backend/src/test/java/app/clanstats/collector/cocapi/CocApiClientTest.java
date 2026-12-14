@@ -69,6 +69,20 @@ class CocApiClientTest {
     }
 
     @Test
+    void leagueGroupAndLeagueWar_requestTheirPaths() throws Exception {
+        transport.respond(200, "{}").respond(200, "{}");
+        var client = client(10);
+
+        var group = client.leagueGroup(TAG);
+        var war = client.leagueWar(new Tag("#2Y0JQ8"));
+
+        assertThat(List.of(group, war)).allMatch(ApiResponse.Success.class::isInstance);
+        assertThat(transport.requests())
+                .extracting(request -> request.uri().getRawPath())
+                .containsExactly("/v1/clans/%232PQ0LY/currentwar/leaguegroup", "/v1/clanwarleagues/wars/%232Y0JQ8");
+    }
+
+    @Test
     void success_returnsTheBodyAndTheCacheExpiry() throws Exception {
         transport.respond(200, "{\"tag\":\"#2PQ0LY\"}", Map.of("cache-control", "public, max-age=600"));
 

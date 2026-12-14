@@ -42,7 +42,8 @@ class CollectorIT {
                     .answerPlayer(tag -> new ApiResponse.Success(
                             200, Fixtures.read("player.json").replace("#8YJ2Q", tag.value()), clock.instant(), null))
                     .answerCurrentWar(tag -> new ApiResponse.Success(
-                            200, Fixtures.read("currentwar-not-in-war.json"), clock.instant(), null));
+                            200, Fixtures.read("currentwar-not-in-war.json"), clock.instant(), null))
+                    .answerLeagueGroup(tag -> new ApiResponse.NotFound(clock.instant()));
         }
     }
 
@@ -68,11 +69,11 @@ class CollectorIT {
         int jobs = collector.runDueJobs();
         collector.refreshMetrics();
 
-        assertThat(jobs).isEqualTo(5);
+        assertThat(jobs).isEqualTo(6);
         assertThat(dsl.selectFrom(TRACKED_CLANS).fetchSingle().getClanTag()).isEqualTo("#2PQ0LY");
         assertThat(dsl.fetchCount(CLAN_MEMBERSHIPS)).isEqualTo(3);
         assertThat(dsl.select(COLLECTOR_JOBS.TYPE).from(COLLECTOR_JOBS).fetch(COLLECTOR_JOBS.TYPE))
-                .containsExactlyInAnyOrder("clan", "current_war", "player", "player", "player");
+                .containsExactlyInAnyOrder("clan", "current_war", "league_group", "player", "player", "player");
         assertThat(dsl.fetchCount(API_SNAPSHOTS.where(API_SNAPSHOTS.RESOURCE.eq("player"))))
                 .isEqualTo(3);
         assertThat(dsl.select(PLAYERS.NAME).from(PLAYERS).fetch(PLAYERS.NAME)).containsOnly("Leader Example");
@@ -82,7 +83,7 @@ class CollectorIT {
                 .isNotEmpty();
         assertThat(meters.get("clanstats.collector.job.lag").timers()).isNotEmpty();
         assertThat(meters.get("clanstats.collector.job.duration").timers()).isNotEmpty();
-        assertThat(meters.get("clanstats.collector.jobs.due").gauges()).hasSize(3);
+        assertThat(meters.get("clanstats.collector.jobs.due").gauges()).hasSize(5);
         assertThat(dsl.fetchCount(COLLECTOR_JOBS.where(COLLECTOR_JOBS.STATE.eq("running"))))
                 .isZero();
     }

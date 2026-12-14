@@ -105,7 +105,17 @@ class Collector implements DisposableBean {
             CocApi api = apis.getIfAvailable();
             if (api != null) {
                 processor = new JobProcessor(
-                        api, queue, snapshots, events, scheduling, retries, clock, json, transactions, metrics);
+                        api,
+                        queue,
+                        snapshots,
+                        events,
+                        scheduling,
+                        retries,
+                        clock,
+                        json,
+                        transactions,
+                        metrics,
+                        this::activeClans);
             }
         }
         return processor;
@@ -132,15 +142,19 @@ class Collector implements DisposableBean {
         return count;
     }
 
-    /** Creates the jobs of the active tracked clans and removes those of clans no longer tracked. */
-    void registerTrackedClans() {
-        List<Tag> clans = targets.orderedStream()
+    private List<Tag> activeClans() {
+        return targets.orderedStream()
                 .flatMap(target -> target.activeClans().stream())
                 .distinct()
                 .toList();
+    }
+
+    /** Creates the jobs of the active tracked clans and removes those of clans no longer tracked. */
+    void registerTrackedClans() {
+        List<Tag> clans = activeClans();
         Instant now = clock.instant();
         transactions.executeWithoutResult(status -> {
-            for (JobType type : List.of(JobType.CLAN, JobType.CURRENT_WAR)) {
+            for (JobType type : List.of(JobType.CLAN, JobType.CURRENT_WAR, JobType.LEAGUE_GROUP)) {
                 queue.request(type, clans, now);
                 queue.removeAllExcept(type, clans);
             }
@@ -190,13 +204,18 @@ class Collector implements DisposableBean {
         }
     }
 
-    /** Daily: keeps snapshot partitions in line with the retention and removes orphaned player jobs. */
+    /**
+     * Daily: keeps snapshot partitions in line with the retention and removes orphaned player and
+     * league war jobs.
+     */
     @Scheduled(cron = "${clanstats.collector.maintenance-cron}", zone = "UTC")
     void maintain() {
         Instant now = clock.instant();
         partitions.ensure(now);
         int expired = queue.expire(JobType.PLAYER, now.minus(properties.playerJobExpiry()));
         log.info("Removed {} player jobs no longer requested by a tracked clan", expired);
+        int expiredWars = queue.expire(JobType.LEAGUE_WAR, now.minus(properties.playerJobExpiry()));
+        log.info("Removed {} league war jobs no longer listed in a league group", expiredWars);
     }
 
     @Scheduled(fixedDelayString = "PT30S")

@@ -8,6 +8,7 @@ import app.clanstats.coc.Tag;
 import app.clanstats.wars.WarQueries;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,21 +31,38 @@ class WarsController {
     }
 
     @GetMapping
-    @Operation(summary = "Wars of a clan", description = "Regular wars, newest first; paged by limit and cursor.")
+    @Operation(
+            summary = "Wars of a clan",
+            description = "Regular and Clan War League wars, newest first; paged by limit and cursor.")
     Page<WarResponse> wars(
             @PathVariable @Parameter(description = "Clan tag, with or without #") String tag,
             @RequestParam(required = false) @Nullable Integer limit,
-            @RequestParam(required = false) @Nullable String cursor) {
+            @RequestParam(required = false) @Nullable String cursor,
+            @RequestParam(required = false)
+                    @Parameter(
+                            description = "Only regular or only Clan War League wars; all if omitted",
+                            schema = @Schema(allowableValues = {"regular", "league"}))
+                    @Nullable
+                    String type) {
         Tag clanTag = ApiParameters.tag(tag);
+        WarQueries.WarType warType = type == null ? null : warType(type);
         if (clans.clan(clanTag).isEmpty()) {
             throw ClansController.notFound(clanTag);
         }
         int pageSize = Paging.limit(limit);
         return Paging.page(
-                wars.clanWars(clanTag, pageSize + 1, ApiParameters.cursorInstant(cursor)),
+                wars.clanWars(clanTag, pageSize + 1, ApiParameters.cursorInstant(cursor), warType),
                 pageSize,
                 war -> war.preparationStartTime().toString(),
                 ApiMapping::war);
+    }
+
+    private static WarQueries.WarType warType(String type) {
+        return switch (type) {
+            case "regular" -> WarQueries.WarType.REGULAR;
+            case "league" -> WarQueries.WarType.LEAGUE;
+            default -> throw new BadRequestException("type must be regular or league");
+        };
     }
 
     @GetMapping("/{preparationStartTime}")

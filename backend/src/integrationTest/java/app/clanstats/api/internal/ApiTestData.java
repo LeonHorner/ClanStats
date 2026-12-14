@@ -9,6 +9,7 @@ import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGET_TOWN_HALLS;
 import static app.clanstats.jooq.Tables.CLAN_MEMBERSHIPS;
 import static app.clanstats.jooq.Tables.CLAN_WARS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_ATTACKS;
+import static app.clanstats.jooq.Tables.CLAN_WAR_LEAGUE_GROUPS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_PARTICIPANTS;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
 import static app.clanstats.jooq.Tables.PLAYERS;
@@ -36,6 +37,7 @@ final class ApiTestData {
     static final Instant DECEMBER_GAMES = Instant.parse("2026-12-22T08:00:00Z");
     static final Instant ENDED_WAR = Instant.parse("2026-12-01T12:00:00Z");
     static final Instant CURRENT_WAR = Instant.parse("2026-12-12T12:00:00Z");
+    static final Instant LEAGUE_WAR = Instant.parse("2026-11-03T08:00:00Z");
     static final Instant UPDATED = Instant.parse("2026-12-13T12:00:00Z");
 
     private final DSLContext dsl;
@@ -207,6 +209,34 @@ final class ApiTestData {
                 .set(CLAN_GAMES_RESULTS.LATEST_OBSERVED_AT, utc(start.plusSeconds(86_400)))
                 .set(CLAN_GAMES_RESULTS.POINTS, points)
                 .execute();
+    }
+
+    /** A November Clan War League season of the clan with one ended war in round 1. */
+    void leagueSeason() {
+        long clan = dsl.select(CLANS.ID)
+                .from(CLANS)
+                .where(CLANS.TAG.eq(CLAN))
+                .fetchSingle()
+                .value1();
+        long group = dsl.insertInto(CLAN_WAR_LEAGUE_GROUPS)
+                .set(CLAN_WAR_LEAGUE_GROUPS.CLAN_ID, clan)
+                .set(CLAN_WAR_LEAGUE_GROUPS.SEASON, "2026-11")
+                .set(CLAN_WAR_LEAGUE_GROUPS.STATE, "ended")
+                .set(CLAN_WAR_LEAGUE_GROUPS.UPDATED_AT, utc(UPDATED))
+                .returning()
+                .fetchSingle()
+                .getId();
+        long war = war(clan, LEAGUE_WAR, "ended", "win", 3, "50.5", 2, "40");
+        dsl.update(CLAN_WARS)
+                .set(CLAN_WARS.ATTACKS_PER_MEMBER, 1)
+                .set(CLAN_WARS.LEAGUE_GROUP_ID, group)
+                .set(CLAN_WARS.LEAGUE_ROUND, 1)
+                .set(CLAN_WARS.WAR_TAG, "#2Y0JQ8")
+                .where(CLAN_WARS.ID.eq(war))
+                .execute();
+        participant(war, "clan", LEADER, "Leader Example", 16, 1);
+        participant(war, "clan", CO_LEADER, "Co-Leader Example", 15, 2);
+        attack(war, "clan", 1, LEADER, "#QQ0GG", 3, "100", 95);
     }
 
     private long war(

@@ -63,6 +63,16 @@ public final class CocApiClient implements CocApi {
         return get("/clans/" + tag.urlEncoded() + "/currentwar");
     }
 
+    @Override
+    public ApiResponse leagueGroup(Tag clanTag) throws InterruptedException {
+        return get("/clans/" + clanTag.urlEncoded() + "/currentwar/leaguegroup");
+    }
+
+    @Override
+    public ApiResponse leagueWar(Tag warTag) throws InterruptedException {
+        return get("/clanwarleagues/wars/" + warTag.urlEncoded());
+    }
+
     private ApiResponse get(String path) throws InterruptedException {
         var reservation = keys.reserve();
         if (reservation.waitTime().isPositive()) {

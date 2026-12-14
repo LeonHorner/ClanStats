@@ -9,6 +9,8 @@ import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.ClanSnapshotStored;
 import app.clanstats.collector.CurrentWarSnapshotStored;
+import app.clanstats.collector.LeagueGroupSnapshotStored;
+import app.clanstats.collector.LeagueWarSnapshotStored;
 import app.clanstats.collector.PlayerSnapshotStored;
 import app.clanstats.collector.cocapi.ApiResponse;
 import app.clanstats.collector.snapshots.SnapshotConfiguration;
@@ -86,7 +88,8 @@ class JobProcessorIT {
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 JsonMapper.builder().build(),
                 TransactionOperations.withoutTransaction(),
-                new CollectorMetrics(meters));
+                new CollectorMetrics(meters),
+                () -> List.of(CLAN));
     }
 
     private Job claim(JobType type, Tag target) {
@@ -149,6 +152,79 @@ class JobProcessorIT {
 
         assertThat(events.stream(CurrentWarSnapshotStored.class)).hasSize(1);
         assertThat(jobRow(JobType.CURRENT_WAR, CLAN).value3().toInstant()).isEqualTo(NOW.plus(Duration.ofMinutes(15)));
+    }
+
+    @Test
+    void leagueGroupJob_requestsTheWarsOfAllRoundsAndFollowsTheLeague() throws Exception {
+        api.answerLeagueGroup(tag -> success("leaguegroup.json"));
+
+        processor.process(claim(JobType.LEAGUE_GROUP, CLAN));
+
+        assertThat(events.stream(LeagueGroupSnapshotStored.class))
+                .singleElement()
+                .satisfies(event -> assertThat(event.clanTag()).isEqualTo(CLAN));
+        assertThat(dsl.select(COLLECTOR_JOBS.TARGET)
+                        .from(COLLECTOR_JOBS)
+                        .where(COLLECTOR_JOBS.TYPE.eq("league_war"))
+                        .fetch(COLLECTOR_JOBS.TARGET))
+                .containsExactlyInAnyOrder("#2Y0JQ8", "#2Y0JQ9", "#2Y0JUC", "#2Y0JUV");
+        assertThat(jobRow(JobType.LEAGUE_GROUP, CLAN).value3().toInstant()).isEqualTo(NOW.plus(Duration.ofMinutes(30)));
+    }
+
+    @Test
+    void leagueGroupJob_ofAClanNotInTheLeague_isRetriedLater() throws Exception {
+        api.answerLeagueGroup(tag -> new ApiResponse.NotFound(NOW));
+
+        processor.process(claim(JobType.LEAGUE_GROUP, CLAN));
+
+        assertThat(events.stream(LeagueGroupSnapshotStored.class)).isEmpty();
+        assertThat(dsl.fetchCount(COLLECTOR_JOBS.where(COLLECTOR_JOBS.TYPE.eq("league_war"))))
+                .isZero();
+        assertThat(jobRow(JobType.LEAGUE_GROUP, CLAN).value3().toInstant()).isEqualTo(NOW.plus(Duration.ofHours(6)));
+    }
+
+    private static final Tag WAR_TAG = new Tag("#2Y0JQ8");
+
+    @Test
+    void leagueWarJob_ofATrackedClanInProgress_followsTheWarSchedule() throws Exception {
+        api.answerLeagueWar(tag -> new ApiResponse.Success(
+                200,
+                Fixtures.read("leaguewar.json")
+                        .replace("warEnded", "inWar")
+                        .replace("20261204T080000.000Z", "20261213T200000.000Z"),
+                NOW,
+                null));
+
+        processor.process(claim(JobType.LEAGUE_WAR, WAR_TAG));
+
+        assertThat(events.stream(LeagueWarSnapshotStored.class))
+                .singleElement()
+                .satisfies(event -> assertThat(event.warTag()).isEqualTo(WAR_TAG));
+        assertThat(jobRow(JobType.LEAGUE_WAR, WAR_TAG).value3().toInstant())
+                .isEqualTo(NOW.plus(Duration.ofMinutes(15)));
+    }
+
+    @Test
+    void leagueWarJob_ofAnEndedWar_waitsUntilTheLeagueIsOver() throws Exception {
+        api.answerLeagueWar(tag -> success("leaguewar.json"));
+
+        processor.process(claim(JobType.LEAGUE_WAR, WAR_TAG));
+
+        assertThat(events.stream(LeagueWarSnapshotStored.class)).hasSize(1);
+        assertThat(jobRow(JobType.LEAGUE_WAR, WAR_TAG).value3().toInstant()).isEqualTo(NOW.plus(Duration.ofDays(10)));
+    }
+
+    @Test
+    void leagueWarJob_withoutATrackedClan_waitsUntilTheLeagueIsOver() throws Exception {
+        api.answerLeagueWar(tag -> new ApiResponse.Success(
+                200,
+                Fixtures.read("leaguewar.json").replace("warEnded", "inWar").replace("#2PQ0LY", "#YYLQ2"),
+                NOW,
+                null));
+
+        processor.process(claim(JobType.LEAGUE_WAR, WAR_TAG));
+
+        assertThat(jobRow(JobType.LEAGUE_WAR, WAR_TAG).value3().toInstant()).isEqualTo(NOW.plus(Duration.ofDays(10)));
     }
 
     @Test

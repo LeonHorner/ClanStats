@@ -182,4 +182,36 @@ class SchedulingPolicyTest {
             assertThat(policyWith().nextWarFetch(NOW, war, null)).isEqualTo(minutes(15));
         }
     }
+
+    @Nested
+    class LeagueGroups {
+
+        @ParameterizedTest
+        @EnumSource(
+                value = WarState.class,
+                names = {"PREPARATION", "IN_WAR"})
+        void whileTheLeagueRuns_isFetchedAtTheIdleWarInterval(WarState state) {
+            assertThat(policyWith().nextLeagueGroupFetch(NOW, state, null)).isEqualTo(minutes(30));
+        }
+
+        @ParameterizedTest
+        @EnumSource(
+                value = WarState.class,
+                names = {"PREPARATION", "IN_WAR"},
+                mode = EnumSource.Mode.EXCLUDE)
+        void otherwise_isFetchedAtTheUnavailableDelay(WarState state) {
+            assertThat(policyWith().nextLeagueGroupFetch(NOW, state, null)).isEqualTo(minutes(6 * 60));
+        }
+
+        @Test
+        void cachedResponse_delaysTheFetchUntilItExpires() {
+            assertThat(policyWith().nextLeagueGroupFetch(NOW, WarState.IN_WAR, minutes(45)))
+                    .isEqualTo(minutes(45));
+        }
+
+        @Test
+        void afterALeagueWar_waitsUntilTheLeagueIsOver() {
+            assertThat(policyWith().afterLeagueWar(NOW)).isEqualTo(NOW.plus(Duration.ofDays(10)));
+        }
+    }
 }

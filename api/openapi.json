@@ -297,6 +297,104 @@
         "required" : [ "start" ],
         "type" : "object"
       },
+      "LeagueMemberResponse" : {
+        "properties" : {
+          "attacks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "destruction" : {
+            "description" : "Sum of the destruction of the member's attacks",
+            "format" : "double",
+            "type" : "number"
+          },
+          "missedAttacks" : {
+            "description" : "Attacks not used in ended wars",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "stars" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tag" : {
+            "type" : "string"
+          },
+          "wars" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attacks", "destruction", "missedAttacks", "name", "stars", "tag", "wars" ],
+        "type" : "object"
+      },
+      "LeagueSeasonDetailsResponse" : {
+        "properties" : {
+          "members" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LeagueMemberResponse"
+            },
+            "type" : "array"
+          },
+          "season" : {
+            "$ref" : "#/components/schemas/LeagueSeasonResponse"
+          },
+          "wars" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WarResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "members", "season", "wars" ],
+        "type" : "object"
+      },
+      "LeagueSeasonResponse" : {
+        "properties" : {
+          "attacks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "losses" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "missedAttacks" : {
+            "description" : "Attacks that participants did not use in ended wars",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "season" : {
+            "description" : "Calendar month, for example 2026-12",
+            "type" : "string"
+          },
+          "stars" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "state" : {
+            "enum" : [ "preparation", "in_war", "ended" ],
+            "type" : "string"
+          },
+          "ties" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wars" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wins" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attacks", "losses", "missedAttacks", "season", "stars", "state", "ties", "wars", "wins" ],
+        "type" : "object"
+      },
       "MemberDonationsResponse" : {
         "properties" : {
           "donated" : {
@@ -576,6 +674,19 @@
         "required" : [ "participants", "war" ],
         "type" : "object"
       },
+      "WarLeagueRoundResponse" : {
+        "properties" : {
+          "round" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "season" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "round", "season" ],
+        "type" : "object"
+      },
       "WarParticipantResponse" : {
         "properties" : {
           "attacks" : {
@@ -617,6 +728,13 @@
           "endTime" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "league" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/WarLeagueRoundResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "opponent" : {
             "$ref" : "#/components/schemas/WarTeamResponse"
@@ -1237,9 +1355,118 @@
         "tags" : [ "Clans" ]
       }
     },
+    "/api/v1/clans/{tag}/war-league" : {
+      "get" : {
+        "description" : "Results, stars and used and missed attacks per league season, newest first.",
+        "operationId" : "leagueSeasons",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LeagueSeasonResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan War League seasons of a clan",
+        "tags" : [ "Wars" ]
+      }
+    },
+    "/api/v1/clans/{tag}/war-league/{season}" : {
+      "get" : {
+        "description" : "The season's wars in round order and each member's attacks, stars and missed attacks.",
+        "operationId" : "leagueSeason",
+        "parameters" : [ {
+          "description" : "Clan tag, with or without #",
+          "in" : "path",
+          "name" : "tag",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "League season as a calendar month, for example 2026-12",
+          "in" : "path",
+          "name" : "season",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeagueSeasonDetailsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Clan War League season of a clan",
+        "tags" : [ "Wars" ]
+      }
+    },
     "/api/v1/clans/{tag}/wars" : {
       "get" : {
-        "description" : "Regular wars, newest first; paged by limit and cursor.",
+        "description" : "Regular and Clan War League wars, newest first; paged by limit and cursor.",
         "operationId" : "wars_1",
         "parameters" : [ {
           "description" : "Clan tag, with or without #",
@@ -1263,6 +1490,15 @@
           "required" : false,
           "schema" : {
             "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Only regular or only Clan War League wars; all if omitted",
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "regular", "league" ],
+            "type" : "string"
           }
         } ],
         "responses" : {

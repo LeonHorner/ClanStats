@@ -1,5 +1,6 @@
 package app.clanstats.collector.jobs;
 
+import app.clanstats.coc.WarState;
 import app.clanstats.collector.CollectionCalendar;
 import app.clanstats.collector.TimeWindow;
 import java.time.Duration;
@@ -12,6 +13,9 @@ import org.jspecify.annotations.Nullable;
  * (start and end of intensive periods, war start and end) take precedence.
  */
 final class SchedulingPolicy {
+
+    /** A Clan War League lasts about ten days from its first preparation day. */
+    private static final Duration FINISHED_LEAGUE_WAR = Duration.ofDays(10);
 
     private final CollectorProperties properties;
     private final CollectionCalendar calendar;
@@ -45,6 +49,25 @@ final class SchedulingPolicy {
                 earliest(regular(now, properties.warIdleInterval(), expiresAt), justAfter(war.startTime(), now));
             case NOT_IN_WAR, ENDED, UNKNOWN -> regular(now, properties.warIdleInterval(), expiresAt);
         };
+    }
+
+    /**
+     * The next fetch of a Clan War League group: while the league runs, often enough to see the war
+     * tags of a new round during its preparation day; otherwise rarely, to notice the next league.
+     */
+    Instant nextLeagueGroupFetch(Instant now, WarState state, @Nullable Instant expiresAt) {
+        return switch (state) {
+            case PREPARATION, IN_WAR -> regular(now, properties.warIdleInterval(), expiresAt);
+            case NOT_IN_WAR, ENDED, UNKNOWN -> regular(now, properties.unavailableDelay(), expiresAt);
+        };
+    }
+
+    /**
+     * The next fetch of a Clan War League war that has ended or in which no tracked clan takes part:
+     * after the league is over, when the job has usually expired because no group lists it anymore.
+     */
+    Instant afterLeagueWar(Instant now) {
+        return now.plus(FINISHED_LEAGUE_WAR);
     }
 
     private Instant regular(Instant now, Duration interval, @Nullable Instant expiresAt) {
