@@ -21,7 +21,9 @@ views and tracking other clans on request; v1.0.0 must not block them (see
 - **Situation of use:** mostly on a phone, often while the game is open or
   during a discussion in the clan chat; links are shared in the chat. Peaks
   after the Clan Games end, after each war and at the end of a season; a few
-  times per week otherwise. Occasionally on a desktop for a longer review.
+  times per week otherwise. On a desktop for longer reviews, for example
+  before promotions or at the end of a season, comparing many members and
+  seasons at once.
 
 ### Clan members
 
@@ -52,6 +54,13 @@ Ordered by importance. Pages refer to the scope of #14.
 | 6 | How is the clan developing over time: Clan Games totals, war results, members joining and leaving? | Leaders | Clan overview with history charts |
 | 7 | Where is my page or my clan's page? | Members, leaders | Landing page with search by name or tag over the tracked clans |
 
+## Devices
+
+Phones come first: every top task must work there. Desktop matters as well
+and must use the space instead of stretching the phone layout: more table
+columns, several seasons side by side, charts next to the tables they
+explain.
+
 ## Later
 
 Tasks after v1.0.0. They are listed here so that v1.0.0 designs leave room for
@@ -64,6 +73,8 @@ not assume that every visitor sees the same data.
 | 9 | Which data of my clan may I see? | Members | Sign-in and clan visibility (#60) |
 | 10 | How am I doing over time compared with my clan, and how has my clan developed? | Members | Personal view (#61) |
 | 11 | How does our clan family perform as a whole? | Leaders | Clan family overview (#57) |
+| 12 | Who missed attacks in the Clan War League, per round and season? | Leaders | Clan War League views (#62) |
+| 13 | Who attacked in the Raid Weekend, and who left attacks unused? | Leaders | Raid Weekend view (#63) |
 
 ## Terminology
 
@@ -86,5 +97,6 @@ words that players understand without knowing the jargon.
 | Preparation day, battle day | Vorbereitungstag, Kampftag | The two phases of a war |
 | Attack, stars, destruction | Angriff, Sterne, Zerstörung | An attack earns 0 to 3 stars and a destruction percentage |
 | Missed attack *(community)* | Ausgelassener Angriff | An attack a war participant did not use |
-| Clan War League | Clankriegsliga | Monthly league of wars; not tracked yet |
+| Clan War League | Clankriegsliga | Monthly league of wars; tracked after v1.0.0 (#62) |
+| Raid Weekend, Clan Capital | Raid-Wochenende, Clanhauptstadt | Weekly attacks on other clans' capitals; tracked after v1.0.0 (#63) |
 | Donations, received | Spenden, Erhalten | Troops given to and received from clan mates in the current season |
