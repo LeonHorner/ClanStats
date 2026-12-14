@@ -71,8 +71,8 @@ final class SchemaNullability {
         return component.getAnnotatedType().isAnnotationPresent(Nullable.class);
     }
 
-    @SuppressWarnings("rawtypes") // The swagger model uses raw Schema types.
-    private static Schema orNull(Schema<?> property) {
+    @SuppressWarnings({"rawtypes", "unchecked"}) // The swagger model uses raw Schema types.
+    private static Schema orNull(Schema property) {
         if (property.get$ref() != null) {
             return new Schema<>()
                     .oneOf(List.of(new Schema<>().$ref(property.get$ref()), new Schema<>().types(Set.of("null"))));
@@ -83,6 +83,12 @@ final class SchemaNullability {
         }
         types.add("null");
         property.setTypes(types);
+        if (property.getEnum() != null && !property.getEnum().contains(null)) {
+            // An enumeration restricts the value, so null must be one of its values too.
+            List values = new ArrayList<>(property.getEnum());
+            values.add(null);
+            property.setEnum(values);
+        }
         return property;
     }
 }

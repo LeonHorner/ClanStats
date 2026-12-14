@@ -174,7 +174,9 @@ owning module's public interface or events.
 | `clans` | `clan_memberships` | Membership history with role; at most one open membership per player |
 | `collector` | `api_snapshots` | Raw API responses (`jsonb`, lz4-compressed), partitioned by month of `fetched_at` |
 | `clangames` | `clan_games_events` | Start, end and per-player point cap of each event; events never overlap |
-| `clangames` | `clan_games_results` | Per event and player: baseline and latest counter value with observation times, and the points |
+| `clangames` | `clan_games_results` | Per event and player: baseline and latest counter value with observation times, the Town Hall level at the baseline, and the points |
+| `clangames` | `clan_games_targets` | Minimum points per member for a clan or the installation default, valid from an event on |
+| `clangames` | `clan_games_target_town_halls` | Target points by Town Hall level |
 | `wars` | `clan_wars` | Regular wars from the perspective of a tracked clan, with the opponent inline |
 | `wars` | `clan_war_participants` | Members of both sides with town hall level and map position |
 | `wars` | `clan_war_attacks` | Attacks of both sides with stars, destruction, order and duration |
@@ -439,3 +441,15 @@ production with manual approval.
   cache rendered pages in a way that would later serve one user's view to
   another. Players will prove ownership with the game's API token verification
   instead of a password tied to a game account.
+- **Decision (2026-12-14): Clan Games targets are stored and judged when read.**
+  Targets live in `clan_games_targets`, filled from configuration now and from
+  clan settings after #60, with the same rule as events: once valid, a target
+  never changes, so past events keep the target they were judged by. Whether a
+  player reached the target is computed when results are read, from the stored
+  points, the Town Hall level at the baseline and the clan's membership at the
+  start of the event, so changing a target or correcting memberships needs no
+  recomputation. Membership is read through the new `MembershipHistory`
+  interface of `clans`; if a clan's members were not observed yet at the start
+  of an event, nobody is marked as joined late. A target above an event's
+  points cap stops the application at startup, because such a target could
+  never be reached and is a configuration mistake.

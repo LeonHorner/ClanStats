@@ -10,12 +10,16 @@ import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.when;
 
 import app.clanstats.clangames.ClanGamesQueries;
+import app.clanstats.clangames.internal.ClanGamesTargets.Target;
+import app.clanstats.clans.MembershipHistory;
 import app.clanstats.coc.Tag;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jspecify.annotations.Nullable;
@@ -27,9 +31,15 @@ import org.springframework.transaction.annotation.Transactional;
 class JooqClanGamesQueries implements ClanGamesQueries {
 
     private final DSLContext dsl;
+    private final ClanGamesRepository repository;
+    private final MembershipHistory memberships;
+    private final Clock clock;
 
-    JooqClanGamesQueries(DSLContext dsl) {
+    JooqClanGamesQueries(DSLContext dsl, ClanGamesRepository repository, MembershipHistory memberships, Clock clock) {
         this.dsl = dsl;
+        this.repository = repository;
+        this.memberships = memberships;
+        this.clock = clock;
     }
 
     @Override
@@ -75,31 +85,54 @@ class JooqClanGamesQueries implements ClanGamesQueries {
         if (!eventExists) {
             return Optional.empty();
         }
-        return Optional.of(
-                dsl.select(PLAYERS.TAG, PLAYERS.NAME, CLAN_GAMES_RESULTS.POINTS, CLAN_GAMES_EVENTS.POINTS_CAP)
-                        .from(CLAN_GAMES_RESULTS)
-                        .join(CLAN_GAMES_EVENTS)
-                        .on(CLAN_GAMES_EVENTS.ID.eq(CLAN_GAMES_RESULTS.EVENT_ID))
-                        .join(CLANS)
-                        .on(CLANS.ID.eq(CLAN_GAMES_RESULTS.CLAN_ID))
-                        .join(PLAYERS)
-                        .on(PLAYERS.ID.eq(CLAN_GAMES_RESULTS.PLAYER_ID))
-                        .where(CLANS.TAG.eq(clanTag.value()))
-                        .and(CLAN_GAMES_EVENTS.STARTS_AT.eq(eventStart.atOffset(ZoneOffset.UTC)))
-                        .orderBy(CLAN_GAMES_RESULTS.POINTS.desc(), PLAYERS.NAME, PLAYERS.TAG)
-                        .fetch(row -> new PlayerResultView(
-                                new Tag(row.value1()), row.value2(), row.value3(), row.value3() >= row.value4())));
+        Optional<Target> target = targets().applicable(clanTag, eventStart);
+        Optional<Set<Tag>> members = target.isPresent() ? memberships.membersAt(clanTag, eventStart) : Optional.empty();
+        return Optional.of(dsl.select(
+                        PLAYERS.TAG,
+                        PLAYERS.NAME,
+                        CLAN_GAMES_RESULTS.POINTS,
+                        CLAN_GAMES_EVENTS.POINTS_CAP,
+                        CLAN_GAMES_EVENTS.ENDS_AT,
+                        CLAN_GAMES_RESULTS.BASELINE_TOWN_HALL_LEVEL)
+                .from(CLAN_GAMES_RESULTS)
+                .join(CLAN_GAMES_EVENTS)
+                .on(CLAN_GAMES_EVENTS.ID.eq(CLAN_GAMES_RESULTS.EVENT_ID))
+                .join(CLANS)
+                .on(CLANS.ID.eq(CLAN_GAMES_RESULTS.CLAN_ID))
+                .join(PLAYERS)
+                .on(PLAYERS.ID.eq(CLAN_GAMES_RESULTS.PLAYER_ID))
+                .where(CLANS.TAG.eq(clanTag.value()))
+                .and(CLAN_GAMES_EVENTS.STARTS_AT.eq(eventStart.atOffset(ZoneOffset.UTC)))
+                .orderBy(CLAN_GAMES_RESULTS.POINTS.desc(), PLAYERS.NAME, PLAYERS.TAG)
+                .fetch(row -> {
+                    Tag player = new Tag(row.value1());
+                    boolean joinedLate = members.map(m -> !m.contains(player)).orElse(false);
+                    return new PlayerResultView(
+                            player,
+                            row.value2(),
+                            row.value3(),
+                            row.value3() >= row.value4(),
+                            target.map(t -> targetView(
+                                            t,
+                                            row.value3(),
+                                            row.value6(),
+                                            joinedLate,
+                                            row.value5().toInstant()))
+                                    .orElse(null));
+                }));
     }
 
     @Override
     public List<PlayerSeasonView> playerSeasons(Tag playerTag, int limit, @Nullable Instant startedBefore) {
+        ClanGamesTargets targets = targets();
         return dsl.select(
                         CLAN_GAMES_EVENTS.STARTS_AT,
                         CLAN_GAMES_EVENTS.ENDS_AT,
                         CLAN_GAMES_EVENTS.POINTS_CAP,
                         CLANS.TAG,
                         CLANS.NAME,
-                        CLAN_GAMES_RESULTS.POINTS)
+                        CLAN_GAMES_RESULTS.POINTS,
+                        CLAN_GAMES_RESULTS.BASELINE_TOWN_HALL_LEVEL)
                 .from(CLAN_GAMES_RESULTS)
                 .join(CLAN_GAMES_EVENTS)
                 .on(CLAN_GAMES_EVENTS.ID.eq(CLAN_GAMES_RESULTS.EVENT_ID))
@@ -111,12 +144,49 @@ class JooqClanGamesQueries implements ClanGamesQueries {
                 .and(startedBefore(startedBefore))
                 .orderBy(CLAN_GAMES_EVENTS.STARTS_AT.desc())
                 .limit(limit)
-                .fetch(row -> new PlayerSeasonView(
-                        new EventView(row.value1().toInstant(), row.value2().toInstant(), row.value3()),
-                        new Tag(row.value4()),
-                        row.value5(),
-                        row.value6(),
-                        row.value6() >= row.value3()));
+                .fetch(row -> {
+                    var event =
+                            new EventView(row.value1().toInstant(), row.value2().toInstant(), row.value3());
+                    Tag clan = new Tag(row.value4());
+                    return new PlayerSeasonView(
+                            event,
+                            clan,
+                            row.value5(),
+                            row.value6(),
+                            row.value6() >= row.value3(),
+                            playerTarget(targets, playerTag, clan, event, row.value6(), row.value7()));
+                });
+    }
+
+    private ClanGamesTargets targets() {
+        return new ClanGamesTargets(repository.targets().stream()
+                .map(TargetSync.StoredTarget::target)
+                .toList());
+    }
+
+    private @Nullable TargetView playerTarget(
+            ClanGamesTargets targets,
+            Tag player,
+            Tag clan,
+            EventView event,
+            int points,
+            @Nullable Integer townHallLevel) {
+        return targets.applicable(clan, event.start())
+                .map(target -> {
+                    boolean joinedLate = memberships
+                            .membersAt(clan, event.start())
+                            .map(members -> !members.contains(player))
+                            .orElse(false);
+                    return targetView(target, points, townHallLevel, joinedLate, event.end());
+                })
+                .orElse(null);
+    }
+
+    private TargetView targetView(
+            Target target, int points, @Nullable Integer townHallLevel, boolean joinedLate, Instant end) {
+        int required = target.pointsFor(townHallLevel);
+        boolean ended = !clock.instant().isBefore(end);
+        return new TargetView(required, ClanGamesTargets.status(points, required, joinedLate, ended));
     }
 
     private static Condition startedBefore(@Nullable Instant startedBefore) {

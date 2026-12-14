@@ -2,8 +2,11 @@ package app.clanstats.schema;
 
 import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
+import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGET_TOWN_HALLS;
 
 import java.time.OffsetDateTime;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -83,7 +86,95 @@ class ClanGamesSchemaIT extends SchemaTest {
                 "ck_clan_games_results_latest_after_baseline", () -> result(refs, 100, 100, 0, T0.minusSeconds(1)));
     }
 
+    @Test
+    void target_withZeroPoints_isRejected() {
+        assertRejectedBy("ck_clan_games_targets_points", () -> target(null, 0));
+    }
+
+    @Test
+    void target_withOnePoint_isAccepted() {
+        assertAccepted(() -> target(null, 1));
+    }
+
+    @Test
+    void defaultTarget_twiceWithTheSameValidFrom_isRejected() {
+        target(null, 1_000);
+
+        assertRejectedBy("uq_clan_games_targets_clan_valid_from", () -> target(null, 2_000));
+    }
+
+    @Test
+    void clanTarget_withTheValidFromOfTheDefault_isAccepted() {
+        target(null, 1_000);
+
+        assertAccepted(() -> target("#2PQ0LY", 2_000));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    void townHallEntry_belowLevelOne_isRejected(int level) {
+        long target = target(null, 1_000);
+
+        assertRejectedBy("ck_clan_games_target_town_halls_from_level", () -> townHall(target, level, 2_000));
+    }
+
+    @Test
+    void townHallEntry_fromLevelOne_isAccepted() {
+        long target = target(null, 1_000);
+
+        assertAccepted(() -> townHall(target, 1, 2_000));
+    }
+
+    @Test
+    void townHallEntry_withZeroPoints_isRejected() {
+        long target = target(null, 1_000);
+
+        assertRejectedBy("ck_clan_games_target_town_halls_points", () -> townHall(target, 12, 0));
+    }
+
+    @Test
+    void result_withTownHallLevelZero_isRejected() {
+        var refs = new Refs(clanGamesEvent(T0, T0.plusDays(6)), player("#2PQ0LY"), clan("#8YJ2Q"));
+
+        assertRejectedBy("ck_clan_games_results_baseline_town_hall_level", () -> resultWithTownHall(refs, 0));
+    }
+
+    @Test
+    void result_withTownHallLevelOneOrUnknown_isAccepted() {
+        var refs = new Refs(clanGamesEvent(T0, T0.plusDays(6)), player("#2PQ0LY"), clan("#8YJ2Q"));
+        var other = new Refs(refs.event(), player("#8YJ2Q"), refs.clan());
+
+        assertAccepted(() -> resultWithTownHall(refs, 1));
+        assertAccepted(() -> resultWithTownHall(other, null));
+    }
+
     private record Refs(long event, long player, long clan) {}
+
+    private long target(@Nullable String clanTag, int points) {
+        return dsl.insertInto(CLAN_GAMES_TARGETS)
+                .set(CLAN_GAMES_TARGETS.CLAN_TAG, clanTag)
+                .set(CLAN_GAMES_TARGETS.VALID_FROM, T0)
+                .set(CLAN_GAMES_TARGETS.POINTS, points)
+                .returning(CLAN_GAMES_TARGETS.ID)
+                .fetchSingle()
+                .getId();
+    }
+
+    private void townHall(long target, int fromLevel, int points) {
+        dsl.insertInto(CLAN_GAMES_TARGET_TOWN_HALLS)
+                .set(CLAN_GAMES_TARGET_TOWN_HALLS.TARGET_ID, target)
+                .set(CLAN_GAMES_TARGET_TOWN_HALLS.FROM_LEVEL, fromLevel)
+                .set(CLAN_GAMES_TARGET_TOWN_HALLS.POINTS, points)
+                .execute();
+    }
+
+    private void resultWithTownHall(Refs refs, @Nullable Integer townHallLevel) {
+        result(refs, 100, 100, 0, T0);
+        dsl.update(CLAN_GAMES_RESULTS)
+                .set(CLAN_GAMES_RESULTS.BASELINE_TOWN_HALL_LEVEL, townHallLevel)
+                .where(CLAN_GAMES_RESULTS.PLAYER_ID.eq(refs.player()))
+                .execute();
+    }
 
     private void eventWithCap(int cap) {
         dsl.insertInto(CLAN_GAMES_EVENTS)

@@ -61,6 +61,14 @@ clanstats:
     #     end: 2027-01-28T08:00:00Z
     #     points-cap: 10000
     events: []
+    # Minimum points per member, for example (see docs/development.md):
+    # targets:
+    #   - valid-from: 2027-01-22T08:00:00Z
+    #     points: 1000
+    #     town-halls:
+    #       - from-level: 12
+    #         points: 2000
+    targets: []
   snapshots:
     retention-months: 12
     partitions-ahead: 2

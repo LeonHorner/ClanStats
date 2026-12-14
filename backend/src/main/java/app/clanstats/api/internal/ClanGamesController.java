@@ -67,7 +67,12 @@ class ClanGamesController {
                 .orElseThrow(() -> new NotFoundException("No Clan Games event starts at " + eventStart))
                 .stream()
                 .map(result -> new ClanGamesResultResponse(
-                        result.playerTag().value(), result.playerName(), result.points(), result.reachedCap()))
+                        result.playerTag().value(),
+                        result.playerName(),
+                        result.points(),
+                        result.reachedCap(),
+                        ApiMapping.targetPoints(result.target()),
+                        ApiMapping.targetStatus(result.target())))
                 .toList();
     }
 

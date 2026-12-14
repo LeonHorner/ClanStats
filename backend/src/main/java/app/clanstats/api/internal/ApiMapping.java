@@ -4,15 +4,26 @@ import app.clanstats.api.internal.ApiResponses.WarAttackResponse;
 import app.clanstats.api.internal.ApiResponses.WarResponse;
 import app.clanstats.api.internal.ApiResponses.WarTeamResponse;
 import app.clanstats.clangames.ClanGamesQueries.EventView;
+import app.clanstats.clangames.ClanGamesQueries.TargetView;
 import app.clanstats.wars.WarQueries.AttackView;
 import app.clanstats.wars.WarQueries.TeamView;
 import app.clanstats.wars.WarQueries.WarView;
 import java.util.List;
+import java.util.Locale;
+import org.jspecify.annotations.Nullable;
 
 /** Maps module read models to API responses. */
 final class ApiMapping {
 
     private ApiMapping() {}
+
+    static @Nullable Integer targetPoints(@Nullable TargetView target) {
+        return target == null ? null : target.points();
+    }
+
+    static @Nullable String targetStatus(@Nullable TargetView target) {
+        return target == null ? null : target.status().name().toLowerCase(Locale.ROOT);
+    }
 
     static ApiResponses.ClanGamesEventResponse event(EventView event) {
         return new ApiResponses.ClanGamesEventResponse(event.start(), event.end(), event.pointsCap());

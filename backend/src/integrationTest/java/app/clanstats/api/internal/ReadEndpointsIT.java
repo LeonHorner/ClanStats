@@ -1,13 +1,18 @@
 package app.clanstats.api.internal;
 
 import static app.clanstats.api.internal.ApiTestData.CLAN;
+import static app.clanstats.api.internal.ApiTestData.DECEMBER_GAMES;
 import static app.clanstats.api.internal.ApiTestData.FORMER;
 import static app.clanstats.api.internal.ApiTestData.LEADER;
+import static app.clanstats.api.internal.ApiTestData.NOVEMBER_GAMES;
 import static app.clanstats.api.internal.ApiTestData.OTHER_CLAN;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.clanstats.MutableClock;
 import app.clanstats.TestcontainersConfiguration;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,8 +22,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -26,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest(properties = "management.server.port=0")
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, ReadEndpointsIT.FixedClock.class})
 class ReadEndpointsIT {
 
     @Autowired
@@ -35,9 +43,23 @@ class ReadEndpointsIT {
     @Autowired
     private DSLContext dsl;
 
+    private ApiTestData data;
+
+    /** During the December Clan Games, after the November ones. */
+    @TestConfiguration
+    static class FixedClock {
+
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return new MutableClock(Instant.parse("2026-12-24T12:00:00Z"));
+        }
+    }
+
     @BeforeEach
     void seed() {
-        new ApiTestData(dsl).seed();
+        data = new ApiTestData(dsl);
+        data.seed();
     }
 
     @AfterEach
@@ -169,8 +191,41 @@ class ReadEndpointsIT {
                     .hasStatusOk()
                     .bodyJson()
                     .isStrictlyEqualTo("""
-                            [{"tag":"#8YJ2Q","name":"Leader Example","points":10000,"reachedCap":true},
-                             {"tag":"#9CUV","name":"Co-Leader Example","points":2500,"reachedCap":false}]
+                            [{"tag":"#8YJ2Q","name":"Leader Example","points":10000,"reachedCap":true,
+                              "target":null,"targetStatus":null},
+                             {"tag":"#9CUV","name":"Co-Leader Example","points":2500,"reachedCap":false,
+                              "target":null,"targetStatus":null}]
+                            """);
+        }
+
+        @Test
+        void clanResults_judgeEachPlayerByTheTargetOfTheirTownHallLevel() {
+            data.target(null, NOVEMBER_GAMES, 3_000, 16, 4_000);
+            data.baselineTownHall(LEADER, 16);
+
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/clan-games/{start}", CLAN, "2026-11-22T08:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            [{"tag":"#8YJ2Q","name":"Leader Example","points":10000,"reachedCap":true,
+                              "target":4000,"targetStatus":"reached"},
+                             {"tag":"#9CUV","name":"Co-Leader Example","points":2500,"reachedCap":false,
+                              "target":3000,"targetStatus":"missed"}]
+                            """);
+        }
+
+        @Test
+        void clanResults_whileTheEventRuns_markPlayersBelowTheTargetAsInProgressOrJoinedLate() {
+            data.target(CLAN, DECEMBER_GAMES, 1_000, 16, 4_000);
+            data.lateMember("#UV02", DECEMBER_GAMES, 500);
+
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/clan-games/{start}", CLAN, "2026-12-22T08:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isLenientlyEqualTo("""
+                            [{"tag":"#8YJ2Q","target":1000,"targetStatus":"reached"},
+                             {"tag":"#UV02","target":1000,"targetStatus":"joined_late"},
+                             {"tag":"#P2YLQ","target":1000,"targetStatus":"in_progress"}]
                             """);
         }
 
@@ -201,10 +256,27 @@ class ReadEndpointsIT {
                     .isStrictlyEqualTo("""
                             {"items":[
                               {"start":"2026-12-22T08:00:00Z","end":"2026-12-28T08:00:00Z","pointsCap":4000,
-                               "clanTag":"#2PQ0LY","clanName":"Example Clan","points":4000,"reachedCap":true},
+                               "clanTag":"#2PQ0LY","clanName":"Example Clan","points":4000,"reachedCap":true,
+                               "target":null,"targetStatus":null},
                               {"start":"2026-11-22T08:00:00Z","end":"2026-11-28T08:00:00Z","pointsCap":10000,
-                               "clanTag":"#2PQ0LY","clanName":"Example Clan","points":10000,"reachedCap":true}],
+                               "clanTag":"#2PQ0LY","clanName":"Example Clan","points":10000,"reachedCap":true,
+                               "target":null,"targetStatus":null}],
                              "nextCursor":null}
+                            """);
+        }
+
+        @Test
+        void playerSeasons_judgeEachSeasonByTheTargetThatAppliedThen() {
+            data.target(null, NOVEMBER_GAMES, 3_000, 16, 10_000);
+            data.target(null, DECEMBER_GAMES, 2_000, 16, 4_000);
+            data.baselineTownHall(LEADER, 16);
+
+            assertThat(mvc.get().uri("/api/v1/players/{tag}/clan-games", LEADER))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isLenientlyEqualTo("""
+                            {"items":[{"start":"2026-12-22T08:00:00Z","target":4000,"targetStatus":"reached"},
+                                      {"start":"2026-11-22T08:00:00Z","target":10000,"targetStatus":"reached"}]}
                             """);
         }
     }

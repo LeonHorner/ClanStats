@@ -47,6 +47,20 @@ class SchemaNullabilityTest {
     }
 
     @Test
+    void nullableEnumerations_alsoListNull() {
+        var status = new StringSchema();
+        status.setEnum(new ArrayList<>(List.of("reached", "missed")));
+        var schema = new ObjectSchema().addProperty("tag", new StringSchema()).addProperty("targetStatus", status);
+        var openApi = withSchema("ClanGamesResultResponse", schema);
+
+        SchemaNullability.apply(openApi);
+
+        List<Object> values = new ArrayList<>(
+                Objects.requireNonNull(property(schema, "targetStatus").getEnum()));
+        assertThat(values).hasSize(3).containsNull().contains("reached", "missed");
+    }
+
+    @Test
     void nullableReferences_becomeAReferenceOrNull() {
         var schema = new ObjectSchema()
                 .addProperty("tag", new StringSchema())

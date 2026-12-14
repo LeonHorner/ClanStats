@@ -1,5 +1,6 @@
 package app.clanstats.api.internal;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -31,8 +32,24 @@ final class ApiResponses {
     record ClanGamesSeasonResponse(
             Instant start, Instant end, int pointsCap, long totalPoints, int participants, int playersAtCap) {}
 
-    record ClanGamesResultResponse(String tag, String name, int points, boolean reachedCap) {}
+    /**
+     * @param target the points the player had to reach, or null if the clan had no target
+     * @param targetStatus how the points compare with the target, or null if the clan had no target
+     */
+    record ClanGamesResultResponse(
+            String tag,
+            String name,
+            int points,
+            boolean reachedCap,
+            @Nullable Integer target,
 
+            @Schema(allowableValues = {"reached", "missed", "in_progress", "joined_late"}) @Nullable
+            String targetStatus) {}
+
+    /**
+     * @param target the points the player had to reach, or null if the clan had no target
+     * @param targetStatus how the points compare with the target, or null if the clan had no target
+     */
     record PlayerClanGamesSeasonResponse(
             Instant start,
             Instant end,
@@ -40,7 +57,11 @@ final class ApiResponses {
             String clanTag,
             String clanName,
             int points,
-            boolean reachedCap) {}
+            boolean reachedCap,
+            @Nullable Integer target,
+
+            @Schema(allowableValues = {"reached", "missed", "in_progress", "joined_late"}) @Nullable
+            String targetStatus) {}
 
     record WarTeamResponse(
             String tag, String name, @Nullable String badgeUrl, int stars, double destruction) {}

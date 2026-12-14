@@ -33,6 +33,14 @@
           },
           "tag" : {
             "type" : "string"
+          },
+          "target" : {
+            "format" : "int32",
+            "type" : [ "null", "integer" ]
+          },
+          "targetStatus" : {
+            "enum" : [ "reached", "missed", "in_progress", "joined_late", null ],
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "name", "points", "reachedCap", "tag" ],
@@ -222,6 +230,14 @@
           "start" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "target" : {
+            "format" : "int32",
+            "type" : [ "null", "integer" ]
+          },
+          "targetStatus" : {
+            "enum" : [ "reached", "missed", "in_progress", "joined_late", null ],
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "clanName", "clanTag", "end", "points", "pointsCap", "reachedCap", "start" ],
