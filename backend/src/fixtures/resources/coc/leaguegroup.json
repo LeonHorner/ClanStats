@@ -1,0 +1,45 @@
+{
+  "state": "inWar",
+  "season": "2026-12",
+  "clans": [
+    {
+      "tag": "#2PQ0LY",
+      "name": "Example Clan",
+      "clanLevel": 12,
+      "badgeUrls": {
+        "small": "https://example.test/badges/70/example.png",
+        "medium": "https://example.test/badges/200/example.png"
+      },
+      "members": [
+        { "tag": "#8YJ2Q", "name": "Leader Example", "townHallLevel": 16 },
+        { "tag": "#9CUV", "name": "Co-Leader Example", "townHallLevel": 15 }
+      ]
+    },
+    {
+      "tag": "#QQ0GG",
+      "name": "Opponent Clan",
+      "clanLevel": 10,
+      "badgeUrls": { "small": "https://example.test/badges/70/opponent.png" },
+      "members": []
+    },
+    {
+      "tag": "#YYLQ2",
+      "name": "Third Clan",
+      "clanLevel": 9,
+      "badgeUrls": {},
+      "members": []
+    },
+    {
+      "tag": "#RRJJ2",
+      "name": "Fourth Clan",
+      "clanLevel": 11,
+      "badgeUrls": {},
+      "members": []
+    }
+  ],
+  "rounds": [
+    { "warTags": ["#2Y0JQ8", "#2Y0JQ9"] },
+    { "warTags": ["#2Y0JUC", "#2Y0JUV"] },
+    { "warTags": ["#0", "#0"] }
+  ]
+}

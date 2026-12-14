@@ -1,7 +1,11 @@
 package app.clanstats.collector.jobs;
 
+import app.clanstats.coc.Tag;
+import app.clanstats.coc.WarState;
 import app.clanstats.collector.ClanSnapshotStored;
 import app.clanstats.collector.CurrentWarSnapshotStored;
+import app.clanstats.collector.LeagueGroupSnapshotStored;
+import app.clanstats.collector.LeagueWarSnapshotStored;
 import app.clanstats.collector.PlayerSnapshotStored;
 import app.clanstats.collector.cocapi.ApiResponse;
 import app.clanstats.collector.cocapi.CocApi;
@@ -9,6 +13,10 @@ import app.clanstats.collector.snapshots.SnapshotStore;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.Set;
+import java.util.function.Supplier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -36,6 +44,7 @@ final class JobProcessor {
     private final JsonMapper json;
     private final TransactionOperations transactions;
     private final CollectorMetrics metrics;
+    private final Supplier<? extends Collection<Tag>> trackedClans;
 
     JobProcessor(
             CocApi api,
@@ -47,7 +56,8 @@ final class JobProcessor {
             Clock clock,
             JsonMapper json,
             TransactionOperations transactions,
-            CollectorMetrics metrics) {
+            CollectorMetrics metrics,
+            Supplier<? extends Collection<Tag>> trackedClans) {
         this.api = api;
         this.queue = queue;
         this.snapshots = snapshots;
@@ -58,6 +68,7 @@ final class JobProcessor {
         this.json = json;
         this.transactions = transactions;
         this.metrics = metrics;
+        this.trackedClans = trackedClans;
     }
 
     void process(Job job) throws InterruptedException {
@@ -74,6 +85,8 @@ final class JobProcessor {
             case CLAN -> api.clan(job.target());
             case PLAYER -> api.player(job.target());
             case CURRENT_WAR -> api.currentWar(job.target());
+            case LEAGUE_GROUP -> api.leagueGroup(job.target());
+            case LEAGUE_WAR -> api.leagueWar(job.target());
         };
     }
 
@@ -120,8 +133,28 @@ final class JobProcessor {
                         new CurrentWarSnapshotStored(snapshotId, job.target(), success.fetchedAt(), success.body()));
                 yield scheduling.nextWarFetch(now, ResponseParsing.warStatus(body), success.expiresAt());
             }
+            case LEAGUE_GROUP -> {
+                queue.request(JobType.LEAGUE_WAR, ResponseParsing.leagueWarTags(body), now);
+                events.publishEvent(
+                        new LeagueGroupSnapshotStored(snapshotId, job.target(), success.fetchedAt(), success.body()));
+                yield scheduling.nextLeagueGroupFetch(now, ResponseParsing.leagueGroupState(body), success.expiresAt());
+            }
+            case LEAGUE_WAR -> {
+                events.publishEvent(
+                        new LeagueWarSnapshotStored(snapshotId, job.target(), success.fetchedAt(), success.body()));
+                yield nextLeagueWarFetch(body, now, success.expiresAt());
+            }
         };
         queue.reschedule(job, next);
+    }
+
+    /** A league war is followed until it ends, unless no tracked clan takes part in it. */
+    private Instant nextLeagueWarFetch(JsonNode war, Instant now, @Nullable Instant expiresAt) {
+        WarStatus status = ResponseParsing.warStatus(war);
+        Set<Tag> tracked = Set.copyOf(trackedClans.get());
+        boolean followed = status.state() != WarState.ENDED
+                && ResponseParsing.warClanTags(war).stream().anyMatch(tracked::contains);
+        return followed ? scheduling.nextWarFetch(now, status, expiresAt) : scheduling.afterLeagueWar(now);
     }
 
     private void fail(Job job, ApiResponse failure, String error, Instant now) {

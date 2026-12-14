@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
@@ -46,9 +47,21 @@ record WarSnapshot(
 
     /** Reads the war of {@code clanTag}; empty if there is no war in progress or data is missing. */
     static Optional<WarSnapshot> parse(JsonNode war, Tag clanTag) {
+        return parse(war, clanTag, JsonValues.integer(war.path("attacksPerMember")));
+    }
+
+    /**
+     * Reads a Clan War League war of {@code clanTag}. League wars allow one attack per member; their
+     * responses may lack {@code attacksPerMember} (verify).
+     */
+    static Optional<WarSnapshot> parseLeague(JsonNode war, Tag clanTag) {
+        var attacksPerMember = JsonValues.integer(war.path("attacksPerMember"));
+        return parse(war, clanTag, attacksPerMember.isPresent() ? attacksPerMember : OptionalInt.of(1));
+    }
+
+    private static Optional<WarSnapshot> parse(JsonNode war, Tag clanTag, OptionalInt attacksPerMember) {
         WarState state = WarState.parse(JsonValues.string(war.path("state")).orElse(null));
         var teamSize = JsonValues.integer(war.path("teamSize"));
-        var attacksPerMember = JsonValues.integer(war.path("attacksPerMember"));
         var preparation = JsonValues.timestamp(war.path("preparationStartTime"));
         var start = JsonValues.timestamp(war.path("startTime"));
         var end = JsonValues.timestamp(war.path("endTime"));

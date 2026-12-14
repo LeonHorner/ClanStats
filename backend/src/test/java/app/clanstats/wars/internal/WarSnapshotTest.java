@@ -136,4 +136,34 @@ class WarSnapshotTest {
         assertThat(Side.values()).extracting(Side::value).containsExactly("clan", "opponent");
         assertThat(WarResult.values()).extracting(WarResult::value).containsExactly("win", "lose", "tie");
     }
+
+    @Test
+    void parseLeague_withoutAttacksPerMember_allowsOneAttack() {
+        var war = WarSnapshot.parseLeague(JSON.readTree(Fixtures.read("leaguewar.json")), CLAN)
+                .orElseThrow();
+
+        assertThat(war.attacksPerMember()).isEqualTo(1);
+        assertThat(war.state()).isEqualTo(WarState.ENDED);
+        assertThat(war.clan().tag()).isEqualTo(CLAN);
+        assertThat(war.opponent().tag()).isEqualTo(new Tag("#QQ0GG"));
+        assertThat(war.attacks())
+                .extracting(WarSnapshot.Attack::side, WarSnapshot.Attack::attacker)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple(Side.CLAN, new Tag("#8YJ2Q")),
+                        org.assertj.core.groups.Tuple.tuple(Side.OPPONENT, new Tag("#RRJJ")));
+    }
+
+    @Test
+    void parseLeague_withAttacksPerMember_keepsIt() {
+        var war = WarSnapshot.parseLeague(JSON.readTree(Fixtures.read("currentwar-in-war.json")), CLAN)
+                .orElseThrow();
+
+        assertThat(war.attacksPerMember()).isEqualTo(2);
+    }
+
+    @Test
+    void parse_ofARegularWarWithoutAttacksPerMember_isEmpty() {
+        assertThat(WarSnapshot.parse(JSON.readTree(Fixtures.read("leaguewar.json")), CLAN))
+                .isEmpty();
+    }
 }

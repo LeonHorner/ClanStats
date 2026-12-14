@@ -54,7 +54,8 @@ skill with the result.
 | `GET /players/{playerTag}` | Player details including `achievements` |
 | `GET /clans/{clanTag}/currentwar` | The current regular war |
 | `GET /clans/{clanTag}/warlog` | Summaries of past wars (no attack details); requires a public war log |
-| `GET /clans/{clanTag}/currentwar/leaguegroup` and `GET /clanwarleagues/wars/{warTag}` | Clan War League (later) |
+| `GET /clans/{clanTag}/currentwar/leaguegroup` | The clan's current Clan War League group: season, state, clans and the war tags of each round |
+| `GET /clanwarleagues/wars/{warTag}` | A Clan War League war, same shape as a current war |
 | `GET /clans/{clanTag}/capitalraidseasons` | Raid weekends (later) |
 
 ## Responses and errors
@@ -107,6 +108,21 @@ skill with the result.
   tracked clan's perspective (sides are swapped if the clan is the
   `opponent`); `WarResult` compares stars, then destruction. A war whose end
   was missed is stored as ended with an unknown result.
+
+## Clan War League
+
+- A league season is a calendar month (`season`, for example `2026-12`). The
+  group lists its clans and seven `rounds`, each with the `warTags` of all
+  wars of that round; rounds not set up yet list `#0` **(verify)**. Group
+  states are `preparation`, `inWar` and `ended` **(verify)**.
+- The group endpoint answers 404 for a clan that is not in the league
+  **(verify)**; the collector retries after `unavailable-delay`.
+- A league war has the shape of a current war; the tracked clan can be
+  `clan` or `opponent`. Members have one attack; responses may lack
+  `attacksPerMember`, which is then 1 **(verify)**. Rounds overlap: the next
+  round's preparation day is the previous round's battle day.
+- Implementation: `wars.internal.LeagueGroup` and `WarSnapshot.parseLeague`;
+  `LeagueTotals` sums a season (missed attacks only in ended wars).
 
 ## Clan Games
 

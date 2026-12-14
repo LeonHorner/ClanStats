@@ -70,4 +70,35 @@ class ResponseParsingTest {
 
         assertThat(ResponseParsing.warStatus(war)).isEqualTo(new WarStatus(WarState.IN_WAR, null, null));
     }
+
+    @Test
+    void leagueWarTags_listsTheWarsOfAllRoundsWithoutPlaceholders() {
+        assertThat(ResponseParsing.leagueWarTags(fixture("leaguegroup.json")))
+                .containsExactly(new Tag("#2Y0JQ8"), new Tag("#2Y0JQ9"), new Tag("#2Y0JUC"), new Tag("#2Y0JUV"));
+    }
+
+    @Test
+    void leagueWarTags_withoutRounds_isEmpty() {
+        assertThat(ResponseParsing.leagueWarTags(JSON.readTree("{}"))).isEmpty();
+    }
+
+    @Test
+    void leagueGroupState_isReadLikeAWarState() {
+        assertThat(ResponseParsing.leagueGroupState(fixture("leaguegroup.json")))
+                .isEqualTo(WarState.IN_WAR);
+        assertThat(ResponseParsing.leagueGroupState(JSON.readTree("{\"state\":\"ended\"}")))
+                .isEqualTo(WarState.ENDED);
+    }
+
+    @Test
+    void warClanTags_returnsBothClans() {
+        assertThat(ResponseParsing.warClanTags(fixture("leaguewar.json")))
+                .containsExactly(new Tag("#QQ0GG"), new Tag("#2PQ0LY"));
+    }
+
+    @Test
+    void warClanTags_withoutClans_isEmpty() {
+        assertThat(ResponseParsing.warClanTags(JSON.readTree("{\"state\":\"notInWar\"}")))
+                .isEmpty();
+    }
 }

@@ -48,7 +48,7 @@ The backend is structured with Spring Modulith. Each direct subpackage of
 | `collector` | Job queue, scheduling, Clash of Clans API client, raw snapshots | `coc`, `jooq` |
 | `clans` | Tracked clans, clans, players and memberships | `coc`, `collector`, `jooq` |
 | `clangames` | Clan Games events and per-player season results | `clans`, `coc`, `collector`, `jooq` |
-| `wars` | Clan wars, participants and attacks | `clans`, `coc`, `collector`, `jooq` |
+| `wars` | Regular and Clan War League wars, participants and attacks, league seasons | `clans`, `coc`, `collector`, `jooq` |
 | `donations` | Troops donated and received per player over time | `clans`, `coc`, `collector`, `jooq` |
 | `api` | HTTP API (`/api/v1`) | `clans`, `clangames`, `coc`, `donations`, `wars` |
 | `jooq` | Generated database schema classes (open module, no logic) | – |
@@ -502,3 +502,13 @@ production with manual approval.
   visible without waiting. In production, they stay asynchronous; their
   concurrency is covered by idempotence and the event publication registry,
   not by these tests.
+- **Decision (2026-12-14): Clan War League wars are stored with the regular
+  wars.** The collector fetches each tracked clan's league group and every war
+  tag listed in its rounds (`league_group`, `league_war` jobs). League wars use
+  the same tables as regular wars, marked with their group (season) and round,
+  so participants, attacks and the war endpoints work for both. Wars of a
+  round between other clans are fetched once, then only after the league;
+  league war jobs not listed in a group for a day expire. Missed attacks count
+  only in ended wars. Earlier wars are no longer ended as "end missed" by a
+  league war, because league rounds overlap. A league war fetched before its
+  group was stored is skipped until its next fetch.

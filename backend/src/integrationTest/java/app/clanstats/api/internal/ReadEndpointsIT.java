@@ -537,7 +537,8 @@ class ReadEndpointsIT {
                  "endTime":"2026-12-03T12:00:00Z","state":"ended","result":"win","teamSize":15,"attacksPerMember":2,
                  "clan":{"tag":"#2PQ0LY","name":"Example Clan","badgeUrl":"https://example.test/badges/200/example.png",
                          "stars":5,"destruction":83.5},
-                 "opponent":{"tag":"#YYLQ2","name":"Other Clan","badgeUrl":null,"stars":4,"destruction":60.0}}
+                 "opponent":{"tag":"#YYLQ2","name":"Other Clan","badgeUrl":null,"stars":4,"destruction":60.0},
+                 "league":null}
                 """;
 
         @Test
@@ -589,6 +590,103 @@ class ReadEndpointsIT {
                                           "durationSeconds":120}]}],
                              "nextCursor":null}
                             """.formatted(ENDED_WAR_JSON));
+        }
+    }
+
+    @Nested
+    class WarLeague {
+
+        private static final String LEAGUE_WAR_JSON = """
+                {"preparationStartTime":"2026-11-03T08:00:00Z","startTime":"2026-11-04T08:00:00Z",
+                 "endTime":"2026-11-05T08:00:00Z","state":"ended","result":"win","teamSize":15,"attacksPerMember":1,
+                 "clan":{"tag":"#2PQ0LY","name":"Example Clan","badgeUrl":"https://example.test/badges/200/example.png",
+                         "stars":3,"destruction":50.5},
+                 "opponent":{"tag":"#YYLQ2","name":"Other Clan","badgeUrl":null,"stars":2,"destruction":40.0},
+                 "league":{"season":"2026-11","round":1}}
+                """;
+
+        private static final String SEASON_JSON = """
+                {"season":"2026-11","state":"ended","wars":1,"wins":1,"losses":0,"ties":0,"stars":3,"attacks":1,
+                 "missedAttacks":1}
+                """;
+
+        @BeforeEach
+        void leagueSeason() {
+            data.leagueSeason();
+        }
+
+        @Test
+        void seasons_listTheResultsAndAttacksPerSeason() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/war-league", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("[" + SEASON_JSON + "]");
+        }
+
+        @Test
+        void season_listsTheWarsAndEachMembersAttacks() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/war-league/{season}", CLAN, "2026-11"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"season":%s,"wars":[%s],"members":[
+                              {"tag":"#8YJ2Q","name":"Leader Example","wars":1,"attacks":1,"missedAttacks":0,"stars":3,
+                               "destruction":100.0},
+                              {"tag":"#9CUV","name":"Co-Leader Example","wars":1,"attacks":0,"missedAttacks":1,
+                               "stars":0,"destruction":0.0}]}
+                            """.formatted(SEASON_JSON, LEAGUE_WAR_JSON));
+        }
+
+        @Test
+        void leagueWars_canBeListedSeparately() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/wars?type=league", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("{\"items\":[" + LEAGUE_WAR_JSON + "],\"nextCursor\":null}");
+        }
+
+        @Test
+        void regularWars_excludeLeagueWars() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/wars?type=regular", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .extractingPath("$.items[*].league")
+                    .asArray()
+                    .hasSize(2)
+                    .containsOnlyNulls();
+        }
+
+        @Test
+        void allWars_includeLeagueWars() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/wars", CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .extractingPath("$.items")
+                    .asArray()
+                    .hasSize(3);
+        }
+
+        @Test
+        void unknownWarType_isABadRequest() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/wars?type=friendly", CLAN))
+                    .hasStatus(HttpStatus.BAD_REQUEST);
+        }
+
+        @Test
+        void unknownSeason_isNotFound() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/war-league/{season}", CLAN, "2026-10"))
+                    .hasStatus(HttpStatus.NOT_FOUND);
+        }
+
+        @Test
+        void malformedSeason_isABadRequest() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/war-league/{season}", CLAN, "2026-13"))
+                    .hasStatus(HttpStatus.BAD_REQUEST);
+        }
+
+        @Test
+        void seasonsOfAnUnknownClan_areNotFound() {
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/war-league", "#QQQQ")).hasStatus(HttpStatus.NOT_FOUND);
         }
     }
 }

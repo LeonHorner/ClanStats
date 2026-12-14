@@ -4,6 +4,10 @@ package app.clanstats.collector.jobs;
 enum JobType {
     /** A clan's current war; time-critical because attack details disappear after the war. */
     CURRENT_WAR("current_war", 30),
+    /** A Clan War League war, by war tag; time-critical like the current war. */
+    LEAGUE_WAR("league_war", 30),
+    /** A clan's Clan War League group, which lists the war tags of each round. */
+    LEAGUE_GROUP("league_group", 25),
     /** A clan with its member list. */
     CLAN("clan", 20),
     /** A player with achievements. */

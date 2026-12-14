@@ -20,7 +20,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param retryMax upper limit of the retry delay
  * @param maintenanceDelay delay after the API reported maintenance
  * @param unavailableDelay delay after the API reported a resource as missing, private or invalid
- * @param playerJobExpiry player jobs not requested by any clan fetch for this long are removed
+ * @param playerJobExpiry player jobs not requested by any clan fetch, and league war jobs not listed in any
+ *     league group fetch, for this long are removed
  */
 @ConfigurationProperties("clanstats.collector")
 public record CollectorProperties(

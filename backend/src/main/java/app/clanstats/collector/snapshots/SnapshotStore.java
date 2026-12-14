@@ -6,6 +6,8 @@ import static org.jooq.impl.DSL.noCondition;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.ClanSnapshotStored;
 import app.clanstats.collector.CurrentWarSnapshotStored;
+import app.clanstats.collector.LeagueGroupSnapshotStored;
+import app.clanstats.collector.LeagueWarSnapshotStored;
 import app.clanstats.collector.PlayerSnapshotStored;
 import app.clanstats.collector.SnapshotHistory;
 import app.clanstats.collector.cocapi.ApiResponse;
@@ -85,6 +87,34 @@ public class SnapshotStore implements SnapshotHistory {
                 from,
                 to,
                 row -> action.accept(new CurrentWarSnapshotStored(
+                        row.getId(),
+                        new Tag(row.getResourceTag()),
+                        row.getFetchedAt().toInstant(),
+                        payload(row))));
+    }
+
+    @Override
+    public void forEachLeagueGroupSnapshot(Instant from, Instant to, Consumer<LeagueGroupSnapshotStored> action) {
+        forEach(
+                "league_group",
+                noCondition(),
+                from,
+                to,
+                row -> action.accept(new LeagueGroupSnapshotStored(
+                        row.getId(),
+                        new Tag(row.getResourceTag()),
+                        row.getFetchedAt().toInstant(),
+                        payload(row))));
+    }
+
+    @Override
+    public void forEachLeagueWarSnapshot(Instant from, Instant to, Consumer<LeagueWarSnapshotStored> action) {
+        forEach(
+                "league_war",
+                noCondition(),
+                from,
+                to,
+                row -> action.accept(new LeagueWarSnapshotStored(
                         row.getId(),
                         new Tag(row.getResourceTag()),
                         row.getFetchedAt().toInstant(),

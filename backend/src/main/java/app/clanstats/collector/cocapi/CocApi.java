@@ -13,4 +13,10 @@ public interface CocApi {
 
     /** The clan's current regular war. */
     ApiResponse currentWar(Tag tag) throws InterruptedException;
+
+    /** The clan's current Clan War League group with the war tags of each round. */
+    ApiResponse leagueGroup(Tag clanTag) throws InterruptedException;
+
+    /** A Clan War League war, identified by its war tag. */
+    ApiResponse leagueWar(Tag warTag) throws InterruptedException;
 }
