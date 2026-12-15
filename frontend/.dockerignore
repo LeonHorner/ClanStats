@@ -4,3 +4,5 @@ coverage
 .angular
 Dockerfile
 .dockerignore
+reports
+.stryker-tmp

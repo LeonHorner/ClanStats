@@ -39,6 +39,7 @@ Use the skills that match the work. Start every issue with
 | [db-migration](.agents/skills/db-migration/SKILL.md) | changing the database schema or stored data |
 | [api-change](.agents/skills/api-change/SKILL.md) | adding or changing an HTTP endpoint, a request or response type, or the OpenAPI contract |
 | [ux-design](.agents/skills/ux-design/SKILL.md) | building or changing anything users see or interact with |
+| [frontend-feature](.agents/skills/frontend-feature/SKILL.md) | adding or changing frontend code (structure, design system, translations, SSR, API access) |
 | [usability-review](.agents/skills/usability-review/SKILL.md) | reviewing usability and accessibility, before releases or after larger frontend changes |
 
 Skills for technical frontend conventions and operations are added together

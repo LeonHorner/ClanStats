@@ -1,5 +1,81 @@
-<main>
-  <h1>ClanStats</h1>
-  <p>Clan Games and Clan War statistics for Clash of Clans clans.</p>
-</main>
-<router-outlet />
+<a class="skip-link" href="#main" i18n="@@shell.skip">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/">
+      <app-brand-mark [size]="36" />
+      <span class="brand-name">ClanStats</span>
+    </a>
+    @if (navigation(); as nav) {
+      <nav class="side-nav" aria-label="Main navigation" i18n-aria-label="@@shell.mainNavigation">
+        <ul>
+          @for (item of nav.desktop; track item.id) {
+            <li>
+              <a
+                class="side-link"
+                [routerLink]="item.path"
+                [class.is-active]="current(item)"
+                [attr.aria-current]="current(item) ? 'page' : null"
+              >
+                <app-icon [name]="item.icon" />
+                {{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+    <app-settings class="sidebar-settings" idPrefix="sidebar" />
+  </aside>
+
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <app-brand-mark [size]="32" />
+      <span class="brand-name">ClanStats</span>
+    </a>
+    <button
+      type="button"
+      class="icon-btn"
+      aria-controls="settings-panel"
+      [attr.aria-expanded]="settingsOpen()"
+      (click)="toggleSettings()"
+    >
+      <app-icon name="settings" />
+      <span class="visually-hidden" i18n="@@shell.settings">Settings</span>
+    </button>
+  </header>
+  <div id="settings-panel" class="settings-panel" [hidden]="!settingsOpen()">
+    <app-settings idPrefix="panel" />
+  </div>
+
+  <div class="content">
+    <main id="main" tabindex="-1">
+      <router-outlet />
+    </main>
+    <footer class="footer">
+      <p i18n="@@shell.license">
+        ClanStats is free software under the GNU AGPL&nbsp;3.0.
+        <a [href]="sourceCodeUrl">Source code</a>
+      </p>
+      <p i18n="@@shell.fanContent">
+        This material is unofficial and is not endorsed by Supercell. For more information see
+        Supercell's <a [href]="fanContentPolicyUrl">Fan Content Policy</a>.
+      </p>
+    </footer>
+  </div>
+
+  @if (navigation(); as nav) {
+    <nav class="tabbar" aria-label="Main navigation" i18n-aria-label="@@shell.mainNavigation">
+      @for (item of nav.phone; track item.id) {
+        <a
+          class="tab"
+          [routerLink]="item.path"
+          [class.is-active]="current(item)"
+          [attr.aria-current]="current(item) ? 'page' : null"
+        >
+          <app-icon [name]="item.icon" />
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  }
+</div>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="de">
+  <file id="ngi18n" original="ng.template">
+    <unit id="shell.skip">
+      <segment>
+        <source>Skip to content</source>
+        <target>Zum Inhalt springen</target>
+      </segment>
+    </unit>
+    <unit id="shell.mainNavigation">
+      <segment>
+        <source>Main navigation</source>
+        <target>Hauptnavigation</target>
+      </segment>
+    </unit>
+    <unit id="shell.settings">
+      <segment>
+        <source>Settings</source>
+        <target>Einstellungen</target>
+      </segment>
+    </unit>
+    <unit id="shell.license">
+      <segment>
+        <source> ClanStats is free software under the GNU AGPL 3.0. <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;sourceCodeUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Source code</pc></source>
+        <target>ClanStats ist freie Software unter der GNU AGPL 3.0. <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;sourceCodeUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Quellcode</pc></target>
+      </segment>
+    </unit>
+    <unit id="shell.fanContent">
+      <segment>
+        <source> This material is unofficial and is not endorsed by Supercell. For more information see Supercell&apos;s <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;fanContentPolicyUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Fan Content Policy</pc>. </source>
+        <target>Dieses Material ist inoffiziell und wird nicht von Supercell unterstützt. Weitere Informationen in Supercells <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;fanContentPolicyUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Fan-Content-Richtlinie</pc>.</target>
+      </segment>
+    </unit>
+    <unit id="notFound.documentTitle">
+      <segment>
+        <source>Page not found · ClanStats</source>
+        <target>Seite nicht gefunden · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="nav.overview">
+      <segment>
+        <source>Overview</source>
+        <target>Übersicht</target>
+      </segment>
+    </unit>
+    <unit id="nav.clanGames">
+      <segment>
+        <source>Clan Games</source>
+        <target>Clanspiele</target>
+      </segment>
+    </unit>
+    <unit id="nav.donations">
+      <segment>
+        <source>Donations</source>
+        <target>Spenden</target>
+      </segment>
+    </unit>
+    <unit id="nav.members">
+      <segment>
+        <source>Members</source>
+        <target>Mitglieder</target>
+      </segment>
+    </unit>
+    <unit id="nav.war">
+      <segment>
+        <source>War</source>
+        <target>Krieg</target>
+      </segment>
+    </unit>
+    <unit id="nav.clanWar">
+      <segment>
+        <source>Clan war</source>
+        <target>Clankrieg</target>
+      </segment>
+    </unit>
+    <unit id="nav.warLeague">
+      <segment>
+        <source>Clan War League</source>
+        <target>Clankriegsliga</target>
+      </segment>
+    </unit>
+    <unit id="nav.raidWeekends">
+      <segment>
+        <source>Raid Weekends</source>
+        <target>Raid-Wochenenden</target>
+      </segment>
+    </unit>
+    <unit id="settings.theme">
+      <segment>
+        <source>Design</source>
+        <target>Design</target>
+      </segment>
+    </unit>
+    <unit id="settings.language">
+      <segment>
+        <source>Language</source>
+        <target>Sprache</target>
+      </segment>
+    </unit>
+    <unit id="settings.light">
+      <segment>
+        <source>Light</source>
+        <target>Hell</target>
+      </segment>
+    </unit>
+    <unit id="settings.dark">
+      <segment>
+        <source>Dark</source>
+        <target>Dunkel</target>
+      </segment>
+    </unit>
+    <unit id="settings.system">
+      <segment>
+        <source>System</source>
+        <target>System</target>
+      </segment>
+    </unit>
+    <unit id="home.intro">
+      <segment>
+        <source> Clan Games, wars and donations of your clan, with the history of every member. </source>
+        <target>Clanspiele, Kriege und Spenden deines Clans, mit dem Verlauf jedes Mitglieds.</target>
+      </segment>
+    </unit>
+    <unit id="notFound.title">
+      <segment>
+        <source>Page not found</source>
+        <target>Seite nicht gefunden</target>
+      </segment>
+    </unit>
+    <unit id="notFound.text">
+      <segment>
+        <source>This address does not exist. Check the link or start over.</source>
+        <target>Diese Adresse gibt es nicht. Prüfe den Link oder fang auf der Startseite an.</target>
+      </segment>
+    </unit>
+    <unit id="notFound.home">
+      <segment>
+        <source>To the start page</source>
+        <target>Zur Startseite</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>
