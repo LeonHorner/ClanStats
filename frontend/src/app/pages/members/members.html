@@ -1,0 +1,82 @@
+<div class="page">
+  <app-clan-head [title]="title" />
+
+  <section class="card" aria-labelledby="member-list-heading">
+    <div class="card-head">
+      <div class="page-head">
+        <h2 id="member-list-heading" class="h2" i18n="@@members.heading">Current members</h2>
+        @if (members.hasValue()) {
+          <span class="meta" i18n="@@members.count">{members.value().length, plural,
+            =1 {1 member}
+            other {{{ members.value().length }} members}
+          }</span>
+        }
+      </div>
+      <div class="field search">
+        <label for="member-search" i18n="@@members.searchLabel">Find a member</label>
+        <input
+          id="member-search"
+          class="input"
+          type="search"
+          autocomplete="off"
+          placeholder="Name or tag"
+          i18n-placeholder="@@members.searchPlaceholder"
+          [value]="query()"
+          (input)="search($event)"
+        />
+      </div>
+    </div>
+
+    @if (members.error()) {
+      <app-error-state (retry)="members.reload()" />
+    } @else if (!members.hasValue()) {
+      <app-skeleton [count]="8" />
+    } @else if (rows().length === 0) {
+      <p class="empty" i18n="@@members.noMatch">
+        Nobody found. Check the spelling or search for the tag.
+      </p>
+    } @else {
+      <ul class="list phone-only">
+        @for (member of rows(); track member.tag) {
+          <li>
+            <a class="row" [routerLink]="playerLink(member.tag)">
+              <span class="row-main">
+                <span class="row-name">{{ member.name }}</span>
+                <span class="row-sub">{{ role(member.role) }} · {{ member.tag }}</span>
+              </span>
+              <span class="meta" i18n="@@members.townHallShort">TH {{ member.townHallLevel }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+      <div class="table-wrap desktop-only">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col" i18n="@@table.player">Player</th>
+              <th scope="col" i18n="@@members.role">Role</th>
+              <th scope="col" i18n="@@members.townHall">Town Hall</th>
+              <th scope="col" i18n="@@members.since">In the clan since</th>
+              <th scope="col" class="end" i18n="@@members.donated">Donated this season</th>
+              <th scope="col" i18n="@@members.tag">Tag</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (member of rows(); track member.tag) {
+              <tr>
+                <td>
+                  <a class="player-link" [routerLink]="playerLink(member.tag)">{{ member.name }}</a>
+                </td>
+                <td>{{ role(member.role) }}</td>
+                <td>{{ member.townHallLevel }}</td>
+                <td>{{ since(member.joinedAt) }}</td>
+                <td class="end">{{ donated().get(member.tag) ?? 0 | number }}</td>
+                <td class="meta">{{ member.tag }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

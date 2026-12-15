@@ -224,7 +224,18 @@ owning module's public interface or events.
 - TypeScript types of the HTTP API are generated from `api/openapi.json`
   (`npm run api:types`) and committed; CI fails when they are out of date.
 - Installable as a Progressive Web App.
-- Charts use Apache ECharts (canvas rendering for long histories).
+- A few periods (days of an event, weeks of a season) are drawn as simple bars;
+  long histories use Apache ECharts with SVG rendering, loaded only by the
+  pages that show them. Every chart repeats its numbers in a table.
+- Pages read the API with `httpResource`. On the server the API is reached at
+  `CLANSTATS_API_URL`; responses are handed to the browser with the page, so
+  the browser does not ask again. In the browser the API is under the page's
+  own origin (`/api`).
+- Every page is rendered for each request; unknown clans, players, families and
+  periods answer with status 404.
+- Imprint, privacy policy and terms come from the installation: the server
+  reads `imprint.html`, `privacy.html` and `terms.html` from
+  `CLANSTATS_LEGAL_DIR` and the page shows them without scripts or styles.
 - A strict bundle budget is enforced in CI.
 
 ## Deployment
@@ -582,3 +593,30 @@ production with manual approval.
   component tests but not mutated, because mutating them would need a second
   Angular compiler setup for Vitest. Domain logic therefore lives in plain
   functions next to the components that use it.
+- **Decision (2026-12-15): Every period has its own URL.** Clan Games, league
+  seasons and donation seasons are addressed by month (`/clan-games/2026-12`),
+  wars by the start of their preparation day and Raid Weekends by their start,
+  the keys the API uses. A page without a key shows the newest period. Links
+  to a period can be shared, and the period switcher is a pair of links that
+  work without scripts.
+- **Decision (2026-12-15): Dates in UTC, times relative.** Dates are written in
+  UTC, the time zone of the game's events, so that the server and the browser
+  render the same text. Times of day are not shown; running periods count down
+  ("ends in 6 h 12 min") instead.
+- **Decision (2026-12-15): One war page for regular and league wars.** The
+  clan war page steps through all wars, like the war tab of the game; league
+  wars name their round. The league page lists the rounds of a season and
+  links each to its war.
+- **Decision (2026-12-15): Clan pages share one frame.** The routes under
+  `/clans/<tag>` have a parent that loads the clan once and answers 404 for an
+  unknown clan, so that every page shows the clan's name without asking for it
+  again. A player's page shows the navigation of the player's clan.
+- **Decision (2026-12-15): Legal pages from the installation.** Imprint,
+  privacy policy and terms depend on the operator and must not be in the
+  public repository. The server reads them from a directory given by
+  `CLANSTATS_LEGAL_DIR`, which keeps them out of the image and lets operators
+  change them without a release. Angular's sanitizer removes scripts and
+  styles; opened directly, the documents are served with a sandbox policy.
+- **Decision (2026-12-15): The clan's top Clan Games tier is a constant.** The
+  API does not report the clan reward tiers, so the clan progress bar uses the
+  highest tier, 50,000 points (verify against the game), as its maximum.

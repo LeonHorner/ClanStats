@@ -1,0 +1,120 @@
+<div class="page">
+  <header class="page-head">
+    <h1 class="h1">ClanStats</h1>
+    <p i18n="@@home.intro">
+      Clan Games, wars and donations of your clan, with the history of every member.
+    </p>
+  </header>
+
+  <div class="split">
+    <section class="card" aria-labelledby="home-clans">
+      <h2 id="home-clans" class="h2" i18n="@@home.clansHeading">Clans</h2>
+      <div class="field">
+        <label for="clan-search" i18n="@@home.search">Find a clan or member</label>
+        <input
+          id="clan-search"
+          class="input"
+          type="search"
+          autocomplete="off"
+          placeholder="Name or tag"
+          i18n-placeholder="@@members.searchPlaceholder"
+          [value]="query()"
+          (input)="search($event)"
+        />
+      </div>
+      @if (clans.error()) {
+        <app-error-state (retry)="clans.reload()" />
+      } @else if (!clans.hasValue()) {
+        <app-skeleton [count]="4" />
+      } @else {
+        <ul class="list">
+          @for (clan of matches(); track clan.tag) {
+            <li>
+              <a class="row" [routerLink]="clanLink(clan.tag)">
+                <span class="row-main">
+                  <span class="row-name">{{ clan.name }}</span>
+                  <span class="row-sub">{{ clan.tag }}</span>
+                </span>
+                <span class="meta" i18n="@@family.memberCount"
+                  >{{ clan.memberCount | number }} members</span
+                >
+                <app-icon name="forward" />
+              </a>
+            </li>
+          } @empty {
+            <li class="empty" i18n="@@home.noClan">
+              No clan found. ClanStats shows only the clans it follows; check the name or tag.
+            </li>
+          }
+        </ul>
+        @if (memberMatches().length > 0) {
+          <h3 class="kpi-label" id="home-members" i18n="@@home.membersHeading">Members</h3>
+          <ul class="list" aria-labelledby="home-members">
+            @for (member of memberMatches(); track member.tag) {
+              <li>
+                <a class="row" [routerLink]="playerLink(member.tag)">
+                  <span class="row-main">
+                    <span class="row-name">{{ member.name }}</span>
+                    <span class="row-sub">{{ member.clanName }} · {{ member.tag }}</span>
+                  </span>
+                  <app-icon name="forward" />
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </section>
+
+    <div class="page">
+      <section class="card" aria-labelledby="home-player">
+        <h2 id="home-player" class="h2" i18n="@@home.playerHeading">Players</h2>
+        <form class="player-form" (submit)="openPlayer($event, playerTag)">
+          <div class="field">
+            <label for="player-tag" i18n="@@home.playerLabel">Open a player by tag</label>
+            <input
+              #playerTag
+              id="player-tag"
+              class="input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="#90LJQP"
+              [attr.aria-invalid]="playerTagInvalid()"
+              [attr.aria-describedby]="playerTagInvalid() ? 'player-tag-error' : null"
+            />
+          </div>
+          @if (playerTagInvalid()) {
+            <p id="player-tag-error" class="field-error" i18n="@@home.playerInvalid">
+              This is not a player tag. Tags start with # and use the characters 0289PYLQGRJCUV.
+            </p>
+          }
+          <button type="submit" class="btn" i18n="@@home.playerOpen">Open player</button>
+        </form>
+      </section>
+
+      @if (families.hasValue() && families.value().length > 0) {
+        <section class="card" aria-labelledby="home-families">
+          <h2 id="home-families" class="h2" i18n="@@home.familiesHeading">Clan families</h2>
+          <ul class="list">
+            @for (family of families.value(); track family.id) {
+              <li>
+                <a class="row" [routerLink]="['/families', family.id]">
+                  <span class="row-main">
+                    <span class="row-name">{{ family.name }}</span>
+                    <span class="row-sub" i18n="@@home.familyClans">{family.clans.length, plural,
+                      =1 {1 clan}
+                      other {{{ family.clans.length }} clans}
+                    }</span>
+                  </span>
+                  <app-icon name="forward" />
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </div>
+</div>

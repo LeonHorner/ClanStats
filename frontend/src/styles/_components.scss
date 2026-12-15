@@ -158,11 +158,18 @@
   cursor: pointer;
 
   &[aria-pressed='true'],
-  &[aria-current='page'] {
+  &[aria-current='page'],
+  &[aria-current='true'] {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--on-accent);
   }
+}
+
+a.chip {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 
 .chips {
@@ -342,4 +349,181 @@ a.row:hover .row-name {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4) var(--space-10);
+}
+
+// Page structure
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+// A narrow column of summaries next to a wide one, side by side from 960 px.
+.split {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+
+  @media (min-width: 960px) {
+    grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+  }
+}
+
+// Lists on phones, tables on desktops (docs/ux/design.md, "Lists and tables").
+.phone-only {
+  @media (min-width: 960px) {
+    display: none !important;
+  }
+}
+
+.desktop-only {
+  @media (max-width: 959.98px) {
+    display: none !important;
+  }
+}
+
+.big-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.player-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .row-hint {
+    white-space: nowrap;
+  }
+}
+
+.progress-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 180px;
+
+  app-progress-bar {
+    flex: 1;
+  }
+}
+
+// War score: the clan's stars against the opponent's.
+
+.score {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: 460px;
+}
+
+.score-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  &.end {
+    align-items: flex-end;
+  }
+
+  .meta {
+    font-weight: 600;
+  }
+}
+
+.score-number {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.versus {
+  color: var(--muted);
+}
+
+.star svg {
+  fill: var(--star);
+  stroke: var(--star-edge);
+  stroke-width: 1.2;
+}
+
+.strip-period {
+  flex: 1 1 340px;
+  max-width: 460px;
+}
+
+.score-number .meta {
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.search {
+  width: 320px;
+  max-width: 100%;
+}
+
+.family-link {
+  flex-direction: row;
+  padding: var(--space-3) var(--space-4);
+}
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.player-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+
+  .field {
+    align-self: stretch;
+  }
+}
+
+.field-error {
+  color: var(--bad);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.table td.cell-row {
+  white-space: nowrap;
+
+  app-pill {
+    margin-left: var(--space-2);
+  }
 }

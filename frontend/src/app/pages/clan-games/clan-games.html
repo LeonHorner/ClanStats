@@ -1,0 +1,200 @@
+@if (missing()) {
+  <app-missing [title]="missingTitle" [text]="missingText" />
+} @else {
+  <div class="page">
+    <app-clan-head [title]="title" />
+
+    @if (events.error()) {
+      <app-error-state (retry)="events.reload()" />
+    } @else if (events.isLoading()) {
+      <app-skeleton [count]="6" />
+    } @else if (!event()) {
+      <p class="empty" i18n="@@clanGames.none">
+        No Clan Games recorded yet. ClanStats records every event from the day it follows the clan.
+      </p>
+    } @else {
+      <div class="split">
+        <div class="page">
+          <section class="card" aria-labelledby="event-heading">
+            @if (period(); as p) {
+              <app-period-switcher
+                [label]="p.label"
+                [detail]="p.detail"
+                [previous]="p.previous"
+                [next]="p.next"
+                [previousLabel]="previousLabel"
+                [nextLabel]="nextLabel"
+                headingId="event-heading"
+              />
+            }
+            @if (event(); as e) {
+              <div class="big-line">
+                <span class="number-lg">{{ e.totalPoints | number }}</span>
+                <span class="meta" i18n="@@clanGames.ofTopTier"
+                  >of {{ topTier | number }} points</span
+                >
+              </div>
+              <app-progress-bar
+                [value]="e.totalPoints"
+                [max]="topTier"
+                label="Clan points"
+                i18n-label="@@clanGames.clanProgress"
+              />
+            }
+            @if (results.hasValue()) {
+              <div class="pills">
+                <app-pill tone="ok" i18n="@@clanGames.reachedCount"
+                  >{{ counts().reached }} reached</app-pill
+                >
+                @if (progress()?.running) {
+                  <app-pill tone="warn" i18n="@@clanGames.inProgressCount"
+                    >{{ counts().inProgress }} on the way</app-pill
+                  >
+                } @else if (counts().missed > 0) {
+                  <app-pill tone="bad" i18n="@@clanGames.missedCount"
+                    >{{ counts().missed }} missed</app-pill
+                  >
+                }
+              </div>
+              @if (target(); as t) {
+                <p class="meta" i18n="@@clanGames.targetPerMember">
+                  Target per member: {{ t | number }} points
+                </p>
+              }
+            }
+          </section>
+
+          <section class="card" aria-labelledby="days-heading">
+            <h2 id="days-heading" class="h2" i18n="@@clanGames.daysHeading">Points per day</h2>
+            @if (days.error()) {
+              <app-error-state (retry)="days.reload()" />
+            } @else if (days.hasValue()) {
+              <app-bar-chart [bars]="bars()" [caption]="chartCaption" />
+            } @else {
+              <app-skeleton />
+            }
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="members-heading">
+          <div class="card-head">
+            <h2 id="members-heading" class="h2" i18n="@@clanGames.membersHeading">Members</h2>
+            @if (hasTargets()) {
+              <nav
+                class="chips"
+                aria-label="Filter by status"
+                i18n-aria-label="@@clanGames.filterLabel"
+              >
+                @for (option of filters(); track option.value) {
+                  <a
+                    class="chip"
+                    routerLink="."
+                    [queryParams]="option.query"
+                    [attr.aria-current]="option.current ? 'true' : null"
+                    >{{ option.label }}</a
+                  >
+                }
+              </nav>
+            }
+          </div>
+
+          @if (results.error()) {
+            <app-error-state (retry)="results.reload()" />
+          } @else if (!results.hasValue()) {
+            <app-skeleton [count]="8" />
+          } @else if (rows().length === 0) {
+            <p class="empty" i18n="@@clanGames.noMembers">
+              No member matches this filter. Show all members to see everyone.
+            </p>
+          } @else {
+            <ul class="list phone-only">
+              @for (row of rows(); track row.tag) {
+                <li>
+                  <a class="row" [routerLink]="playerLink(row.tag)">
+                    <span class="rank">{{ row.rank }}</span>
+                    <span class="row-main">
+                      <span class="row-name">{{ row.name }}</span>
+                      @if (row.target !== null) {
+                        <span class="row-sub" i18n="@@clanGames.pointsOfTarget"
+                          >{{ row.points | number }} of {{ row.target | number }}</span
+                        >
+                      }
+                      @if (row.lateJoin; as lateJoin) {
+                        <app-late-join-hint [lateJoin]="lateJoin" />
+                      }
+                    </span>
+                    <span class="row-end">
+                      @if (row.target === null) {
+                        <span class="number">{{ row.points | number }}</span>
+                      }
+                      @if (row.status; as status) {
+                        <app-target-status [status]="status" />
+                      }
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
+            <div class="table-wrap desktop-only">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col" i18n="@@table.rank">Rank</th>
+                    <th scope="col" i18n="@@table.player">Player</th>
+                    <th scope="col" class="end" i18n="@@table.points">Points</th>
+                    @if (hasTargets()) {
+                      <th scope="col" i18n="@@clanGames.progressColumn">Progress to target</th>
+                    }
+                    <th scope="col" i18n="@@table.status">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of rows(); track row.tag) {
+                    <tr>
+                      <td>
+                        <span class="rank">{{ row.rank }}</span>
+                      </td>
+                      <td>
+                        <div class="cell-stack">
+                          <a class="player-link" [routerLink]="playerLink(row.tag)">{{
+                            row.name
+                          }}</a>
+                          @if (row.lateJoin; as lateJoin) {
+                            <app-late-join-hint [lateJoin]="lateJoin" />
+                          }
+                        </div>
+                      </td>
+                      <td class="end">
+                        <span class="number">{{ row.points | number }}</span>
+                      </td>
+                      @if (hasTargets()) {
+                        <td>
+                          @if (row.target !== null) {
+                            <div class="progress-cell">
+                              <app-progress-bar
+                                [value]="row.points"
+                                [max]="row.target"
+                                [label]="progressLabel(row.name)"
+                                [small]="true"
+                              />
+                              <span class="meta">{{ (row.percent ?? 0) / 100 | percent }}</span>
+                            </div>
+                          }
+                        </td>
+                      }
+                      <td>
+                        @if (row.status; as status) {
+                          <app-target-status [status]="status" />
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      </div>
+    }
+  </div>
+}

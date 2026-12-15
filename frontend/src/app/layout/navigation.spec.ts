@@ -32,6 +32,20 @@ describe('clanNavigation', () => {
     ]);
   });
 
+  it("adds the clan's family on desktops", () => {
+    const withFamily = clanNavigation('#2PQ0LY', 'example-family');
+
+    expect(withFamily.phone.map((i) => i.id)).not.toContain('family');
+    expect(withFamily.desktop.at(-1)).toEqual({
+      id: 'family',
+      label: 'Clan family',
+      icon: 'family',
+      path: '/families/example-family',
+      alsoFor: [],
+      exact: false,
+    });
+  });
+
   const summary = (items: readonly NavItem[]) =>
     items.map(({ label, icon, path, alsoFor, exact }) => ({ label, icon, path, alsoFor, exact }));
 

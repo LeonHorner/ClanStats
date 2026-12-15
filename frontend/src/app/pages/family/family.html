@@ -1,0 +1,82 @@
+@if (missing()) {
+  <app-missing [title]="missingTitle" [text]="missingText" />
+} @else {
+  <div class="page">
+    <header class="page-head">
+      <h1 class="h1">
+        @if (family.hasValue()) {
+          {{ family.value().name }}
+        } @else {
+          <ng-container i18n="@@nav.family">Clan family</ng-container>
+        }
+      </h1>
+      @if (family.hasValue()) {
+        <p class="meta" i18n="@@family.clanCount">
+          Clan family ·
+          {family.value().clans.length, plural,
+            =1 {1 clan}
+            other {{{ family.value().clans.length }} clans}
+          }
+        </p>
+      }
+    </header>
+
+    @if (family.error()) {
+      <app-error-state (retry)="family.reload()" />
+    } @else if (!family.hasValue()) {
+      <app-skeleton [count]="4" />
+    } @else {
+      <section class="card" aria-labelledby="family-clans">
+        <h2 id="family-clans" class="h2" i18n="@@family.clansHeading">Clans</h2>
+        <ul class="list">
+          @for (clan of family.value().clans; track clan.tag) {
+            <li>
+              <a class="row" [routerLink]="clanLink(clan.tag)">
+                <span class="row-main">
+                  <span class="row-name">{{ clan.name ?? clan.tag }}</span>
+                  <span class="row-sub">{{ clan.tag }}</span>
+                </span>
+                @if (clan.memberCount; as count) {
+                  <span class="meta" i18n="@@family.memberCount">{{ count | number }} members</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+
+      @if (history.error()) {
+        <app-error-state (retry)="history.reload()" />
+      } @else if (!history.hasValue()) {
+        <app-skeleton [count]="6" />
+      } @else {
+        <section class="card" aria-labelledby="family-clan-games">
+          <h2 id="family-clan-games" class="h2" i18n="@@nav.clanGames">Clan Games</h2>
+          <app-history-chart
+            [labels]="clanGamesChart().labels"
+            [series]="clanGamesChart().series"
+            [caption]="clanGamesCaption"
+          />
+        </section>
+        <div class="grid-2">
+          <section class="card" aria-labelledby="family-members">
+            <h2 id="family-members" class="h2" i18n="@@family.members">Members</h2>
+            <app-history-chart
+              [labels]="membersChart().labels"
+              [series]="membersChart().series"
+              [caption]="membersCaption"
+            />
+          </section>
+          <section class="card" aria-labelledby="family-wars">
+            <h2 id="family-wars" class="h2" i18n="@@family.wars">Wars</h2>
+            <app-history-chart
+              [labels]="warsChart().labels"
+              [series]="warsChart().series"
+              [caption]="warsCaption"
+            />
+          </section>
+        </div>
+      }
+    }
+  </div>
+}

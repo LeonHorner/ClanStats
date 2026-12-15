@@ -16,14 +16,18 @@ covers how to build it.
 | `src/app/pages/<page>/` | One routed page per folder, loaded lazily from `app.routes.ts` |
 | `src/app/ui/` | Reusable presentational components (pill, progress bar, stars, charts, period switcher, states) |
 | `src/app/layout/` | The application frame: navigation and settings |
-| `src/app/core/` | App-wide services and plain helpers (theme, languages, tags) |
+| `src/app/pages/clan/` | The frame of all pages under `/clans/<tag>`: `ClanPage` (the clan, API and router paths) and `ClanHead` |
+| `src/app/core/` | App-wide services and plain helpers (theme, languages, tags, API paths, dates, periods, clock) |
+| `src/app/testing/` | `PageHarness` for page tests |
 | `src/app/api/` | `schema.d.ts` generated from the OpenAPI contract, and `ApiType` |
 
 - Standalone components with `ChangeDetectionStrategy.OnPush`, signal inputs
   and outputs, `inject()` and the built-in control flow (`@if`, `@for`).
-- Put domain rules and calculations into plain functions in a module without
-  Angular decorators (for example `clan-games-status.ts`) and test them without
-  TestBed, test first. Stryker mutates exactly these modules.
+- Put domain rules and calculations into plain functions in a
+  `<page>.logic.ts` module without Angular decorators and test them without
+  TestBed, test first. Stryker mutates exactly these modules; it does not run
+  specs that use TestBed or `PageHarness`, and plain specs must not import
+  Angular libraries.
 - Keep component styles small (budget 4 kB); shared looks belong in
   `src/styles/`.
 
@@ -38,7 +42,12 @@ covers how to build it.
   versus sidebar, lists versus tables); use CSS breakpoints (960 px), not
   JavaScript, so server-rendered pages are right from the start.
 - Every period view uses `app-period-switcher` with links, so earlier periods
-  are reachable and each period has a URL.
+  are reachable and each period has a URL: the page reads its key from a
+  route parameter (`findPeriod`, `periodAt`, `neighbors` in `core/periods.ts`)
+  and shows the newest period without one; an unknown key renders
+  `app-missing` (status 404).
+- Lists on phones and tables on desktops: render both with `.phone-only` and
+  `.desktop-only`.
 
 ## Translations
 
@@ -51,8 +60,11 @@ covers how to build it.
 - Run `npm run i18n:extract` and add every new or changed unit with a German
   target to `src/locale/messages.de.xlf` in the same change. Use the game's
   German terms from `docs/ux/users-and-tasks.md`.
-- Format numbers and dates with Angular's locale-aware pipes or
-  `formatNumber`/`formatDate` with `LOCALE_ID`, never by hand.
+- Format numbers with Angular's locale-aware pipes or `formatNumber` with
+  `LOCALE_ID`, dates with the helpers in `core/dates.ts` (UTC, so server and
+  browser agree), durations with `app-duration`; never by hand.
+- A text used both in a template and in `$localize` needs two ids: their
+  placeholders differ.
 
 ## Accessibility
 
@@ -71,19 +83,33 @@ covers how to build it.
 - Never touch `window`, `document`, `localStorage` or timers directly in code
   that runs on the server. Inject `DOCUMENT`, check `isPlatformBrowser`, or use
   `afterNextRender` for browser-only work.
-- Set HTTP status codes through `RESPONSE_INIT` (for example 404 for an unknown
-  clan or player).
+- Set HTTP status codes through `RESPONSE_INIT`; `app-missing` does this for
+  unknown clans, players, families and periods.
+- Read the current time from the `CLOCK` token, never `new Date()` in a
+  component, so tests are independent of the time.
 - Server rendering must not depend on visitor-specific state; pages are the
   same for every visitor in v1.0.0.
 
 ## API access
 
-- Use `HttpClient` (or `httpResource`) with the generated types:
-  `ApiType<'ClanResponse'>`. Do not write response interfaces by hand.
+- Use `httpResource` with the generated types: `ApiType<'ClanResponse'>`. Do
+  not write response interfaces by hand. Request paths come from `clanApi`,
+  `playerApi` or `ClanPage.api`; the interceptor adds the API origin.
+- Ask with the same URL on the server and in the browser (no "now" in query
+  parameters), so the browser reuses the response rendered on the server.
 - Tags go into URLs without `#` (`tagPath`, `tagFromPath`); encode path
   parameters.
 - Every request has a loading state (`app-skeleton`), an error state
   (`app-error-state` with retry) and, where data can be empty, an explanation.
+
+## Tests
+
+- Logic modules: plain Vitest specs, test first, one rule per test.
+- Pages: `PageHarness.open(url, now)` renders the route with a fixed time;
+  answer each request with `respond`/`respondAll`/`fail` and read the page
+  with `text`/`texts`/`find`. End with `verify()` when no request may be left.
+- Fixtures use invented clans and players; tags only use the characters
+  `0289PYLQGRJCUV`.
 
 ## Bundle budget
 

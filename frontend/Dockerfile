@@ -17,7 +17,8 @@ COPY --from=build /build/dist/frontend ./
 USER node
 ENV NODE_ENV=production PORT=4000
 EXPOSE 4000
-# NG_ALLOWED_HOSTS (the public host names) must be set per installation.
+# Set per installation: NG_ALLOWED_HOSTS (the public host names), CLANSTATS_API_URL (the backend's
+# internal address) and CLANSTATS_LEGAL_DIR (a mounted directory with the legal documents).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD wget -q -O /dev/null "http://127.0.0.1:${PORT}/healthz" || exit 1
 CMD ["node", "server/server.mjs"]

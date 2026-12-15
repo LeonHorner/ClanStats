@@ -1,0 +1,188 @@
+@if (missing()) {
+  <app-missing [title]="missingTitle" [text]="missingText" />
+} @else {
+  <div class="page">
+    <header class="page-head">
+      <h1 class="h1">
+        @if (player.hasValue()) {
+          {{ player.value().name }}
+        } @else {
+          {{ tag() }}
+        }
+      </h1>
+      <p class="meta">
+        {{ tag() }}
+        @if (player.hasValue()) {
+          <ng-container i18n="@@player.townHall"
+            >· Town Hall {{ player.value().townHallLevel }}</ng-container
+          >
+        }
+      </p>
+    </header>
+
+    @if (player.error()) {
+      <app-error-state (retry)="player.reload()" />
+    } @else if (player.hasValue()) {
+      <section class="card profile" aria-label="Clan" i18n-aria-label="@@player.clan">
+        @if (clan(); as c) {
+          <p>
+            <ng-container i18n="@@player.inClan"
+              >{{ role(c.role) }} in
+              <a class="player-link" [routerLink]="clanLink(c.tag)">{{ c.name }}</a> since
+              {{ date(c.joinedAt) }}</ng-container
+            >
+          </p>
+        } @else {
+          <p class="meta" i18n="@@player.noClan">Not in a clan ClanStats follows right now.</p>
+        }
+      </section>
+    }
+
+    <div class="grid-2">
+      <section class="card" aria-labelledby="player-clan-games">
+        <div class="card-head">
+          <h2 id="player-clan-games" class="h2">
+            <ng-container i18n="@@nav.clanGames">Clan Games</ng-container>
+            @if (latest(); as l) {
+              · {{ l.label }}
+            }
+          </h2>
+          @if (latest(); as l) {
+            <span class="meta">{{ l.detail }}</span>
+          }
+        </div>
+        @if (clanGames.error()) {
+          <app-error-state (retry)="clanGames.reload()" />
+        } @else if (clanGames.isLoading()) {
+          <app-skeleton [count]="3" />
+        } @else if (latest(); as l) {
+          <div class="row-between">
+            <div class="big-line">
+              <span class="number-lg">{{ l.event.points | number }}</span>
+              @if (l.event.target; as target) {
+                <span class="meta" i18n="@@player.ofTarget">of {{ target | number }} points</span>
+              }
+            </div>
+            @if (l.event.targetStatus; as status) {
+              <app-target-status [status]="status" />
+            }
+          </div>
+          @if (l.event.target; as target) {
+            <app-progress-bar [value]="l.event.points" [max]="target" [label]="progressLabel" />
+          }
+          @if (l.event.lateJoin; as lateJoin) {
+            <app-late-join-hint [lateJoin]="lateJoin" />
+          }
+          @if (events().length > 1) {
+            <app-history-chart
+              [labels]="chart().labels"
+              [series]="chart().series"
+              [caption]="chartCaption"
+            />
+          }
+        } @else {
+          <p class="empty" i18n="@@player.noClanGames">
+            No Clan Games recorded for this player yet.
+          </p>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="player-earlier">
+        <h2 id="player-earlier" class="h2" i18n="@@player.earlierHeading">Earlier Clan Games</h2>
+        <ul class="list">
+          @for (event of earlier(); track event.start) {
+            <li class="row">
+              <span class="row-main">
+                <span class="row-name">{{ event.label }}</span>
+                <span class="row-sub">
+                  @if (event.target; as target) {
+                    <ng-container i18n="@@player.pointsOfTarget"
+                      >{{ event.points | number }} of {{ target | number }}</ng-container
+                    >
+                  } @else {
+                    <ng-container i18n="@@player.pointsOnly"
+                      >{{ event.points | number }} points</ng-container
+                    >
+                  }
+                  · {{ event.clanName }}
+                </span>
+                @if (event.lateJoin; as lateJoin) {
+                  <app-late-join-hint [lateJoin]="lateJoin" />
+                }
+              </span>
+              @if (event.targetStatus; as status) {
+                <app-target-status [status]="status" />
+              }
+            </li>
+          } @empty {
+            <li class="empty" i18n="@@player.noEarlier">No earlier Clan Games yet.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="player-wars">
+        <h2 id="player-wars" class="h2" i18n="@@player.warsHeading">Wars</h2>
+        @if (wars.error()) {
+          <app-error-state (retry)="wars.reload()" />
+        } @else if (wars.isLoading()) {
+          <app-skeleton [count]="3" />
+        } @else {
+          <ul class="list">
+            @for (row of warRows(); track row.link) {
+              <li>
+                <a class="row" [routerLink]="row.link">
+                  <span class="row-main">
+                    <span class="row-name" i18n="@@player.warAgainst"
+                      >against {{ row.opponent }}</span
+                    >
+                    <span class="row-sub">{{ day(row.endTime) }}</span>
+                    <span class="slots">
+                      @for (slot of row.slots; track $index) {
+                        <app-attack-slot [attack]="slot" />
+                      }
+                    </span>
+                  </span>
+                  @if (row.state !== 'preparation') {
+                    <app-war-result [result]="row.result" />
+                  }
+                </a>
+              </li>
+            } @empty {
+              <li class="empty" i18n="@@player.noWars">No wars recorded for this player yet.</li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="player-donations">
+        <div class="card-head">
+          <h2 id="player-donations" class="h2" i18n="@@nav.donations">Donations</h2>
+          <span class="meta">{{ donationMonth() }}</span>
+        </div>
+        @if (donations.error()) {
+          <app-error-state (retry)="donations.reload()" />
+        } @else if (donated(); as d) {
+          <div class="kpis">
+            <div class="kpi">
+              <span class="kpi-label" i18n="@@donations.donated">Troops donated</span>
+              <span class="number">{{ d.donated | number }}</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label" i18n="@@donations.received">Troops received</span>
+              <span class="number">{{ d.received | number }}</span>
+            </div>
+          </div>
+        } @else {
+          <app-skeleton [count]="2" />
+        }
+        @if (donationChart().labels.length > 1) {
+          <app-history-chart
+            [labels]="donationChart().labels"
+            [series]="donationChart().series"
+            [caption]="donationCaption"
+          />
+        }
+      </section>
+    </div>
+  </div>
+}

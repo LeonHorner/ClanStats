@@ -6,6 +6,8 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { isLegalDocument } from './app/core/legal';
+import { readLegalDocument } from './app/core/legal.server';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -18,6 +20,34 @@ const angularApp = new AngularNodeAppEngine();
  */
 app.get('/healthz', (_req, res) => {
   res.type('text/plain').send('ok');
+});
+
+/**
+ * Legal documents of the installation (imprint, privacy policy, terms) from CLANSTATS_LEGAL_DIR,
+ * for pages the browser renders without the server. Opened directly, they run no scripts.
+ */
+app.get('/legal-content/:name', (req, res, next) => {
+  const name = req.params.name;
+  if (!isLegalDocument(name)) {
+    res.sendStatus(404);
+    return;
+  }
+  readLegalDocument(name)
+    .then((html) => {
+      if (html === null) {
+        res.sendStatus(404);
+        return;
+      }
+      res
+        .set({
+          'Cache-Control': 'no-cache',
+          'Content-Security-Policy': 'sandbox',
+          'X-Content-Type-Options': 'nosniff',
+        })
+        .type('html')
+        .send(html);
+    })
+    .catch(next);
 });
 
 /**

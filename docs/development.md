@@ -149,10 +149,20 @@ npm run test:mutation # mutation tests of the logic modules (reports/mutation/)
 npm run build         # production build of both languages including server-side rendering
 ```
 
+The development server forwards `/api` to the backend on
+`http://localhost:8080` (`proxy.conf.json`), so start the backend first.
+
 The server-side rendering server only accepts requests for allowed host names.
 For a local run of the production build, start it with
 `NG_ALLOWED_HOSTS=localhost node dist/frontend/server/server.mjs` and open
-`http://localhost:4000/de/` or `/en/`.
+`http://localhost:4000/de/` or `/en/`. It reads the API at `CLANSTATS_API_URL`
+(default `http://localhost:8080`) and the legal documents from
+`CLANSTATS_LEGAL_DIR` (see below).
+
+Page tests open a URL of the application with `PageHarness`
+(`src/app/testing/page-harness.ts`): a fixed time, a fake backend that each
+test answers request by request, and helpers to read the page. Fixtures use
+invented clans and players.
 
 Translations: templates and code are written in English with `i18n` attributes
 and `$localize`. After changing texts, run `npm run i18n:extract` (writes the
@@ -192,8 +202,12 @@ tools/images/smoke-test.sh clanstats-backend:local clanstats-frontend:local
 
 The smoke test starts both images with a temporary PostgreSQL and waits for
 their health checks. Runtime settings are environment variables: the
-`CLANSTATS_*` variables above for the backend, `NG_ALLOWED_HOSTS` (the public
-host names) and `PORT` (default 4000) for the frontend.
+`CLANSTATS_*` variables above for the backend; for the frontend
+`NG_ALLOWED_HOSTS` (the public host names), `PORT` (default 4000),
+`CLANSTATS_API_URL` (the backend's internal address, used while rendering on
+the server) and `CLANSTATS_LEGAL_DIR` (a directory with `imprint.html`,
+`privacy.html` and `terms.html`, HTML fragments of the operator; the legal
+pages say that nothing was published while it is missing).
 
 CI publishes the images of every `main` commit to the GitHub Container
 Registry (`ghcr.io/<owner>/clanstats-backend:sha-<commit>`, and `preview` for the

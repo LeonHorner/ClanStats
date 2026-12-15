@@ -187,7 +187,8 @@ $wide: 960px;
   }
 
   &:has(input:checked),
-  &[aria-current='true'] {
+  &[aria-current='true'],
+  &[aria-current='page'] {
     background: var(--surface);
     box-shadow: var(--shadow);
     color: var(--accent);
@@ -236,6 +237,19 @@ main {
 
   @media (min-width: $wide) {
     padding: var(--space-6) var(--space-10) var(--space-8);
+  }
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: var(--text);
   }
 }
 
