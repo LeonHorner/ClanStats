@@ -110,4 +110,31 @@ class MembershipHistoryIT {
     void membersAt_ofAnUnknownClan_isUnknown() {
         assertThat(history.membersAt(new Tag("#P2YLQ"), T0)).isEmpty();
     }
+
+    @Test
+    void joinedBetween_listsTheFirstJoinOfEachPlayerInThePeriod() {
+        membership(MEMBER, T0.plusSeconds(3600), T0.plusSeconds(7200));
+        membership(MEMBER, T0.plusSeconds(10_800), null);
+        membership(OTHER, T0.plusSeconds(86_400), null);
+
+        assertThat(history.joinedBetween(CLAN, T0, T0.plusSeconds(86_400)))
+                .containsExactlyInAnyOrderEntriesOf(
+                        java.util.Map.of(MEMBER, T0.plusSeconds(3600), OTHER, T0.plusSeconds(86_400)));
+    }
+
+    @Test
+    void joinedBetween_excludesJoinsAtTheStartOrAfterTheEnd() {
+        membership(MEMBER, T0, null);
+        membership(OTHER, T0.plusSeconds(86_401), null);
+
+        assertThat(history.joinedBetween(CLAN, T0, T0.plusSeconds(86_400))).isEmpty();
+    }
+
+    @Test
+    void joinedBetween_ofAnUnknownClan_isEmpty() {
+        membership(MEMBER, T0.plusSeconds(60), null);
+
+        assertThat(history.joinedBetween(new Tag("#P2YLQ"), T0, T0.plusSeconds(86_400)))
+                .isEmpty();
+    }
 }

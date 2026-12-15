@@ -4,6 +4,7 @@ import app.clanstats.api.internal.ApiResponses.WarAttackResponse;
 import app.clanstats.api.internal.ApiResponses.WarLeagueRoundResponse;
 import app.clanstats.api.internal.ApiResponses.WarResponse;
 import app.clanstats.api.internal.ApiResponses.WarTeamResponse;
+import app.clanstats.clangames.ClanGamesQueries;
 import app.clanstats.clangames.ClanGamesQueries.EventView;
 import app.clanstats.clangames.ClanGamesQueries.TargetView;
 import app.clanstats.wars.WarQueries.AttackView;
@@ -24,6 +25,15 @@ final class ApiMapping {
 
     static @Nullable String targetStatus(@Nullable TargetView target) {
         return target == null ? null : target.status().name().toLowerCase(Locale.ROOT);
+    }
+
+    static ApiResponses.@Nullable ClanGamesLateJoinResponse lateJoin(ClanGamesQueries.@Nullable LateJoinView lateJoin) {
+        return lateJoin == null
+                ? null
+                : new ApiResponses.ClanGamesLateJoinResponse(
+                        lateJoin.joinedAt(),
+                        lateJoin.day(),
+                        lateJoin.remaining().toSeconds());
     }
 
     static ApiResponses.ClanGamesEventResponse event(EventView event) {

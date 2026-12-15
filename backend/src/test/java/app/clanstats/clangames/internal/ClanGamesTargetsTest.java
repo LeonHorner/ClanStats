@@ -107,27 +107,22 @@ class ClanGamesTargetsTest {
 
     @Test
     void status_atTheTarget_isReached() {
-        assertThat(ClanGamesTargets.status(1_000, 1_000, false, false)).isEqualTo(TargetStatus.REACHED);
+        assertThat(ClanGamesTargets.status(1_000, 1_000, false)).isEqualTo(TargetStatus.REACHED);
     }
 
     @Test
-    void status_reachedAfterJoiningLate_isStillReached() {
-        assertThat(ClanGamesTargets.status(1_200, 1_000, true, true)).isEqualTo(TargetStatus.REACHED);
-    }
-
-    @Test
-    void status_belowTheTargetAfterJoiningLate_isJoinedLate() {
-        assertThat(ClanGamesTargets.status(999, 1_000, true, true)).isEqualTo(TargetStatus.JOINED_LATE);
+    void status_aboveTheTargetAfterTheEvent_isReached() {
+        assertThat(ClanGamesTargets.status(1_200, 1_000, true)).isEqualTo(TargetStatus.REACHED);
     }
 
     @Test
     void status_belowTheTargetWhileTheEventRuns_isInProgress() {
-        assertThat(ClanGamesTargets.status(999, 1_000, false, false)).isEqualTo(TargetStatus.IN_PROGRESS);
+        assertThat(ClanGamesTargets.status(999, 1_000, false)).isEqualTo(TargetStatus.IN_PROGRESS);
     }
 
     @Test
     void status_belowTheTargetAfterTheEvent_isMissed() {
-        assertThat(ClanGamesTargets.status(999, 1_000, false, true)).isEqualTo(TargetStatus.MISSED);
+        assertThat(ClanGamesTargets.status(999, 1_000, true)).isEqualTo(TargetStatus.MISSED);
     }
 
     @Test

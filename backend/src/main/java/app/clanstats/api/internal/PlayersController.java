@@ -71,6 +71,7 @@ class PlayersController {
                         season.reachedCap(),
                         ApiMapping.targetPoints(season.target()),
                         ApiMapping.targetStatus(season.target()),
+                        ApiMapping.lateJoin(season.lateJoin()),
                         season.pointsPerDay()));
     }
 

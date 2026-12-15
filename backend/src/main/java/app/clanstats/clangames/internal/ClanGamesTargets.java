@@ -80,12 +80,13 @@ final class ClanGamesTargets {
                 .max(Comparator.comparing(Target::validFrom));
     }
 
-    static TargetStatus status(int points, int target, boolean joinedLate, boolean ended) {
+    /**
+     * How the points compare with the target. Joining late changes nothing: the player can still
+     * earn points, and the API reports the late join separately.
+     */
+    static TargetStatus status(int points, int target, boolean ended) {
         if (points >= target) {
             return TargetStatus.REACHED;
-        }
-        if (joinedLate) {
-            return TargetStatus.JOINED_LATE;
         }
         return ended ? TargetStatus.MISSED : TargetStatus.IN_PROGRESS;
     }
