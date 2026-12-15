@@ -20,8 +20,8 @@ export interface ClanNavigation {
   readonly desktop: readonly NavItem[];
 }
 
-/** The navigation of a tracked clan. */
-export function clanNavigation(clanTag: string): ClanNavigation {
+/** The navigation of a tracked clan, with its family if it belongs to one. */
+export function clanNavigation(clanTag: string, familyId: string | null = null): ClanNavigation {
   const base = '/clans/' + tagPath(clanTag);
   const item = (
     id: string,
@@ -68,6 +68,18 @@ export function clanNavigation(clanTag: string): ClanNavigation {
       ),
       donations,
       members,
+      ...(familyId === null
+        ? []
+        : [
+            {
+              id: 'family',
+              label: $localize`:@@nav.family:Clan family`,
+              icon: 'family' as const,
+              path: '/families/' + encodeURIComponent(familyId),
+              alsoFor: [],
+              exact: false,
+            },
+          ]),
     ],
   };
 }

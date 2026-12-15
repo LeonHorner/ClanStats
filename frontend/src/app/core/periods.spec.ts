@@ -1,4 +1,4 @@
-import { monthKey, neighbors, splitDuration, findPeriod } from './periods';
+import { findPeriod, monthKey, neighbors, periodAt, splitDuration } from './periods';
 
 describe('periods', () => {
   it('keys a timestamp by its UTC month', () => {
@@ -58,5 +58,13 @@ describe('findPeriod', () => {
   it('finds nothing for an unknown key or without periods', () => {
     expect(findPeriod(items, 'x', keyOf)).toBe(-1);
     expect(findPeriod([], null, keyOf)).toBe(-1);
+  });
+});
+
+describe('periodAt', () => {
+  it('is the period at an index, or null when none was found', () => {
+    expect(periodAt(['b', 'a'], 0)).toBe('b');
+    expect(periodAt(['b', 'a'], 1)).toBe('a');
+    expect(periodAt(['b', 'a'], -1)).toBeNull();
   });
 });

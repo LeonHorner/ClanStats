@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
+import { ClanContext } from './core/clan-context';
 
 @Component({ template: '<h1>Page</h1>' })
 class Page {}
@@ -14,14 +17,23 @@ describe('App', () => {
           { path: '', component: Page },
           { path: 'clans/:clanTag', component: Page },
           { path: 'clans/:clanTag/:section', component: Page },
+          { path: 'players/:playerTag', component: Page },
         ]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
       ],
     });
   });
 
-  async function render(url: string): Promise<HTMLElement> {
+  /** Renders the shell at a URL; clan pages ask for the families, answered with `families`. */
+  async function render(url: string, families: object[] = []): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl(url);
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    for (const request of TestBed.inject(HttpTestingController).match('/api/v1/families')) {
+      request.flush(families);
+    }
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
@@ -81,5 +93,24 @@ describe('App', () => {
       (a) => a.textContent.trim() === 'Source code',
     );
     expect(link?.getAttribute('href')).toBe('https://github.com/LeonHorner/ClanStats');
+  });
+
+  it("links the clan's family in the sidebar", async () => {
+    const element = await render('/clans/2PQ0LY', [
+      { id: 'other', name: 'Other Family', clans: [{ tag: '#9QGRJC' }] },
+      { id: 'example', name: 'Example Family', clans: [{ tag: '#2PQ0LY' }] },
+    ]);
+
+    const family = element.querySelector('.side-link[href="/families/example"]');
+    expect(family?.textContent.trim()).toBe('Clan family');
+    expect(links(element, '.tab')).not.toContain('Clan family');
+  });
+
+  it("shows the navigation of a player's clan", async () => {
+    TestBed.inject(ClanContext).clanTag.set('#2PQ0LY');
+
+    const element = await render('/players/90LJQP');
+
+    expect(element.querySelector('.tab')?.getAttribute('href')).toBe('/clans/2PQ0LY');
   });
 });

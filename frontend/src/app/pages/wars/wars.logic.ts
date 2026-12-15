@@ -32,35 +32,15 @@ export function warRows(participants: readonly Participant[], war: War): WarRow[
       .filter((participant) => participant.side === 'opponent')
       .map((participant) => [participant.tag, participant.mapPosition]),
   );
-  const unused: AttackSlot = {
-    kind: war.state === 'ended' ? 'missed' : 'open',
-    stars: 0,
-    destruction: 0,
-    defenderPosition: null,
-  };
   return participants
     .filter((participant) => participant.side === 'clan')
     .sort((a, b) => a.mapPosition - b.mapPosition)
-    .map((participant) => {
-      const used = [...participant.attacks]
-        .sort((a, b) => a.order - b.order)
-        .map<AttackSlot>((attack) => ({
-          kind: 'used',
-          stars: attack.stars,
-          destruction: attack.destruction,
-          defenderPosition: positions.get(attack.defenderTag) ?? null,
-        }));
-      const open = Array.from(
-        { length: Math.max(0, war.attacksPerMember - used.length) },
-        () => unused,
-      );
-      return {
-        position: participant.mapPosition,
-        name: participant.name,
-        tag: participant.tag,
-        slots: [...used, ...open],
-      };
-    });
+    .map((participant) => ({
+      position: participant.mapPosition,
+      name: participant.name,
+      tag: participant.tag,
+      slots: attackSlots(participant.attacks, war.attacksPerMember, war.state, positions),
+    }));
 }
 
 /** Attacks the clan used, of all it has. */
@@ -87,4 +67,34 @@ export function warPhase(war: War, now: Date): WarPhase {
     default:
       return { state: 'ended', secondsLeft: null };
   }
+}
+
+/**
+ * A member's attacks in a war: the used ones in order, then the rest of the attacks the member
+ * has, open while the war runs and missed after it ended.
+ */
+export function attackSlots(
+  attacks: Participant['attacks'],
+  attacksPerMember: number,
+  state: string,
+  defenderPositions: ReadonlyMap<string, number> = new Map(),
+): AttackSlot[] {
+  const used = [...attacks]
+    .sort((a, b) => a.order - b.order)
+    .map<AttackSlot>((attack) => ({
+      kind: 'used',
+      stars: attack.stars,
+      destruction: attack.destruction,
+      defenderPosition: defenderPositions.get(attack.defenderTag) ?? null,
+    }));
+  const unused: AttackSlot = {
+    kind: state === 'ended' ? 'missed' : 'open',
+    stars: 0,
+    destruction: 0,
+    defenderPosition: null,
+  };
+  return [
+    ...used,
+    ...Array.from({ length: Math.max(0, attacksPerMember - used.length) }, () => unused),
+  ];
 }

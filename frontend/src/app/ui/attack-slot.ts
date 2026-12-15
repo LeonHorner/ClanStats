@@ -45,7 +45,9 @@ export interface Attack {
   template: `
     @switch (attack().kind) {
       @case ('used') {
-        <app-stars [count]="attack().stars" />&ngsp;<span>{{ attack().destruction / 100 | percent: '1.0-1' }}</span>
+        <app-stars [count]="attack().stars" />&ngsp;<span>{{
+          attack().destruction / 100 | percent: '1.0-1'
+        }}</span>
       }
       @case ('open') {
         <span i18n="@@war.attackOpen">open</span>

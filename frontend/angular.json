@@ -3,9 +3,7 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "schematicCollections": [
-      "angular-eslint"
-    ]
+    "schematicCollections": ["angular-eslint"]
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -49,16 +47,14 @@
             },
             "localize": true,
             "i18nMissingTranslation": "error",
-            "polyfills": [
-              "@angular/localize/init"
-            ]
+            "polyfills": ["@angular/localize/init"]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "350kB",
+                  "maximumWarning": "400kB",
                   "maximumError": "500kB"
                 },
                 {
@@ -73,14 +69,10 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
-              "localize": [
-                "en"
-              ]
+              "localize": ["en"]
             },
             "de": {
-              "localize": [
-                "de"
-              ]
+              "localize": ["de"]
             }
           },
           "defaultConfiguration": "production"
@@ -107,22 +99,14 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "runnerConfig": "vitest-base.config.mts",
-            "coverageReporters": [
-              "text-summary",
-              "lcov"
-            ],
-            "polyfills": [
-              "@angular/localize/init"
-            ]
+            "coverageReporters": ["text-summary", "lcov"],
+            "polyfills": ["@angular/localize/init"]
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "src/**/*.ts",
-              "src/**/*.html"
-            ]
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
           }
         },
         "extract-i18n": {

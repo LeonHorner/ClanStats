@@ -1,0 +1,104 @@
+import { RESPONSE_INIT } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ClanContext } from '../../core/clan-context';
+import { PageHarness } from '../../testing/page-harness';
+
+const PLAYER = '/api/v1/players/90LJQP';
+
+const event = (start: string, end: string, points: number, extra: object = {}) => ({
+  clanName: 'Example Clan',
+  clanTag: '#2PQ0LY',
+  start,
+  end,
+  points,
+  pointsCap: 4000,
+  pointsPerDay: [],
+  reachedCap: false,
+  target: 1000,
+  targetStatus: points >= 1000 ? 'reached' : 'missed',
+  lateJoin: null,
+  ...extra,
+});
+
+async function open() {
+  const page = await PageHarness.open('/players/90LJQP', '2026-12-25T10:00:00Z');
+  await page.respondAll({
+    [PLAYER]: {
+      tag: '#90LJQP',
+      name: 'Moosbart',
+      townHallLevel: 12,
+      updatedAt: '2026-12-25T09:00:00Z',
+      clan: {
+        tag: '#2PQ0LY',
+        name: 'Example Clan',
+        role: 'member',
+        joinedAt: '2026-12-24T12:00:00Z',
+      },
+    },
+    [`${PLAYER}/clan-games?limit=12`]: {
+      items: [
+        event('2026-12-22T08:00:00Z', '2026-12-28T08:00:00Z', 330, {
+          targetStatus: 'in_progress',
+          lateJoin: { day: 3, joinedAt: '2026-12-24T12:00:00Z', remainingSeconds: 331_200 },
+        }),
+        event('2026-11-22T08:00:00Z', '2026-11-28T08:00:00Z', 1200),
+      ],
+      nextCursor: null,
+    },
+    [`${PLAYER}/wars?limit=10`]: { items: [], nextCursor: null },
+    [`${PLAYER}/donations`]: {
+      from: '2026-12-01T00:00:00Z',
+      to: '2026-12-25T10:00:00Z',
+      days: [
+        { date: '2026-12-24', donated: 300, received: 100 },
+        { date: '2026-12-25', donated: 150, received: 350 },
+      ],
+    },
+  });
+  return page;
+}
+
+describe('Player page', () => {
+  it('shows the player with the clan and its navigation', async () => {
+    const page = await open();
+
+    expect(page.text('h1')).toBe('Moosbart');
+    expect(page.text('.page-head .meta')).toBe('#90LJQP · Town Hall 12');
+    expect(page.text('.profile')).toBe('Member in Example Clan since Dec 24, 2026');
+    expect(TestBed.inject(ClanContext).clanTag()).toBe('#2PQ0LY');
+    page.verify();
+  });
+
+  it('shows the current Clan Games with the late join and the earlier ones', async () => {
+    const page = await open();
+
+    expect(page.text('#player-clan-games')).toBe('Clan Games · December 2026');
+    expect(page.text('[aria-labelledby="player-clan-games"] .number-lg')).toBe('330');
+    expect(page.text('[aria-labelledby="player-clan-games"] app-target-status')).toBe('on the way');
+    expect(page.text('[aria-labelledby="player-clan-games"] app-late-join-hint')).toBe(
+      'Joined on day 3 · 3 days 20 h left then',
+    );
+    expect(page.texts('[aria-labelledby="player-earlier"] .row-name')).toEqual(['November 2026']);
+    expect(page.texts('[aria-labelledby="player-earlier"] app-target-status')).toEqual(['reached']);
+  });
+
+  it('adds up the donations of the season', async () => {
+    const page = await open();
+
+    expect(page.texts('[aria-labelledby="player-donations"] .number')).toEqual(['450', '450']);
+    expect(page.text('[aria-labelledby="player-wars"] .empty')).toBe(
+      'No wars recorded for this player yet.',
+    );
+  });
+
+  it('answers 404 for an unknown player', async () => {
+    const response: ResponseInit = { status: 200 };
+    const page = await PageHarness.open('/players/QQQQQQ', '2026-12-25T10:00:00Z', [
+      { provide: RESPONSE_INIT, useValue: response },
+    ]);
+    await page.fail('/api/v1/players/QQQQQQ', 404);
+
+    expect(page.text('h1')).toBe('Player not found');
+    expect(response.status).toBe(404);
+  });
+});

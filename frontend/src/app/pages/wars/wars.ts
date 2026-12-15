@@ -13,7 +13,7 @@ import { ApiType } from '../../api/api';
 import { playerLink } from '../../core/api-paths';
 import { CLOCK } from '../../core/clock';
 import { formatDay } from '../../core/dates';
-import { findPeriod, neighbors } from '../../core/periods';
+import { findPeriod, neighbors, periodAt } from '../../core/periods';
 import { AttackSlot } from '../../ui/attack-slot';
 import { Duration } from '../../ui/duration';
 import { ErrorState } from '../../ui/error-state';
@@ -64,7 +64,7 @@ export class Wars {
   private readonly index = computed(() =>
     findPeriod(this.items(), this.war() ?? null, (war) => war.preparationStartTime),
   );
-  protected readonly selected = computed(() => this.items()[this.index()] ?? null);
+  protected readonly selected = computed(() => periodAt(this.items(), this.index()));
   protected readonly missing = computed(
     () => this.wars.hasValue() && this.war() !== undefined && this.index() < 0,
   );

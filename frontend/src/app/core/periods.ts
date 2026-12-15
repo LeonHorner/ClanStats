@@ -35,3 +35,8 @@ export function findPeriod<T>(
   }
   return items.findIndex((item) => keyOf(item) === key);
 }
+
+/** The period at an index from {@link findPeriod}, or null for -1. */
+export function periodAt<T>(items: readonly T[], index: number): T | null {
+  return index < 0 ? null : (items.at(index) ?? null);
+}

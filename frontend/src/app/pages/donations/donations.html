@@ -1,0 +1,112 @@
+@if (missing()) {
+  <app-missing [title]="missingTitle" [text]="missingText" />
+} @else {
+  <div class="page">
+    <app-clan-head [title]="title" />
+
+    @if (seasons.error()) {
+      <app-error-state (retry)="seasons.reload()" />
+    } @else if (seasons.isLoading()) {
+      <app-skeleton [count]="6" />
+    } @else if (selected()) {
+      <div class="split">
+        <section class="card" aria-labelledby="season-heading">
+          @if (period(); as p) {
+            <app-period-switcher
+              [label]="p.label"
+              [detail]="p.detail"
+              [previous]="p.previous"
+              [next]="p.next"
+              [previousLabel]="previousLabel"
+              [nextLabel]="nextLabel"
+              headingId="season-heading"
+            />
+          }
+          @if (totals(); as t) {
+            <div class="kpis">
+              <div class="kpi">
+                <span class="kpi-label" i18n="@@donations.donated">Troops donated</span>
+                <span class="number">{{ t.donated | number }}</span>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label" i18n="@@donations.received">Troops received</span>
+                <span class="number">{{ t.received | number }}</span>
+              </div>
+            </div>
+          }
+          @if (history.error()) {
+            <app-error-state (retry)="history.reload()" />
+          } @else if (history.hasValue()) {
+            <app-bar-chart [bars]="bars()" [caption]="chartCaption" />
+          } @else {
+            <app-skeleton />
+          }
+        </section>
+
+        <section class="card" aria-labelledby="donation-members-heading">
+          <h2 id="donation-members-heading" class="h2" i18n="@@clanGames.membersHeading">
+            Members
+          </h2>
+          @if (donations.error()) {
+            <app-error-state (retry)="donations.reload()" />
+          } @else if (!donations.hasValue()) {
+            <app-skeleton [count]="8" />
+          } @else if (rows().length === 0) {
+            <p class="empty" i18n="@@donations.noMembers">
+              No donations recorded in this season yet.
+            </p>
+          } @else {
+            <ul class="list phone-only">
+              @for (row of rows(); track row.tag) {
+                <li>
+                  <a class="row" [routerLink]="playerLink(row.tag)">
+                    <span class="rank">{{ row.rank }}</span>
+                    <span class="row-main">
+                      <span class="row-name">{{ row.name }}</span>
+                      <span class="row-sub" i18n="@@donations.receivedShort"
+                        >received {{ row.received | number }}</span
+                      >
+                    </span>
+                    <span class="number">{{ row.donated | number }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+            <div class="table-wrap desktop-only">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col" i18n="@@table.rank">Rank</th>
+                    <th scope="col" i18n="@@table.player">Player</th>
+                    <th scope="col" class="end" i18n="@@donations.donatedColumn">Donated</th>
+                    <th scope="col" class="end" i18n="@@donations.receivedColumn">Received</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of rows(); track row.tag) {
+                    <tr>
+                      <td>
+                        <span class="rank">{{ row.rank }}</span>
+                      </td>
+                      <td>
+                        <a class="player-link" [routerLink]="playerLink(row.tag)">{{ row.name }}</a>
+                      </td>
+                      <td class="end">
+                        <span class="number">{{ row.donated | number }}</span>
+                      </td>
+                      <td class="end meta">{{ row.received | number }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      </div>
+    } @else {
+      <p class="empty" i18n="@@donations.none">
+        No donations recorded yet. ClanStats records donations from the day it follows the clan.
+      </p>
+    }
+  </div>
+}

@@ -13,7 +13,7 @@ import { ApiType } from '../../api/api';
 import { playerLink } from '../../core/api-paths';
 import { CLOCK } from '../../core/clock';
 import { formatDay, formatMonth } from '../../core/dates';
-import { findPeriod, monthKey, neighbors } from '../../core/periods';
+import { findPeriod, monthKey, neighbors, periodAt } from '../../core/periods';
 import { Bar, BarChart } from '../../ui/bar-chart';
 import { ErrorState } from '../../ui/error-state';
 import { LateJoinHint } from '../../ui/late-join-hint';
@@ -80,7 +80,7 @@ export class ClanGames {
   private readonly index = computed(() =>
     findPeriod(this.items(), this.season() ?? null, (event) => monthKey(event.start)),
   );
-  protected readonly event = computed(() => this.items()[this.index()] ?? null);
+  protected readonly event = computed(() => periodAt(this.items(), this.index()));
   protected readonly missing = computed(
     () => this.events.hasValue() && this.season() !== undefined && this.index() < 0,
   );

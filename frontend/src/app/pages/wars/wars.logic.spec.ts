@@ -1,5 +1,5 @@
 import { ApiType } from '../../api/api';
-import { attackSummary, warPhase, warRows } from './wars.logic';
+import { attackSlots, attackSummary, warPhase, warRows } from './wars.logic';
 
 type Participant = ApiType<'WarParticipantResponse'>;
 type War = ApiType<'WarResponse'>;
@@ -25,7 +25,7 @@ const member = (
   attacks: Participant['attacks'] = [],
 ): Participant => ({
   name,
-  tag: '#' + name.toUpperCase().slice(0, 2) + mapPosition,
+  tag: '#' + name.toUpperCase().slice(0, 2) + String(mapPosition),
   side,
   mapPosition,
   townHallLevel: 15,
@@ -43,7 +43,7 @@ const attack = (defenderTag: string, stars: number, destruction: number, order: 
 const participants = [
   member('Nordlicht', 'clan', 2, [attack('#RI2', 2, 64, 3)]),
   member('Aurora', 'clan', 1, [attack('#RI1', 1, 40, 2), attack('#RI2', 3, 100, 1)]),
-  member('Riese', 'opponent', 1),
+  member('Riese', 'opponent', 1, [attack('#AU1', 2, 80, 4)]),
   member('Riff', 'opponent', 2),
 ];
 
@@ -111,6 +111,25 @@ describe('wars logic', () => {
         secondsLeft: null,
       });
       expect(warPhase(war(), new Date('2026-12-17T00:00:00Z')).secondsLeft).toBe(0);
+    });
+  });
+
+  describe('attackSlots', () => {
+    it('lists used attacks in order, then the rest as open or missed', () => {
+      const attacks = [attack('#RI2', 2, 70, 9), attack('#RI1', 3, 100, 4)];
+
+      expect(attackSlots(attacks, 3, 'in_war').map((slot) => [slot.kind, slot.stars])).toEqual([
+        ['used', 3],
+        ['used', 2],
+        ['open', 0],
+      ]);
+      expect(attackSlots([], 1, 'ended').map((slot) => slot.kind)).toEqual(['missed']);
+    });
+
+    it('names the attacked base when its position is known', () => {
+      const [slot] = attackSlots([attack('#RI2', 2, 70, 1)], 1, 'ended', new Map([['#RI2', 7]]));
+
+      expect(slot.defenderPosition).toBe(7);
     });
   });
 });

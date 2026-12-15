@@ -37,7 +37,29 @@ export class PageHarness {
   }
 
   get element(): HTMLElement {
-    return this.router.routeNativeElement as HTMLElement;
+    const element = this.router.routeNativeElement;
+    if (!element) {
+      throw new Error('The URL shows no page');
+    }
+    return element;
+  }
+
+  /** The first element matching a selector; fails the test if there is none. */
+  find(selector: string): HTMLElement {
+    const element = this.element.querySelector(selector);
+    if (!(element instanceof HTMLElement)) {
+      throw new Error('Nothing matches ' + selector);
+    }
+    return element;
+  }
+
+  /** The first input field matching a selector; fails the test if there is none. */
+  input(selector: string): HTMLInputElement {
+    const element = this.find(selector);
+    if (!(element instanceof HTMLInputElement)) {
+      throw new Error(selector + ' is no input field');
+    }
+    return element;
   }
 
   /** Answers the open request for a URL (path and query) and renders the result. */

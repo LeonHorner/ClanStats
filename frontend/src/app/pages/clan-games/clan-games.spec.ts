@@ -182,7 +182,7 @@ describe('ClanGames page', () => {
     await page.fail(`${CLAN}/clan-games?limit=100`, 500);
 
     expect(page.text('app-error-state p')).toBe('The data could not be loaded.');
-    (page.element.querySelector('app-error-state button') as HTMLButtonElement).click();
+    page.find('app-error-state button').click();
     await page.settle();
     await page.respond(`${CLAN}/clan-games?limit=100`, events);
     expect(page.text('app-period-switcher h2')).toBe('December 2026');

@@ -19,6 +19,30 @@
         <target>Einstellungen</target>
       </segment>
     </unit>
+    <unit id="shell.legal">
+      <segment>
+        <source>Legal</source>
+        <target>Rechtliches</target>
+      </segment>
+    </unit>
+    <unit id="legal.imprint">
+      <segment>
+        <source>Imprint</source>
+        <target>Impressum</target>
+      </segment>
+    </unit>
+    <unit id="legal.privacy">
+      <segment>
+        <source>Privacy policy</source>
+        <target>Datenschutzerklärung</target>
+      </segment>
+    </unit>
+    <unit id="legal.terms">
+      <segment>
+        <source>Terms of use</source>
+        <target>Nutzungsbedingungen</target>
+      </segment>
+    </unit>
     <unit id="shell.license">
       <segment>
         <source> ClanStats is free software under the GNU AGPL 3.0. <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;sourceCodeUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Source code</pc></source>
@@ -29,6 +53,66 @@
       <segment>
         <source> This material is unofficial and is not endorsed by Supercell. For more information see Supercell&apos;s <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;fanContentPolicyUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Fan Content Policy</pc>. </source>
         <target>Dieses Material ist inoffiziell und wird nicht von Supercell unterstützt. Weitere Informationen in Supercells <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;fanContentPolicyUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Fan-Content-Richtlinie</pc>.</target>
+      </segment>
+    </unit>
+    <unit id="overview.documentTitle">
+      <segment>
+        <source>Clan overview · ClanStats</source>
+        <target>Clanübersicht · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.documentTitle">
+      <segment>
+        <source>Clan Games · ClanStats</source>
+        <target>Clanspiele · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="war.documentTitle">
+      <segment>
+        <source>Clan war · ClanStats</source>
+        <target>Clankrieg · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="league.documentTitle">
+      <segment>
+        <source>Clan War League · ClanStats</source>
+        <target>Clankriegsliga · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="raids.documentTitle">
+      <segment>
+        <source>Raid Weekends · ClanStats</source>
+        <target>Raid-Wochenenden · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="donations.documentTitle">
+      <segment>
+        <source>Donations · ClanStats</source>
+        <target>Spenden · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="members.documentTitle">
+      <segment>
+        <source>Members · ClanStats</source>
+        <target>Mitglieder · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="player.documentTitle">
+      <segment>
+        <source>Player · ClanStats</source>
+        <target>Spieler · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="family.documentTitle">
+      <segment>
+        <source>Clan family · ClanStats</source>
+        <target>Clanfamilie · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="legal.documentTitle">
+      <segment>
+        <source>Legal · ClanStats</source>
+        <target>Rechtliches · ClanStats</target>
       </segment>
     </unit>
     <unit id="notFound.documentTitle">
@@ -85,6 +169,12 @@
         <target>Raid-Wochenenden</target>
       </segment>
     </unit>
+    <unit id="nav.family">
+      <segment>
+        <source>Clan family</source>
+        <target>Clanfamilie</target>
+      </segment>
+    </unit>
     <unit id="settings.theme">
       <segment>
         <source>Design</source>
@@ -115,10 +205,436 @@
         <target>System</target>
       </segment>
     </unit>
+    <unit id="clanGames.none">
+      <segment>
+        <source> No Clan Games recorded yet. ClanStats records every event from the day it follows the clan. </source>
+        <target>Noch keine Clanspiele aufgezeichnet. ClanStats zeichnet alle Clanspiele ab dem Tag auf, an dem es dem Clan folgt.</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.ofTopTier">
+      <segment>
+        <source>of <ph id="0" equiv="INTERPOLATION" disp="{{ topTier | number }}"/> points</source>
+        <target>von <ph id="0" equiv="INTERPOLATION" disp="{{ topTier | number }}"/> Punkten</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.clanProgress">
+      <segment>
+        <source>Clan points</source>
+        <target>Punkte des Clans</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.reachedCount">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ counts().reached }}"/> reached</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ counts().reached }}"/> erreicht</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.inProgressCount">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ counts().inProgress }}"/> on the way</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ counts().inProgress }}"/> unterwegs</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.missedCount">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ counts().missed }}"/> missed</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ counts().missed }}"/> verpasst</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.targetPerMember">
+      <segment>
+        <source> Target per member: <ph id="0" equiv="INTERPOLATION" disp="{{ t | number }}"/> points </source>
+        <target>Ziel pro Mitglied: <ph id="0" equiv="INTERPOLATION" disp="{{ t | number }}"/> Punkte</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.daysHeading">
+      <segment>
+        <source>Points per day</source>
+        <target>Punkte pro Tag</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.membersHeading">
+      <segment>
+        <source>Members</source>
+        <target>Mitglieder</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.filterLabel">
+      <segment>
+        <source>Filter by status</source>
+        <target>Nach Status filtern</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.noMembers">
+      <segment>
+        <source> No member matches this filter. Show all members to see everyone. </source>
+        <target>Kein Mitglied passt zu diesem Filter. Zeige alle Mitglieder, um alle zu sehen.</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.pointsOfTarget">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ row.points | number }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ row.target | number }}"/></source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ row.points | number }}"/> von <ph id="1" equiv="INTERPOLATION_1" disp="{{ row.target | number }}"/></target>
+      </segment>
+    </unit>
+    <unit id="table.rank">
+      <segment>
+        <source>Rank</source>
+        <target>Platz</target>
+      </segment>
+    </unit>
+    <unit id="table.player">
+      <segment>
+        <source>Player</source>
+        <target>Spieler</target>
+      </segment>
+    </unit>
+    <unit id="table.points">
+      <segment>
+        <source>Points</source>
+        <target>Punkte</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.progressColumn">
+      <segment>
+        <source>Progress to target</source>
+        <target>Fortschritt zum Ziel</target>
+      </segment>
+    </unit>
+    <unit id="table.status">
+      <segment>
+        <source>Status</source>
+        <target>Status</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.dayOf">
+      <segment>
+        <source>Day <ph id="0" equiv="day" disp="progress.day"/> of <ph id="1" equiv="days" disp="progress.days"/></source>
+        <target>Tag <ph id="0" equiv="day" disp="progress.day"/> von <ph id="1" equiv="days" disp="progress.days"/></target>
+      </segment>
+    </unit>
+    <unit id="clanGames.startsOn">
+      <segment>
+        <source>Starts on <ph id="0" equiv="date" disp="formatDay(event.start, this.locale)"/></source>
+        <target>Beginnt am <ph id="0" equiv="date" disp="formatDay(event.start, this.locale)"/></target>
+      </segment>
+    </unit>
+    <unit id="clanGames.endedOn">
+      <segment>
+        <source>Ended on <ph id="0" equiv="date" disp="formatDay(event.end, this.locale)"/></source>
+        <target>Beendet am <ph id="0" equiv="date" disp="formatDay(event.end, this.locale)"/></target>
+      </segment>
+    </unit>
+    <unit id="clanGames.filterAll">
+      <segment>
+        <source>All <ph id="0" equiv="count" disp="this.allRows().length"/></source>
+        <target>Alle <ph id="0" equiv="count" disp="this.allRows().length"/></target>
+      </segment>
+    </unit>
+    <unit id="clanGames.filterReached">
+      <segment>
+        <source>Reached <ph id="0" equiv="count" disp="counts.reached"/></source>
+        <target>Erreicht <ph id="0" equiv="count" disp="counts.reached"/></target>
+      </segment>
+    </unit>
+    <unit id="clanGames.filterOpen">
+      <segment>
+        <source>Open <ph id="0" equiv="count" disp="counts.inProgress + counts.missed"/></source>
+        <target>Offen <ph id="0" equiv="count" disp="counts.inProgress + counts.missed"/></target>
+      </segment>
+    </unit>
+    <unit id="clanGames.today">
+      <segment>
+        <source>today</source>
+        <target>heute</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.dayShort">
+      <segment>
+        <source>Day <ph id="0" equiv="day" disp="day"/></source>
+        <target>Tag <ph id="0" equiv="day" disp="day"/></target>
+      </segment>
+    </unit>
+    <unit id="clanGames.chartCaption">
+      <segment>
+        <source>Clan points per day</source>
+        <target>Punkte des Clans pro Tag</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.previous">
+      <segment>
+        <source>Earlier Clan Games</source>
+        <target>Frühere Clanspiele</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.next">
+      <segment>
+        <source>Later Clan Games</source>
+        <target>Spätere Clanspiele</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.missingTitle">
+      <segment>
+        <source>No Clan Games in this month</source>
+        <target>Keine Clanspiele in diesem Monat</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.missingText">
+      <segment>
+        <source>ClanStats has no Clan Games of this clan in this month. Pick another month.</source>
+        <target>ClanStats hat keine Clanspiele dieses Clans in diesem Monat. Wähle einen anderen Monat.</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.memberProgress">
+      <segment>
+        <source>Progress of <ph id="0" equiv="name" disp="name"/></source>
+        <target>Fortschritt von <ph id="0" equiv="name" disp="name"/></target>
+      </segment>
+    </unit>
+    <unit id="clan.missingTitle">
+      <segment>
+        <source>Clan not found</source>
+        <target>Clan nicht gefunden</target>
+      </segment>
+    </unit>
+    <unit id="clan.missingText">
+      <segment>
+        <source>ClanStats does not follow a clan with this tag. Check the tag or pick a clan on the start page.</source>
+        <target>ClanStats folgt keinem Clan mit diesem Tag. Prüfe den Tag oder wähle einen Clan auf der Startseite.</target>
+      </segment>
+    </unit>
+    <unit id="donations.donated">
+      <segment>
+        <source>Troops donated</source>
+        <target>Truppen gespendet</target>
+      </segment>
+    </unit>
+    <unit id="donations.received">
+      <segment>
+        <source>Troops received</source>
+        <target>Truppen erhalten</target>
+      </segment>
+    </unit>
+    <unit id="donations.noMembers">
+      <segment>
+        <source> No donations recorded in this season yet. </source>
+        <target>In dieser Saison wurden noch keine Spenden aufgezeichnet.</target>
+      </segment>
+    </unit>
+    <unit id="donations.receivedShort">
+      <segment>
+        <source>received <ph id="0" equiv="INTERPOLATION" disp="{{ row.received | number }}"/></source>
+        <target>erhalten <ph id="0" equiv="INTERPOLATION" disp="{{ row.received | number }}"/></target>
+      </segment>
+    </unit>
+    <unit id="donations.donatedColumn">
+      <segment>
+        <source>Donated</source>
+        <target>Gespendet</target>
+      </segment>
+    </unit>
+    <unit id="donations.receivedColumn">
+      <segment>
+        <source>Received</source>
+        <target>Erhalten</target>
+      </segment>
+    </unit>
+    <unit id="donations.none">
+      <segment>
+        <source> No donations recorded yet. ClanStats records donations from the day it follows the clan. </source>
+        <target>Noch keine Spenden aufgezeichnet. ClanStats zeichnet Spenden ab dem Tag auf, an dem es dem Clan folgt.</target>
+      </segment>
+    </unit>
+    <unit id="donations.runningSince">
+      <segment>
+        <source>Running since <ph id="0" equiv="date" disp="formatDay(season.start, this.locale)"/></source>
+        <target>Läuft seit <ph id="0" equiv="date" disp="formatDay(season.start, this.locale)"/></target>
+      </segment>
+    </unit>
+    <unit id="donations.chartCaption">
+      <segment>
+        <source>Troops donated per week</source>
+        <target>Gespendete Truppen pro Woche</target>
+      </segment>
+    </unit>
+    <unit id="donations.previous">
+      <segment>
+        <source>Earlier season</source>
+        <target>Frühere Saison</target>
+      </segment>
+    </unit>
+    <unit id="donations.next">
+      <segment>
+        <source>Later season</source>
+        <target>Spätere Saison</target>
+      </segment>
+    </unit>
+    <unit id="donations.missingTitle">
+      <segment>
+        <source>No season in this month</source>
+        <target>Keine Saison in diesem Monat</target>
+      </segment>
+    </unit>
+    <unit id="donations.missingText">
+      <segment>
+        <source>ClanStats has no donations of this clan for this season. Pick another month.</source>
+        <target>ClanStats hat keine Spenden dieses Clans für diese Saison. Wähle einen anderen Monat.</target>
+      </segment>
+    </unit>
+    <unit id="family.clanCount">
+      <segment>
+        <source> Clan family · <ph id="0" equiv="ICU" disp="{family.value().clans.length, plural,
+            =1 {1 clan}
+            other {{{ family.value().clans.length }} clans}
+          }" subFlows="5360651523767715507"/> </source>
+        <target>Clanfamilie · <ph id="0" equiv="ICU" disp="{family.value().clans.length, plural,
+            =1 {1 clan}
+            other {{{ family.value().clans.length }} clans}
+          }" subFlows="5360651523767715507"/></target>
+      </segment>
+    </unit>
+    <unit id="8445464747761498193">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 clan} other {<ph id="0" equiv="INTERPOLATION"/> clans}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Clan} other {<ph id="0" equiv="INTERPOLATION"/> Clans}}</target>
+      </segment>
+    </unit>
+    <unit id="family.clansHeading">
+      <segment>
+        <source>Clans</source>
+        <target>Clans</target>
+      </segment>
+    </unit>
+    <unit id="family.memberCount">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ count | number }}"/> members</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ count | number }}"/> Mitglieder</target>
+      </segment>
+    </unit>
+    <unit id="family.members">
+      <segment>
+        <source>Members</source>
+        <target>Mitglieder</target>
+      </segment>
+    </unit>
+    <unit id="family.wars">
+      <segment>
+        <source>Wars</source>
+        <target>Kriege</target>
+      </segment>
+    </unit>
+    <unit id="family.clanGamesPoints">
+      <segment>
+        <source>Clan Games points</source>
+        <target>Clanspiele-Punkte</target>
+      </segment>
+    </unit>
+    <unit id="family.wins">
+      <segment>
+        <source>Victories</source>
+        <target>Siege</target>
+      </segment>
+    </unit>
+    <unit id="family.clanGamesCaption">
+      <segment>
+        <source>Clan Games points of all clans per event</source>
+        <target>Clanspiele-Punkte aller Clans pro Monat</target>
+      </segment>
+    </unit>
+    <unit id="family.membersCaption">
+      <segment>
+        <source>Members of all clans at the end of each month</source>
+        <target>Mitglieder aller Clans am Ende jedes Monats</target>
+      </segment>
+    </unit>
+    <unit id="family.warsCaption">
+      <segment>
+        <source>Ended wars and victories per month</source>
+        <target>Beendete Kriege und Siege pro Monat</target>
+      </segment>
+    </unit>
+    <unit id="family.missingTitle">
+      <segment>
+        <source>Clan family not found</source>
+        <target>Clanfamilie nicht gefunden</target>
+      </segment>
+    </unit>
+    <unit id="family.missingText">
+      <segment>
+        <source>This clan family does not exist. Check the link or pick a clan on the start page.</source>
+        <target>Diese Clanfamilie gibt es nicht. Prüfe den Link oder wähle einen Clan auf der Startseite.</target>
+      </segment>
+    </unit>
     <unit id="home.intro">
       <segment>
         <source> Clan Games, wars and donations of your clan, with the history of every member. </source>
         <target>Clanspiele, Kriege und Spenden deines Clans, mit dem Verlauf jedes Mitglieds.</target>
+      </segment>
+    </unit>
+    <unit id="home.clansHeading">
+      <segment>
+        <source>Clans</source>
+        <target>Clans</target>
+      </segment>
+    </unit>
+    <unit id="home.clanSearch">
+      <segment>
+        <source>Find a clan</source>
+        <target>Clan suchen</target>
+      </segment>
+    </unit>
+    <unit id="members.searchPlaceholder">
+      <segment>
+        <source>Name or tag</source>
+        <target>Name oder Tag</target>
+      </segment>
+    </unit>
+    <unit id="home.noClan">
+      <segment>
+        <source> No clan found. ClanStats shows only the clans it follows; check the name or tag. </source>
+        <target>Kein Clan gefunden. ClanStats zeigt nur die Clans, denen es folgt; prüfe Name oder Tag.</target>
+      </segment>
+    </unit>
+    <unit id="home.playerHeading">
+      <segment>
+        <source>Players</source>
+        <target>Spieler</target>
+      </segment>
+    </unit>
+    <unit id="home.playerLabel">
+      <segment>
+        <source>Open a player by tag</source>
+        <target>Spieler über den Tag öffnen</target>
+      </segment>
+    </unit>
+    <unit id="home.playerInvalid">
+      <segment>
+        <source> This is not a player tag. Tags start with # and use the characters 0289PYLQGRJCUV. </source>
+        <target>Das ist kein Spieler-Tag. Tags beginnen mit # und bestehen aus den Zeichen 0289PYLQGRJCUV.</target>
+      </segment>
+    </unit>
+    <unit id="home.playerOpen">
+      <segment>
+        <source>Open player</source>
+        <target>Spieler öffnen</target>
+      </segment>
+    </unit>
+    <unit id="home.familiesHeading">
+      <segment>
+        <source>Clan families</source>
+        <target>Clanfamilien</target>
+      </segment>
+    </unit>
+    <unit id="home.familyClans">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 clan} other {<ph id="0" equiv="INTERPOLATION"/> clans}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Clan} other {<ph id="0" equiv="INTERPOLATION"/> Clans}}</target>
+      </segment>
+    </unit>
+    <unit id="legal.notConfigured">
+      <segment>
+        <source> The operator of this installation has not published this page yet. </source>
+        <target>Der Betreiber dieser Installation hat diese Seite noch nicht veröffentlicht.</target>
       </segment>
     </unit>
     <unit id="notFound.title">
@@ -133,10 +649,762 @@
         <target>Diese Adresse gibt es nicht. Prüfe den Link oder fang auf der Startseite an.</target>
       </segment>
     </unit>
+    <unit id="members.heading">
+      <segment>
+        <source>Current members</source>
+        <target>Aktuelle Mitglieder</target>
+      </segment>
+    </unit>
+    <unit id="members.count">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 member} other {<ph id="0" equiv="INTERPOLATION"/> members}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Mitglied} other {<ph id="0" equiv="INTERPOLATION"/> Mitglieder}}</target>
+      </segment>
+    </unit>
+    <unit id="members.searchLabel">
+      <segment>
+        <source>Find a member</source>
+        <target>Mitglied suchen</target>
+      </segment>
+    </unit>
+    <unit id="members.noMatch">
+      <segment>
+        <source> Nobody found. Check the spelling or search for the tag. </source>
+        <target>Niemand gefunden. Prüfe die Schreibweise oder suche nach dem Tag.</target>
+      </segment>
+    </unit>
+    <unit id="members.townHallShort">
+      <segment>
+        <source>TH <ph id="0" equiv="INTERPOLATION" disp="{{ member.townHallLevel }}"/></source>
+        <target>RH <ph id="0" equiv="INTERPOLATION" disp="{{ member.townHallLevel }}"/></target>
+      </segment>
+    </unit>
+    <unit id="members.role">
+      <segment>
+        <source>Role</source>
+        <target>Rolle</target>
+      </segment>
+    </unit>
+    <unit id="members.townHall">
+      <segment>
+        <source>Town Hall</source>
+        <target>Rathaus</target>
+      </segment>
+    </unit>
+    <unit id="members.since">
+      <segment>
+        <source>In the clan since</source>
+        <target>Im Clan seit</target>
+      </segment>
+    </unit>
+    <unit id="members.tag">
+      <segment>
+        <source>Tag</source>
+        <target>Tag</target>
+      </segment>
+    </unit>
+    <unit id="role.leader">
+      <segment>
+        <source>Leader</source>
+        <target>Anführer</target>
+      </segment>
+    </unit>
+    <unit id="role.coLeader">
+      <segment>
+        <source>Co-leader</source>
+        <target>Vize-Anführer</target>
+      </segment>
+    </unit>
+    <unit id="role.elder">
+      <segment>
+        <source>Elder</source>
+        <target>Ältester</target>
+      </segment>
+    </unit>
+    <unit id="role.member">
+      <segment>
+        <source>Member</source>
+        <target>Mitglied</target>
+      </segment>
+    </unit>
+    <unit id="overview.noneYet">
+      <segment>
+        <source>Nothing recorded yet.</source>
+        <target>Noch nichts aufgezeichnet.</target>
+      </segment>
+    </unit>
+    <unit id="overview.warPreparation">
+      <segment>
+        <source>Clan war · battle starts in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+            /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+            /&gt;"></pc></source>
+        <target>Clankrieg · Kampf beginnt in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+            /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+            /&gt;"></pc></target>
+      </segment>
+    </unit>
+    <unit id="overview.warRunning">
+      <segment>
+        <source>Clan war · ends in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+            /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+            /&gt;"></pc></source>
+        <target>Clankrieg · endet in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+            /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+            /&gt;"></pc></target>
+      </segment>
+    </unit>
+    <unit id="overview.against">
+      <segment>
+        <source>against <ph id="0" equiv="INTERPOLATION" disp="{{ w.opponent.name }}"/></source>
+        <target>gegen <ph id="0" equiv="INTERPOLATION" disp="{{ w.opponent.name }}"/></target>
+      </segment>
+    </unit>
+    <unit id="overview.raid">
+      <segment>
+        <source>Raid Weekend</source>
+        <target>Raid-Wochenende</target>
+      </segment>
+    </unit>
+    <unit id="overview.raidLoot">
+      <segment>
+        <source>Capital gold · <ph id="0" equiv="INTERPOLATION" disp="{{ r.totalAttacks | number }}"/> attacks</source>
+        <target>Kapitalgold · <ph id="0" equiv="INTERPOLATION" disp="{{ r.totalAttacks | number }}"/> Angriffe</target>
+      </segment>
+    </unit>
+    <unit id="overview.donations">
+      <segment>
+        <source> Donations · <ph id="0" equiv="INTERPOLATION" disp="{{ donationMonth() }}"/> </source>
+        <target>Spenden · <ph id="0" equiv="INTERPOLATION" disp="{{ donationMonth() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="overview.troopsDonated">
+      <segment>
+        <source>troops donated</source>
+        <target>Truppen gespendet</target>
+      </segment>
+    </unit>
+    <unit id="overview.daysHeading">
+      <segment>
+        <source>Clan Games per day</source>
+        <target>Clanspiele pro Tag</target>
+      </segment>
+    </unit>
+    <unit id="overview.show">
+      <segment>
+        <source>Show</source>
+        <target>Ansehen</target>
+      </segment>
+    </unit>
+    <unit id="overview.topHeading">
+      <segment>
+        <source>Clan Games points</source>
+        <target>Clanspiele-Punkte</target>
+      </segment>
+    </unit>
+    <unit id="overview.showAll">
+      <segment>
+        <source>Show all <ph id="0" equiv="INTERPOLATION" disp="{{ rows().length }}"/></source>
+        <target>Alle <ph id="0" equiv="INTERPOLATION" disp="{{ rows().length }}"/> ansehen</target>
+      </segment>
+    </unit>
+    <unit id="overview.familyClans">
+      <segment>
+        <source>Clan family · <ph id="0" equiv="ICU" disp="{f.clans.length, plural, =1 {1 clan} other {{{ f.clans.length }} clans}}" subFlows="5360651523767715507"/></source>
+        <target>Clanfamilie · <ph id="0" equiv="ICU" disp="{f.clans.length, plural, =1 {1 clan} other {{{ f.clans.length }} clans}}" subFlows="5360651523767715507"/></target>
+      </segment>
+    </unit>
+    <unit id="overview.clanGamesRunning">
+      <segment>
+        <source>Clan Games · day <ph id="0" equiv="day" disp="progress.day"/> of <ph id="1" equiv="days" disp="progress.days"/></source>
+        <target>Clanspiele · Tag <ph id="0" equiv="day" disp="progress.day"/> von <ph id="1" equiv="days" disp="progress.days"/></target>
+      </segment>
+    </unit>
+    <unit id="overview.clanGamesMonth">
+      <segment>
+        <source>Clan Games · <ph id="0" equiv="month" disp="formatMonth(event.start, this.locale)"/></source>
+        <target>Clanspiele · <ph id="0" equiv="month" disp="formatMonth(event.start, this.locale)"/></target>
+      </segment>
+    </unit>
+    <unit id="player.townHall">
+      <segment>
+        <source>· Town Hall <ph id="0" equiv="INTERPOLATION" disp="{{ player.value().townHallLevel }}"/></source>
+        <target>· Rathaus <ph id="0" equiv="INTERPOLATION" disp="{{ player.value().townHallLevel }}"/></target>
+      </segment>
+    </unit>
+    <unit id="player.clan">
+      <segment>
+        <source>Clan</source>
+        <target>Clan</target>
+      </segment>
+    </unit>
+    <unit id="player.inClan">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ role(c.role) }}"/> in <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;player-link&quot; [routerLink]=&quot;clanLink(c.tag)&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="2" equiv="INTERPOLATION_1" disp="{{ c.name }}"/></pc> since <ph id="3" equiv="INTERPOLATION_2" disp="{{ date(c.joinedAt) }}"/></source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ role(c.role) }}"/> in <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;player-link&quot; [routerLink]=&quot;clanLink(c.tag)&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="2" equiv="INTERPOLATION_1" disp="{{ c.name }}"/></pc> seit <ph id="3" equiv="INTERPOLATION_2" disp="{{ date(c.joinedAt) }}"/></target>
+      </segment>
+    </unit>
+    <unit id="player.noClan">
+      <segment>
+        <source>Not in a clan ClanStats follows right now.</source>
+        <target>Gerade in keinem Clan, dem ClanStats folgt.</target>
+      </segment>
+    </unit>
+    <unit id="player.ofTarget">
+      <segment>
+        <source>of <ph id="0" equiv="INTERPOLATION" disp="{{ target | number }}"/> points</source>
+        <target>von <ph id="0" equiv="INTERPOLATION" disp="{{ target | number }}"/> Punkten</target>
+      </segment>
+    </unit>
+    <unit id="player.noClanGames">
+      <segment>
+        <source> No Clan Games recorded for this player yet. </source>
+        <target>Für diesen Spieler sind noch keine Clanspiele aufgezeichnet.</target>
+      </segment>
+    </unit>
+    <unit id="player.earlierHeading">
+      <segment>
+        <source>Earlier Clan Games</source>
+        <target>Frühere Clanspiele</target>
+      </segment>
+    </unit>
+    <unit id="player.pointsOfTarget">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ event.points | number }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ target | number }}"/></source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ event.points | number }}"/> von <ph id="1" equiv="INTERPOLATION_1" disp="{{ target | number }}"/></target>
+      </segment>
+    </unit>
+    <unit id="player.pointsOnly">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ event.points | number }}"/> points</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ event.points | number }}"/> Punkte</target>
+      </segment>
+    </unit>
+    <unit id="player.noEarlier">
+      <segment>
+        <source>No earlier Clan Games yet.</source>
+        <target>Noch keine früheren Clanspiele.</target>
+      </segment>
+    </unit>
+    <unit id="player.warsHeading">
+      <segment>
+        <source>Wars</source>
+        <target>Kriege</target>
+      </segment>
+    </unit>
+    <unit id="player.warAgainst">
+      <segment>
+        <source>against <ph id="0" equiv="INTERPOLATION" disp="{{ row.opponent }}"/></source>
+        <target>gegen <ph id="0" equiv="INTERPOLATION" disp="{{ row.opponent }}"/></target>
+      </segment>
+    </unit>
+    <unit id="player.noWars">
+      <segment>
+        <source>No wars recorded for this player yet.</source>
+        <target>Für diesen Spieler sind noch keine Kriege aufgezeichnet.</target>
+      </segment>
+    </unit>
+    <unit id="player.points">
+      <segment>
+        <source>Points</source>
+        <target>Punkte</target>
+      </segment>
+    </unit>
+    <unit id="player.target">
+      <segment>
+        <source>Target</source>
+        <target>Ziel</target>
+      </segment>
+    </unit>
+    <unit id="player.chartCaption">
+      <segment>
+        <source>Clan Games points per event</source>
+        <target>Clanspiele-Punkte pro Monat</target>
+      </segment>
+    </unit>
+    <unit id="player.missingTitle">
+      <segment>
+        <source>Player not found</source>
+        <target>Spieler nicht gefunden</target>
+      </segment>
+    </unit>
+    <unit id="player.missingText">
+      <segment>
+        <source>ClanStats knows no player with this tag. Players appear once they are members of a clan that ClanStats follows.</source>
+        <target>ClanStats kennt keinen Spieler mit diesem Tag. Spieler erscheinen, sobald sie Mitglied eines Clans sind, dem ClanStats folgt.</target>
+      </segment>
+    </unit>
+    <unit id="player.progress">
+      <segment>
+        <source>Progress to the target</source>
+        <target>Fortschritt zum Ziel</target>
+      </segment>
+    </unit>
+    <unit id="raids.endsIn">
+      <segment>
+        <source>Running · ends in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;secondsLeft()&quot; [minutes]=&quot;true&quot;
+                /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;secondsLeft()&quot; [minutes]=&quot;true&quot;
+                /&gt;"></pc></source>
+        <target>Läuft · endet in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;secondsLeft()&quot; [minutes]=&quot;true&quot;
+                /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;secondsLeft()&quot; [minutes]=&quot;true&quot;
+                /&gt;"></pc></target>
+      </segment>
+    </unit>
+    <unit id="raids.ended">
+      <segment>
+        <source>Ended</source>
+        <target>Beendet</target>
+      </segment>
+    </unit>
+    <unit id="raids.loot">
+      <segment>
+        <source>Capital gold</source>
+        <target>Kapitalgold</target>
+      </segment>
+    </unit>
+    <unit id="raids.attacks">
+      <segment>
+        <source>Attacks</source>
+        <target>Angriffe</target>
+      </segment>
+    </unit>
+    <unit id="raids.districts">
+      <segment>
+        <source>Districts destroyed</source>
+        <target>Distrikte zerstört</target>
+      </segment>
+    </unit>
+    <unit id="raids.medals">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ m | number }}"/> raid medals</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ m | number }}"/> Raid-Medaillen</target>
+      </segment>
+    </unit>
+    <unit id="raids.memberAttacks">
+      <segment>
+        <source>Attacks <ph id="0" equiv="INTERPOLATION" disp="{{ row.attacks }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ row.attackLimit }}"/></source>
+        <target>Angriffe <ph id="0" equiv="INTERPOLATION" disp="{{ row.attacks }}"/> von <ph id="1" equiv="INTERPOLATION_1" disp="{{ row.attackLimit }}"/></target>
+      </segment>
+    </unit>
+    <unit id="raids.attacksOf">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ row.attacks }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ row.attackLimit }}"/></source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ row.attacks }}"/> von <ph id="1" equiv="INTERPOLATION_1" disp="{{ row.attackLimit }}"/></target>
+      </segment>
+    </unit>
+    <unit id="raids.unused">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ row.unusedAttacks }}"/> unused</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ row.unusedAttacks }}"/> ungenutzt</target>
+      </segment>
+    </unit>
+    <unit id="raids.none">
+      <segment>
+        <source> No Raid Weekend recorded yet. ClanStats records every weekend from the day it follows the clan. </source>
+        <target>Noch kein Raid-Wochenende aufgezeichnet. ClanStats zeichnet alle Wochenenden ab dem Tag auf, an dem es dem Clan folgt.</target>
+      </segment>
+    </unit>
+    <unit id="raids.previous">
+      <segment>
+        <source>Earlier weekend</source>
+        <target>Früheres Wochenende</target>
+      </segment>
+    </unit>
+    <unit id="raids.next">
+      <segment>
+        <source>Later weekend</source>
+        <target>Späteres Wochenende</target>
+      </segment>
+    </unit>
+    <unit id="raids.missingTitle">
+      <segment>
+        <source>Raid Weekend not found</source>
+        <target>Raid-Wochenende nicht gefunden</target>
+      </segment>
+    </unit>
+    <unit id="raids.missingText">
+      <segment>
+        <source>ClanStats has no Raid Weekend of this clan that started at this time. Pick another weekend.</source>
+        <target>ClanStats hat kein Raid-Wochenende dieses Clans, das zu dieser Zeit begann. Wähle ein anderes Wochenende.</target>
+      </segment>
+    </unit>
+    <unit id="league.wins">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 win} other {<ph id="0" equiv="INTERPOLATION"/> wins}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Sieg} other {<ph id="0" equiv="INTERPOLATION"/> Siege}}</target>
+      </segment>
+    </unit>
+    <unit id="league.losses">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 loss} other {<ph id="0" equiv="INTERPOLATION"/> losses}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Niederlage} other {<ph id="0" equiv="INTERPOLATION"/> Niederlagen}}</target>
+      </segment>
+    </unit>
+    <unit id="league.ties">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 draw} other {<ph id="0" equiv="INTERPOLATION"/> draws}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Unentschieden} other {<ph id="0" equiv="INTERPOLATION"/> Unentschieden}}</target>
+      </segment>
+    </unit>
+    <unit id="league.stars">
+      <segment>
+        <source>Stars</source>
+        <target>Sterne</target>
+      </segment>
+    </unit>
+    <unit id="league.attacks">
+      <segment>
+        <source>Attacks</source>
+        <target>Angriffe</target>
+      </segment>
+    </unit>
+    <unit id="league.missed">
+      <segment>
+        <source>Missed attacks</source>
+        <target>Ausgelassene Angriffe</target>
+      </segment>
+    </unit>
+    <unit id="league.roundsHeading">
+      <segment>
+        <source>Rounds</source>
+        <target>Runden</target>
+      </segment>
+    </unit>
+    <unit id="league.score">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ round.stars }}"/> : <ph id="1" equiv="INTERPOLATION_1" disp="{{ round.opponentStars }}"/> stars</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ round.stars }}"/> : <ph id="1" equiv="INTERPOLATION_1" disp="{{ round.opponentStars }}"/> Sterne</target>
+      </segment>
+    </unit>
+    <unit id="league.noRounds">
+      <segment>
+        <source>No round has started yet.</source>
+        <target>Noch keine Runde hat begonnen.</target>
+      </segment>
+    </unit>
+    <unit id="league.memberAttacks">
+      <segment>
+        <source>Attacks <ph id="0" equiv="INTERPOLATION" disp="{{ row.attacks }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ row.wars }}"/></source>
+        <target>Angriffe <ph id="0" equiv="INTERPOLATION" disp="{{ row.attacks }}"/> von <ph id="1" equiv="INTERPOLATION_1" disp="{{ row.wars }}"/></target>
+      </segment>
+    </unit>
+    <unit id="league.memberStars">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 star} other {<ph id="0" equiv="INTERPOLATION"/> stars}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Stern} other {<ph id="0" equiv="INTERPOLATION"/> Sterne}}</target>
+      </segment>
+    </unit>
+    <unit id="league.memberMissed">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ row.missedAttacks }}"/> missed</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ row.missedAttacks }}"/> ausgelassen</target>
+      </segment>
+    </unit>
+    <unit id="league.none">
+      <segment>
+        <source> No Clan War League season recorded yet. ClanStats records every season from the day it follows the clan. </source>
+        <target>Noch keine Saison der Clankriegsliga aufgezeichnet. ClanStats zeichnet alle Saisons ab dem Tag auf, an dem es dem Clan folgt.</target>
+      </segment>
+    </unit>
+    <unit id="league.ended">
+      <segment>
+        <source>Ended</source>
+        <target>Beendet</target>
+      </segment>
+    </unit>
+    <unit id="league.roundRunning">
+      <segment>
+        <source>Round <ph id="0" equiv="round" disp="rounds[rounds.length - 1].round"/> running</source>
+        <target>Runde <ph id="0" equiv="round" disp="rounds[rounds.length - 1].round"/> läuft</target>
+      </segment>
+    </unit>
+    <unit id="league.running">
+      <segment>
+        <source>Running</source>
+        <target>Läuft</target>
+      </segment>
+    </unit>
+    <unit id="league.previous">
+      <segment>
+        <source>Earlier season</source>
+        <target>Frühere Saison</target>
+      </segment>
+    </unit>
+    <unit id="league.next">
+      <segment>
+        <source>Later season</source>
+        <target>Spätere Saison</target>
+      </segment>
+    </unit>
+    <unit id="league.missingTitle">
+      <segment>
+        <source>No league season in this month</source>
+        <target>Keine Ligasaison in diesem Monat</target>
+      </segment>
+    </unit>
+    <unit id="league.missingText">
+      <segment>
+        <source>ClanStats has no Clan War League season of this clan in this month. Pick another month.</source>
+        <target>ClanStats hat keine Saison der Clankriegsliga dieses Clans in diesem Monat. Wähle einen anderen Monat.</target>
+      </segment>
+    </unit>
+    <unit id="war.win">
+      <segment>
+        <source>Victory</source>
+        <target>Sieg</target>
+      </segment>
+    </unit>
+    <unit id="war.lose">
+      <segment>
+        <source>Defeat</source>
+        <target>Niederlage</target>
+      </segment>
+    </unit>
+    <unit id="war.tie">
+      <segment>
+        <source>Draw</source>
+        <target>Unentschieden</target>
+      </segment>
+    </unit>
+    <unit id="war.running">
+      <segment>
+        <source>running</source>
+        <target>läuft</target>
+      </segment>
+    </unit>
+    <unit id="war.views">
+      <segment>
+        <source>War views</source>
+        <target>Kriegsansichten</target>
+      </segment>
+    </unit>
+    <unit id="war.tabWar">
+      <segment>
+        <source>War</source>
+        <target>Krieg</target>
+      </segment>
+    </unit>
+    <unit id="war.tabLeague">
+      <segment>
+        <source>League</source>
+        <target>Liga</target>
+      </segment>
+    </unit>
+    <unit id="war.tabRaids">
+      <segment>
+        <source>Raids</source>
+        <target>Raids</target>
+      </segment>
+    </unit>
+    <unit id="war.leagueRound">
+      <segment>
+        <source>Clan War League · round <ph id="0" equiv="INTERPOLATION" disp="{{ league.round }}"/> · </source>
+        <target>Clankriegsliga · Runde <ph id="0" equiv="INTERPOLATION" disp="{{ league.round }}"/> · </target>
+      </segment>
+    </unit>
+    <unit id="war.preparationDetail">
+      <segment>
+        <source>Preparation day · battle starts in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+                  /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+                  /&gt;"></pc></source>
+        <target>Vorbereitungstag · Kampf beginnt in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+                  /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+                  /&gt;"></pc></target>
+      </segment>
+    </unit>
+    <unit id="war.battleDetail">
+      <segment>
+        <source>Battle day · ends in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+                  /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+                  /&gt;"></pc></source>
+        <target>Kampftag · endet in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+                  /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+                  /&gt;"></pc></target>
+      </segment>
+    </unit>
+    <unit id="war.versus">
+      <segment>
+        <source>vs</source>
+        <target>vs</target>
+      </segment>
+    </unit>
+    <unit id="war.destruction">
+      <segment>
+        <source>Destruction</source>
+        <target>Zerstörung</target>
+      </segment>
+    </unit>
+    <unit id="war.attacksUsed">
+      <segment>
+        <source>Attacks used</source>
+        <target>Angriffe genutzt</target>
+      </segment>
+    </unit>
+    <unit id="war.attacksOf">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ a.used }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ a.total }}"/></source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ a.used }}"/> von <ph id="1" equiv="INTERPOLATION_1" disp="{{ a.total }}"/></target>
+      </segment>
+    </unit>
+    <unit id="war.result">
+      <segment>
+        <source>Result</source>
+        <target>Ergebnis</target>
+      </segment>
+    </unit>
+    <unit id="war.attacksHeading">
+      <segment>
+        <source>Attacks</source>
+        <target>Angriffe</target>
+      </segment>
+    </unit>
+    <unit id="war.position">
+      <segment>
+        <source>Position</source>
+        <target>Position</target>
+      </segment>
+    </unit>
+    <unit id="war.attackColumn">
+      <segment>
+        <source>Attack <ph id="0" equiv="INTERPOLATION" disp="{{ column }}"/></source>
+        <target>Angriff <ph id="0" equiv="INTERPOLATION" disp="{{ column }}"/></target>
+      </segment>
+    </unit>
+    <unit id="war.none">
+      <segment>
+        <source> No war recorded yet. ClanStats records every war from the day it follows the clan. </source>
+        <target>Noch kein Krieg aufgezeichnet. ClanStats zeichnet alle Kriege ab dem Tag auf, an dem es dem Clan folgt.</target>
+      </segment>
+    </unit>
+    <unit id="war.against">
+      <segment>
+        <source>against <ph id="0" equiv="opponent" disp="war.opponent.name"/></source>
+        <target>gegen <ph id="0" equiv="opponent" disp="war.opponent.name"/></target>
+      </segment>
+    </unit>
+    <unit id="war.endedOn">
+      <segment>
+        <source>Ended on <ph id="0" equiv="date" disp="formatDay(war.endTime, this.locale)"/></source>
+        <target>Beendet am <ph id="0" equiv="date" disp="formatDay(war.endTime, this.locale)"/></target>
+      </segment>
+    </unit>
+    <unit id="war.previous">
+      <segment>
+        <source>Earlier war</source>
+        <target>Früherer Krieg</target>
+      </segment>
+    </unit>
+    <unit id="war.next">
+      <segment>
+        <source>Later war</source>
+        <target>Späterer Krieg</target>
+      </segment>
+    </unit>
+    <unit id="war.missingTitle">
+      <segment>
+        <source>War not found</source>
+        <target>Krieg nicht gefunden</target>
+      </segment>
+    </unit>
+    <unit id="war.missingText">
+      <segment>
+        <source>ClanStats has no war of this clan that started at this time. Pick another war.</source>
+        <target>ClanStats hat keinen Krieg dieses Clans, der zu dieser Zeit begann. Wähle einen anderen Krieg.</target>
+      </segment>
+    </unit>
+    <unit id="war.attackOpen">
+      <segment>
+        <source>open</source>
+        <target>offen</target>
+      </segment>
+    </unit>
+    <unit id="war.attackMissed">
+      <segment>
+        <source>missed</source>
+        <target>ausgelassen</target>
+      </segment>
+    </unit>
+    <unit id="chart.notYet">
+      <segment>
+        <source>not yet</source>
+        <target>noch offen</target>
+      </segment>
+    </unit>
+    <unit id="3927918797092127748">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 day} other {<ph id="0" equiv="INTERPOLATION"/> days}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Tag} other {<ph id="0" equiv="INTERPOLATION"/> Tage}}</target>
+      </segment>
+    </unit>
+    <unit id="duration.daysHours">
+      <segment>
+        <source><ph id="0" equiv="ICU" disp="{d.days, plural, =1 {1 day} other {{{ d.days }} days}}" subFlows="1035153266238401995"/> <ph id="1" equiv="INTERPOLATION_1" disp="{{ d.hours }}"/> h</source>
+        <target><ph id="0" equiv="ICU" disp="{d.days, plural, =1 {1 day} other {{{ d.days }} days}}" subFlows="1035153266238401995"/> <ph id="1" equiv="INTERPOLATION_1" disp="{{ d.hours }}"/> Std.</target>
+      </segment>
+    </unit>
+    <unit id="duration.hoursMinutes">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ d.hours }}"/> h <ph id="1" equiv="INTERPOLATION_1" disp="{{ d.minutes }}"/> min</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ d.hours }}"/> Std. <ph id="1" equiv="INTERPOLATION_1" disp="{{ d.minutes }}"/> Min.</target>
+      </segment>
+    </unit>
+    <unit id="duration.hours">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ d.hours }}"/> h</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ d.hours }}"/> Std.</target>
+      </segment>
+    </unit>
+    <unit id="state.retry">
+      <segment>
+        <source> Try again </source>
+        <target>Erneut versuchen</target>
+      </segment>
+    </unit>
+    <unit id="state.loadFailed">
+      <segment>
+        <source>The data could not be loaded.</source>
+        <target>Die Daten konnten nicht geladen werden.</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.lateJoin">
+      <segment>
+        <source>Joined on day <ph id="0" equiv="INTERPOLATION" disp="{{ lateJoin().day }}"/> · <pc id="1" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;lateJoin().remainingSeconds&quot; /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;lateJoin().remainingSeconds&quot; /&gt;"></pc> left then</source>
+        <target>an Tag <ph id="0" equiv="INTERPOLATION" disp="{{ lateJoin().day }}"/> beigetreten · beim Beitritt noch <pc id="1" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;lateJoin().remainingSeconds&quot; /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;lateJoin().remainingSeconds&quot; /&gt;"></pc></target>
+      </segment>
+    </unit>
     <unit id="notFound.home">
       <segment>
         <source>To the start page</source>
         <target>Zur Startseite</target>
+      </segment>
+    </unit>
+    <unit id="state.loading">
+      <segment>
+        <source>Loading</source>
+        <target>Lädt</target>
+      </segment>
+    </unit>
+    <unit id="stars.count">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 star} other {<ph id="0" equiv="INTERPOLATION"/> stars}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Stern} other {<ph id="0" equiv="INTERPOLATION"/> Sterne}}</target>
+      </segment>
+    </unit>
+    <unit id="status.reached">
+      <segment>
+        <source>reached</source>
+        <target>erreicht</target>
+      </segment>
+    </unit>
+    <unit id="status.inProgress">
+      <segment>
+        <source>on the way</source>
+        <target>unterwegs</target>
+      </segment>
+    </unit>
+    <unit id="status.missed">
+      <segment>
+        <source>missed</source>
+        <target>verpasst</target>
       </segment>
     </unit>
   </file>

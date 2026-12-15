@@ -19,11 +19,17 @@ const leagueWar = (round: number, state: string, result: string | null) => ({
   teamSize: 15,
   state,
   result,
-  preparationStartTime: `2026-12-0${round}T08:00:00Z`,
-  startTime: `2026-12-0${round + 1}T08:00:00Z`,
-  endTime: `2026-12-0${round + 2}T08:00:00Z`,
+  preparationStartTime: `2026-12-0${String(round)}T08:00:00Z`,
+  startTime: `2026-12-0${String(round + 1)}T08:00:00Z`,
+  endTime: `2026-12-0${String(round + 2)}T08:00:00Z`,
   clan: { name: 'Example Clan', tag: '#2PQ0LY', stars: 30, destruction: 90, badgeUrl: null },
-  opponent: { name: `Rival ${round}`, tag: '#9QGRJC', stars: 25, destruction: 80, badgeUrl: null },
+  opponent: {
+    name: `Rival ${String(round)}`,
+    tag: '#9QGRJC',
+    stars: 25,
+    destruction: 80,
+    badgeUrl: null,
+  },
   league: { season: '2026-12', round },
 });
 

@@ -5,7 +5,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   provideClientHydration,
   withEventReplay,
@@ -22,7 +22,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
-    provideHttpClient(withFetch(), withInterceptors([apiBaseInterceptor])),
+    provideHttpClient(withInterceptors([apiBaseInterceptor])),
     provideClientHydration(withEventReplay(), withHttpTransferCacheOptions({})),
     { provide: API_BASE_URL, useFactory: () => inject(DOCUMENT).location.origin },
   ],

@@ -13,7 +13,7 @@ import { ApiType } from '../../api/api';
 import { playerLink } from '../../core/api-paths';
 import { CLOCK } from '../../core/clock';
 import { formatDayRange } from '../../core/dates';
-import { findPeriod, neighbors } from '../../core/periods';
+import { findPeriod, neighbors, periodAt } from '../../core/periods';
 import { Duration } from '../../ui/duration';
 import { ErrorState } from '../../ui/error-state';
 import { Missing } from '../../ui/missing';
@@ -62,7 +62,7 @@ export class RaidWeekends {
   private readonly index = computed(() =>
     findPeriod(this.items(), this.weekend() ?? null, (weekend) => weekend.startTime),
   );
-  protected readonly selected = computed(() => this.items()[this.index()] ?? null);
+  protected readonly selected = computed(() => periodAt(this.items(), this.index()));
   protected readonly missing = computed(
     () => this.weekends.hasValue() && this.weekend() !== undefined && this.index() < 0,
   );

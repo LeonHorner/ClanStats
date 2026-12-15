@@ -15,7 +15,7 @@ export function formatMonth(timestamp: string, locale: string): string {
 
 /** The month of a `YYYY-MM` key. */
 export function formatMonthKey(month: string, locale: string): string {
-  return formatMonth(month + '-01T00:00:00Z', locale);
+  return formatMonth(month, locale);
 }
 
 /** A day without the year, for example "Dec 28". */

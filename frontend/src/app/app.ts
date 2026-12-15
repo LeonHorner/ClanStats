@@ -7,6 +7,9 @@ import { Icon } from './ui/icon';
 import { Settings } from './layout/settings';
 import { NavItem, clanNavigation, isCurrent } from './layout/navigation';
 import { tagFromPath } from './core/clan-tag';
+import { ClanContext } from './core/clan-context';
+import { httpResource } from '@angular/common/http';
+import { ApiType } from './api/api';
 import { FAN_CONTENT_POLICY_URL, SOURCE_CODE_URL } from './core/links';
 
 /**
@@ -31,9 +34,26 @@ export class App {
     { initialValue: this.router.url },
   );
 
-  protected readonly navigation = computed(() => {
+  private readonly clanContext = inject(ClanContext);
+
+  /** The clan whose navigation is shown: the clan of a clan page, or a player's clan. */
+  private readonly clanTag = computed(() => {
     const match = /^\/clans\/([^/?#]+)/.exec(this.url());
-    return match ? clanNavigation(tagFromPath(match[1])) : null;
+    return match ? tagFromPath(match[1]) : this.clanContext.clanTag();
+  });
+  /** The families, to link a clan's family; asked for once a clan is shown. */
+  private readonly families = httpResource<ApiType<'FamilyResponse'>[]>(() =>
+    this.clanTag() ? '/api/v1/families' : undefined,
+  );
+  protected readonly navigation = computed(() => {
+    const tag = this.clanTag();
+    if (!tag) {
+      return null;
+    }
+    const family = this.families.hasValue()
+      ? this.families.value().find((candidate) => candidate.clans.some((clan) => clan.tag === tag))
+      : undefined;
+    return clanNavigation(tag, family?.id ?? null);
   });
 
   protected readonly settingsOpen = signal(false);

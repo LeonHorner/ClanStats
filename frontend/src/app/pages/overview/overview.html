@@ -1,0 +1,175 @@
+<div class="page">
+  <app-clan-head [title]="title" />
+
+  <div class="grid-auto">
+    <section class="card" aria-labelledby="kpi-clan-games">
+      <h2 id="kpi-clan-games" class="kpi-label">
+        @if (event()) {
+          {{ eventLabel() }}
+        } @else {
+          <ng-container i18n="@@nav.clanGames">Clan Games</ng-container>
+        }
+      </h2>
+      @if (event(); as e) {
+        <div class="big-line">
+          <span class="number-lg">{{ e.totalPoints | number }}</span>
+          <span class="meta">/ {{ topTier | number }}</span>
+        </div>
+        <app-progress-bar
+          [value]="e.totalPoints"
+          [max]="topTier"
+          [small]="true"
+          label="Clan points"
+          i18n-label="@@clanGames.clanProgress"
+        />
+      } @else if (events.isLoading()) {
+        <app-skeleton [count]="2" />
+      } @else {
+        <p class="meta" i18n="@@overview.noneYet">Nothing recorded yet.</p>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="kpi-war">
+      <h2 id="kpi-war" class="kpi-label">
+        @switch (phase()?.state) {
+          @case ('preparation') {
+            <ng-container i18n="@@overview.warPreparation"
+              >Clan war · battle starts in
+              <app-duration [seconds]="phase()?.secondsLeft ?? 0" [minutes]="true"
+            /></ng-container>
+          }
+          @case ('in_war') {
+            <ng-container i18n="@@overview.warRunning"
+              >Clan war · ends in
+              <app-duration [seconds]="phase()?.secondsLeft ?? 0" [minutes]="true"
+            /></ng-container>
+          }
+          @default {
+            <ng-container i18n="@@nav.clanWar">Clan war</ng-container>
+          }
+        }
+      </h2>
+      @if (war(); as w) {
+        <span class="score-number"
+          ><app-icon name="star" class="star" />{{ w.clan.stars }}
+          <span class="meta">: {{ w.opponent.stars }}</span></span
+        >
+        <span class="meta" i18n="@@overview.against">against {{ w.opponent.name }}</span>
+      } @else if (wars.isLoading()) {
+        <app-skeleton [count]="2" />
+      } @else {
+        <p class="meta" i18n="@@overview.noneYet">Nothing recorded yet.</p>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="kpi-raid">
+      <h2 id="kpi-raid" class="kpi-label" i18n="@@overview.raid">Raid Weekend</h2>
+      @if (raid(); as r) {
+        <span class="number-lg">{{ r.capitalTotalLoot | number }}</span>
+        <span class="meta" i18n="@@overview.raidLoot"
+          >Capital gold · {{ r.totalAttacks | number }} attacks</span
+        >
+      } @else if (raids.isLoading()) {
+        <app-skeleton [count]="2" />
+      } @else {
+        <p class="meta" i18n="@@overview.noneYet">Nothing recorded yet.</p>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="kpi-donations">
+      <h2 id="kpi-donations" class="kpi-label" i18n="@@overview.donations">
+        Donations · {{ donationMonth() }}
+      </h2>
+      @if (donated() !== null) {
+        <span class="number-lg">{{ donated() | number }}</span>
+        <span class="meta" i18n="@@overview.troopsDonated">troops donated</span>
+      } @else if (donations.isLoading()) {
+        <app-skeleton [count]="2" />
+      } @else {
+        <p class="meta" i18n="@@overview.noneYet">Nothing recorded yet.</p>
+      }
+    </section>
+  </div>
+
+  @if (event()) {
+    <div class="grid-2">
+      <section class="card" aria-labelledby="overview-days">
+        <div class="card-head">
+          <h2 id="overview-days" class="h2" i18n="@@overview.daysHeading">Clan Games per day</h2>
+          <a class="btn-quiet" [routerLink]="page.link('/clan-games')" i18n="@@overview.show"
+            >Show</a
+          >
+        </div>
+        @if (days.hasValue()) {
+          <app-bar-chart [bars]="bars()" [caption]="chartCaption" />
+        } @else {
+          <app-skeleton />
+        }
+        @if (results.hasValue()) {
+          <div class="pills">
+            <app-pill tone="ok" i18n="@@clanGames.reachedCount"
+              >{{ counts().reached }} reached</app-pill
+            >
+            @if (progress()?.running) {
+              <app-pill tone="warn" i18n="@@clanGames.inProgressCount"
+                >{{ counts().inProgress }} on the way</app-pill
+              >
+            } @else if (counts().missed > 0) {
+              <app-pill tone="bad" i18n="@@clanGames.missedCount"
+                >{{ counts().missed }} missed</app-pill
+              >
+            }
+          </div>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="overview-top">
+        <div class="card-head">
+          <h2 id="overview-top" class="h2" i18n="@@overview.topHeading">Clan Games points</h2>
+          <a class="btn-quiet" [routerLink]="page.link('/clan-games')" i18n="@@overview.showAll"
+            >Show all {{ rows().length }}</a
+          >
+        </div>
+        @if (results.hasValue()) {
+          <ul class="list">
+            @for (row of top(); track row.tag) {
+              <li>
+                <a class="row" [routerLink]="playerLink(row.tag)">
+                  <span class="rank">{{ row.rank }}</span>
+                  <span class="row-main">
+                    <span class="row-name">{{ row.name }}</span>
+                    @if (row.lateJoin; as lateJoin) {
+                      <app-late-join-hint [lateJoin]="lateJoin" />
+                    }
+                  </span>
+                  <span class="row-end">
+                    <span class="number">{{ row.points | number }}</span>
+                    @if (row.status; as status) {
+                      <app-target-status [status]="status" />
+                    }
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-skeleton [count]="5" />
+        }
+      </section>
+    </div>
+  }
+
+  @if (family(); as f) {
+    <a class="card row family-link" [routerLink]="['/families', f.id]">
+      <app-icon name="family" />
+      <span class="row-main">
+        <span class="row-name">{{ f.name }}</span>
+        <span class="row-sub" i18n="@@overview.familyClans"
+          >Clan family ·
+          {f.clans.length, plural, =1 {1 clan} other {{{ f.clans.length }} clans}}</span
+        >
+      </span>
+      <app-icon name="forward" />
+    </a>
+  }
+</div>

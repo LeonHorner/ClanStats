@@ -4,6 +4,8 @@ import { provideServerRendering, withRoutes } from '@angular/ssr';
 import { appConfig } from './app.config';
 import { serverRoutes } from './app.routes.server';
 import { API_BASE_URL } from './core/api-base';
+import { LegalSource } from './core/legal';
+import { FileLegalSource } from './core/legal.server';
 
 /** The backend's internal address, used while rendering on the server. */
 const apiUrl = (process.env['CLANSTATS_API_URL'] ?? 'http://localhost:8080').replace(/\/+$/, '');
@@ -12,6 +14,7 @@ const serverConfig: ApplicationConfig = {
   providers: [
     provideServerRendering(withRoutes(serverRoutes)),
     { provide: API_BASE_URL, useValue: apiUrl },
+    { provide: LegalSource, useClass: FileLegalSource },
     {
       // Responses fetched from the backend on the server are handed to the browser, which asks
       // for the same data under the page's own origin.

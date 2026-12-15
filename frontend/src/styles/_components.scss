@@ -410,6 +410,10 @@ a.row:hover .row-name {
   display: flex;
   flex-direction: column;
   gap: 2px;
+
+  .row-hint {
+    white-space: nowrap;
+  }
 }
 
 .progress-cell {
@@ -469,6 +473,57 @@ a.row:hover .row-name {
 }
 
 .strip-period {
-  flex: 1 1 300px;
-  max-width: 400px;
+  flex: 1 1 340px;
+  max-width: 460px;
+}
+
+.score-number .meta {
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.search {
+  width: 320px;
+  max-width: 100%;
+}
+
+.family-link {
+  flex-direction: row;
+  padding: var(--space-3) var(--space-4);
+}
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.player-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+
+  .field {
+    align-self: stretch;
+  }
+}
+
+.field-error {
+  color: var(--bad);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.table td.cell-row {
+  white-space: nowrap;
+
+  app-pill {
+    margin-left: var(--space-2);
+  }
 }

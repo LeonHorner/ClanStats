@@ -17,7 +17,7 @@ export interface ClanGamesRow {
 
 export interface EventProgress {
   readonly running: boolean;
-  /** The current day of a running event, from 1. */
+  /** The current day of a running event, from 1; null when the event does not run. */
   readonly day: number | null;
   readonly days: number;
 }
@@ -90,7 +90,7 @@ export function dayValues(
 ): (number | null)[] {
   return Array.from({ length: progress.days }, (_, index) => {
     const day = index + 1;
-    if (progress.running && progress.day !== null && day > progress.day) {
+    if (progress.day !== null && day > progress.day) {
       return null;
     }
     return days.find((entry) => entry.day === day)?.points ?? 0;

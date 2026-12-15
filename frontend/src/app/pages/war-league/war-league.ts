@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
 import { ApiType } from '../../api/api';
 import { playerLink } from '../../core/api-paths';
 import { formatMonthKey } from '../../core/dates';
-import { findPeriod, neighbors } from '../../core/periods';
+import { findPeriod, neighbors, periodAt } from '../../core/periods';
 import { ErrorState } from '../../ui/error-state';
 import { Missing } from '../../ui/missing';
 import { PeriodSwitcher } from '../../ui/period-switcher';
@@ -60,7 +60,7 @@ export class WarLeague {
   private readonly index = computed(() =>
     findPeriod(this.items(), this.season() ?? null, (season) => season.season),
   );
-  protected readonly selected = computed(() => this.items()[this.index()] ?? null);
+  protected readonly selected = computed(() => periodAt(this.items(), this.index()));
   protected readonly missing = computed(
     () => this.seasons.hasValue() && this.season() !== undefined && this.index() < 0,
   );

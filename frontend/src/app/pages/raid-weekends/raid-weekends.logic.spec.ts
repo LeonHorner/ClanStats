@@ -54,5 +54,7 @@ describe('raid weekends logic', () => {
   it('adds up the raid medals once the weekend ended', () => {
     expect(raidMedals(weekend())).toBe(1240);
     expect(raidMedals(weekend({ offensiveReward: null, defensiveReward: null }))).toBeNull();
+    expect(raidMedals(weekend({ offensiveReward: 1000, defensiveReward: null }))).toBe(1000);
+    expect(raidMedals(weekend({ offensiveReward: null, defensiveReward: 240 }))).toBe(240);
   });
 });
