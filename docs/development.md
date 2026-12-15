@@ -103,8 +103,11 @@ clanstats:
 Targets are stored at startup. Targets that are already valid never change,
 so past events keep the target they were judged by; add a target with a later
 `valid-from` instead. The application does not start if a target exceeds the
-points cap of an event it applies to. Players who joined the clan after an
-event started are reported as `joined_late` instead of `missed`.
+points cap of an event it applies to. The status depends only on points and
+target: `in_progress` while the event runs, then `reached` or `missed`. A
+player who joined the clan after the event started can still earn points; the
+API reports such a join separately in `lateJoin` (time, event day and the
+time that was left).
 
 Clan families group tracked clans, for example a main and a feeder clan, so
 that their development can be seen together. Each clan belongs to at most one

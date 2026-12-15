@@ -147,6 +147,10 @@ skill with the result.
   difference between observations inside the Clan Games window.
 - The first valid observation of a player only sets the baseline. Missing or
   malformed achievement data never counts as zero.
+- A player who joins a clan during the event is first observed there after
+  the join, so points earned before it are not credited to the new clan.
+  Whether the game counts such earlier points for the new clan at all is
+  unknown **(verify)**.
 - Implementation: `clangames.internal.ClanGamesRules` (baseline window before
   the start, settle window after the end, cap, order independence) with
   `ClanGamesRulesTest` as the executable specification.

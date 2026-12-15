@@ -75,7 +75,8 @@ class ClanGamesController {
                         result.points(),
                         result.reachedCap(),
                         ApiMapping.targetPoints(result.target()),
-                        ApiMapping.targetStatus(result.target())))
+                        ApiMapping.targetStatus(result.target()),
+                        ApiMapping.lateJoin(result.lateJoin())))
                 .toList();
     }
 

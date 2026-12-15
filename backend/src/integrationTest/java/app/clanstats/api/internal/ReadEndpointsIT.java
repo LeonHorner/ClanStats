@@ -178,9 +178,9 @@ class ReadEndpointsIT {
                     .bodyJson()
                     .isStrictlyEqualTo("""
                             [{"tag":"#8YJ2Q","name":"Leader Example","points":10000,"reachedCap":true,
-                              "target":null,"targetStatus":null},
+                              "target":null,"targetStatus":null,"lateJoin":null},
                              {"tag":"#9CUV","name":"Co-Leader Example","points":2500,"reachedCap":false,
-                              "target":null,"targetStatus":null}]
+                              "target":null,"targetStatus":null,"lateJoin":null}]
                             """);
         }
 
@@ -194,14 +194,14 @@ class ReadEndpointsIT {
                     .bodyJson()
                     .isStrictlyEqualTo("""
                             [{"tag":"#8YJ2Q","name":"Leader Example","points":10000,"reachedCap":true,
-                              "target":4000,"targetStatus":"reached"},
+                              "target":4000,"targetStatus":"reached","lateJoin":null},
                              {"tag":"#9CUV","name":"Co-Leader Example","points":2500,"reachedCap":false,
-                              "target":3000,"targetStatus":"missed"}]
+                              "target":3000,"targetStatus":"missed","lateJoin":null}]
                             """);
         }
 
         @Test
-        void clanResults_whileTheEventRuns_markPlayersBelowTheTargetAsInProgressOrJoinedLate() {
+        void clanResults_whileTheEventRuns_markPlayersBelowTheTargetAsInProgress_evenAfterJoiningLate() {
             data.target(CLAN, DECEMBER_GAMES, 1_000, 16, 4_000);
             data.lateMember("#UV02", DECEMBER_GAMES, 500);
 
@@ -209,10 +209,49 @@ class ReadEndpointsIT {
                     .hasStatusOk()
                     .bodyJson()
                     .isLenientlyEqualTo("""
-                            [{"tag":"#8YJ2Q","target":1000,"targetStatus":"reached"},
-                             {"tag":"#UV02","target":1000,"targetStatus":"joined_late"},
-                             {"tag":"#P2YLQ","target":1000,"targetStatus":"in_progress"}]
+                            [{"tag":"#8YJ2Q","target":1000,"targetStatus":"reached","lateJoin":null},
+                             {"tag":"#UV02","target":1000,"targetStatus":"in_progress",
+                              "lateJoin":{"joinedAt":"2026-12-23T08:00:00Z","day":2,"remainingSeconds":432000}},
+                             {"tag":"#P2YLQ","target":1000,"targetStatus":"in_progress","lateJoin":null}]
                             """);
+        }
+
+        @Test
+        void clanResults_afterTheEvent_markALateJoinerBelowTheTargetAsMissed_withTheirJoin() {
+            data.target(CLAN, NOVEMBER_GAMES, 3_000, 16, 4_000);
+            data.lateMember("#UV02", NOVEMBER_GAMES, 500);
+
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}/clan-games/{start}", CLAN, "2026-11-22T08:00:00Z"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .extractingPath("$[?(@.tag == '#UV02')]")
+                    .isEqualTo(List.of(java.util.Map.of(
+                            "tag",
+                            "#UV02",
+                            "name",
+                            "Late Member",
+                            "points",
+                            500,
+                            "reachedCap",
+                            false,
+                            "target",
+                            3000,
+                            "targetStatus",
+                            "missed",
+                            "lateJoin",
+                            java.util.Map.of(
+                                    "joinedAt", "2026-11-23T08:00:00Z", "day", 2, "remainingSeconds", 432000))));
+        }
+
+        @Test
+        void playerSeasons_includeTheLateJoin() {
+            data.lateMember("#UV02", DECEMBER_GAMES, 500);
+
+            assertThat(mvc.get().uri("/api/v1/players/{tag}/clan-games", "#UV02"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .extractingPath("$.items[0].lateJoin.day")
+                    .isEqualTo(2);
         }
 
         @Test
@@ -287,10 +326,10 @@ class ReadEndpointsIT {
                             {"items":[
                               {"start":"2026-12-22T08:00:00Z","end":"2026-12-28T08:00:00Z","pointsCap":4000,
                                "clanTag":"#2PQ0LY","clanName":"Example Clan","points":4000,"reachedCap":true,
-                               "target":null,"targetStatus":null,"pointsPerDay":[0,4000,0,0,0,0]},
+                               "target":null,"targetStatus":null,"lateJoin":null,"pointsPerDay":[0,4000,0,0,0,0]},
                               {"start":"2026-11-22T08:00:00Z","end":"2026-11-28T08:00:00Z","pointsCap":10000,
                                "clanTag":"#2PQ0LY","clanName":"Example Clan","points":10000,"reachedCap":true,
-                               "target":null,"targetStatus":null,"pointsPerDay":[0,10000,0,0,0,0]}],
+                               "target":null,"targetStatus":null,"lateJoin":null,"pointsPerDay":[0,10000,0,0,0,0]}],
                              "nextCursor":null}
                             """);
         }

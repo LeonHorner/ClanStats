@@ -533,3 +533,13 @@ production with manual approval.
   per month and members at the end of each month (the last 12 months). A
   clan whose members were not observed yet in a month counts as unknown, not
   as zero.
+- **Decision (2026-12-15): A late join is a detail, not a target status.**
+  This replaces the `joined_late` status of the decision on Clan Games
+  targets. Players who join the clan while the event runs can still earn
+  points, so the status depends only on points and target: `in_progress`
+  while the event runs, then `reached` or `missed`. Results carry the late
+  join separately (`lateJoin`: when, on which event day, how much time was
+  left), so a leader can judge a missed target themselves. A join counts as
+  late only if the clan's members at the start are known and the player was
+  not among them. The removed enum value is not a breaking change for
+  clients (checked with oasdiff).

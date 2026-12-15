@@ -1,6 +1,7 @@
 package app.clanstats.clangames;
 
 import app.clanstats.coc.Tag;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -24,10 +25,14 @@ public interface ClanGamesQueries {
         /** The event is over and the player stayed below the target. */
         MISSED,
         /** The event is still running and the player is below the target. */
-        IN_PROGRESS,
-        /** The player joined the clan after the event started and is below the target. */
-        JOINED_LATE
+        IN_PROGRESS
     }
+
+    /**
+     * A player who joined the clan after the event had started: when, on which event day and how
+     * much of the event was left.
+     */
+    record LateJoinView(Instant joinedAt, int day, Duration remaining) {}
 
     /**
      * A player's points compared with the target, if the clan had one for the event.
@@ -41,7 +46,8 @@ public interface ClanGamesQueries {
             String playerName,
             int points,
             boolean reachedCap,
-            @Nullable TargetView target) {}
+            @Nullable TargetView target,
+            @Nullable LateJoinView lateJoin) {}
 
     record PlayerSeasonView(
             EventView event,
@@ -50,6 +56,7 @@ public interface ClanGamesQueries {
             int points,
             boolean reachedCap,
             @Nullable TargetView target,
+            @Nullable LateJoinView lateJoin,
             List<Integer> pointsPerDay) {}
 
     /** An event day: day 1 starts with the event, each day lasts 24 hours or until the event ends. */

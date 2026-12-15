@@ -44,8 +44,19 @@ final class ApiResponses {
             boolean reachedCap,
             @Nullable Integer target,
 
-            @Schema(allowableValues = {"reached", "missed", "in_progress", "joined_late"}) @Nullable
-            String targetStatus) {}
+            @Schema(allowableValues = {"reached", "missed", "in_progress"}) @Nullable
+            String targetStatus,
+
+            @Schema(description = "Set if the player joined the clan after the event started") @Nullable
+            ClanGamesLateJoinResponse lateJoin) {}
+
+    /**
+     * A player's join after the start of an event.
+     *
+     * @param day the event day of the join, from 1
+     * @param remainingSeconds how much of the event was left at the join
+     */
+    record ClanGamesLateJoinResponse(Instant joinedAt, int day, long remainingSeconds) {}
 
     /**
      * @param target the points the player had to reach, or null if the clan had no target
@@ -61,8 +72,11 @@ final class ApiResponses {
             boolean reachedCap,
             @Nullable Integer target,
 
-            @Schema(allowableValues = {"reached", "missed", "in_progress", "joined_late"}) @Nullable
+            @Schema(allowableValues = {"reached", "missed", "in_progress"}) @Nullable
             String targetStatus,
+
+            @Schema(description = "Set if the player joined the clan after the event started") @Nullable
+            ClanGamesLateJoinResponse lateJoin,
 
             List<Integer> pointsPerDay) {}
 

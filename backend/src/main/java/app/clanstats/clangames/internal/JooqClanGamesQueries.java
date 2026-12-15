@@ -94,7 +94,14 @@ class JooqClanGamesQueries implements ClanGamesQueries {
             return Optional.empty();
         }
         Optional<Target> target = targets().applicable(clanTag, eventStart);
-        Optional<Set<Tag>> members = target.isPresent() ? memberships.membersAt(clanTag, eventStart) : Optional.empty();
+        Optional<Set<Tag>> members = memberships.membersAt(clanTag, eventStart);
+        Instant eventEnd = dsl.select(CLAN_GAMES_EVENTS.ENDS_AT)
+                .from(CLAN_GAMES_EVENTS)
+                .where(CLAN_GAMES_EVENTS.STARTS_AT.eq(eventStart.atOffset(ZoneOffset.UTC)))
+                .fetchSingle()
+                .value1()
+                .toInstant();
+        Map<Tag, Instant> joined = memberships.joinedBetween(clanTag, eventStart, eventEnd);
         return Optional.of(dsl.select(
                         PLAYERS.TAG,
                         PLAYERS.NAME,
@@ -114,7 +121,7 @@ class JooqClanGamesQueries implements ClanGamesQueries {
                 .orderBy(CLAN_GAMES_RESULTS.POINTS.desc(), PLAYERS.NAME, PLAYERS.TAG)
                 .fetch(row -> {
                     Tag player = new Tag(row.value1());
-                    boolean joinedLate = members.map(m -> !m.contains(player)).orElse(false);
+                    boolean memberAtStart = members.map(m -> m.contains(player)).orElse(true);
                     return new PlayerResultView(
                             player,
                             row.value2(),
@@ -124,9 +131,9 @@ class JooqClanGamesQueries implements ClanGamesQueries {
                                             t,
                                             row.value3(),
                                             row.value6(),
-                                            joinedLate,
                                             row.value5().toInstant()))
-                                    .orElse(null));
+                                    .orElse(null),
+                            LateJoins.of(eventStart, eventEnd, memberAtStart, joined.get(player)));
                 }));
     }
 
@@ -254,7 +261,8 @@ class JooqClanGamesQueries implements ClanGamesQueries {
                     row.value6(),
                     row.value7(),
                     row.value7() >= row.value4(),
-                    playerTarget(targets, playerTag, clan, event, row.value7(), row.value8()),
+                    playerTarget(targets, clan, event, row.value7(), row.value8()),
+                    lateJoin(playerTag, clan, event),
                     days);
         });
     }
@@ -266,28 +274,28 @@ class JooqClanGamesQueries implements ClanGamesQueries {
     }
 
     private @Nullable TargetView playerTarget(
-            ClanGamesTargets targets,
-            Tag player,
-            Tag clan,
-            EventView event,
-            int points,
-            @Nullable Integer townHallLevel) {
+            ClanGamesTargets targets, Tag clan, EventView event, int points, @Nullable Integer townHallLevel) {
         return targets.applicable(clan, event.start())
-                .map(target -> {
-                    boolean joinedLate = memberships
-                            .membersAt(clan, event.start())
-                            .map(members -> !members.contains(player))
-                            .orElse(false);
-                    return targetView(target, points, townHallLevel, joinedLate, event.end());
-                })
+                .map(target -> targetView(target, points, townHallLevel, event.end()))
                 .orElse(null);
     }
 
-    private TargetView targetView(
-            Target target, int points, @Nullable Integer townHallLevel, boolean joinedLate, Instant end) {
+    private @Nullable LateJoinView lateJoin(Tag player, Tag clan, EventView event) {
+        boolean memberAtStart = memberships
+                .membersAt(clan, event.start())
+                .map(members -> members.contains(player))
+                .orElse(true);
+        return LateJoins.of(
+                event.start(),
+                event.end(),
+                memberAtStart,
+                memberships.joinedBetween(clan, event.start(), event.end()).get(player));
+    }
+
+    private TargetView targetView(Target target, int points, @Nullable Integer townHallLevel, Instant end) {
         int required = target.pointsFor(townHallLevel);
         boolean ended = !clock.instant().isBefore(end);
-        return new TargetView(required, ClanGamesTargets.status(points, required, joinedLate, ended));
+        return new TargetView(required, ClanGamesTargets.status(points, required, ended));
     }
 
     private static Condition startedBefore(@Nullable Instant startedBefore) {

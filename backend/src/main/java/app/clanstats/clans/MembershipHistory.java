@@ -2,6 +2,7 @@ package app.clanstats.clans;
 
 import app.clanstats.coc.Tag;
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -15,4 +16,10 @@ public interface MembershipHistory {
      *     unknown rather than empty
      */
     Optional<Set<Tag>> membersAt(Tag clanTag, Instant at);
+
+    /**
+     * When players joined the clan after {@code from} and up to {@code to}: the first join of each
+     * player in that period.
+     */
+    Map<Tag, Instant> joinedBetween(Tag clanTag, Instant from, Instant to);
 }
