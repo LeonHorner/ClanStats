@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Provider } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
+import { PageTitleStrategy } from '../core/page-meta';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { CLOCK } from '../core/clock';
@@ -24,6 +25,7 @@ export class PageHarness {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
+        { provide: TitleStrategy, useClass: PageTitleStrategy },
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: CLOCK, useValue: () => new Date(now) },

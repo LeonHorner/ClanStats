@@ -6,3 +6,5 @@ Dockerfile
 .dockerignore
 reports
 .stryker-tmp
+test-results
+e2e

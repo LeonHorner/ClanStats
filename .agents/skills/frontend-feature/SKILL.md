@@ -85,6 +85,10 @@ covers how to build it.
   `afterNextRender` for browser-only work.
 - Set HTTP status codes through `RESPONSE_INIT`; `app-missing` does this for
   unknown clans, players, families and periods.
+- Every route has a `title`; `PageTitleStrategy` writes it with the default
+  description. Pages that know more describe themselves with `PageMeta.set`
+  in an effect that also reads `PageMeta.navigation()`; clan pages get this
+  from `app-clan-head`. Titles end with "· ClanStats".
 - Read the current time from the `CLOCK` token, never `new Date()` in a
   component, so tests are independent of the time.
 - Server rendering must not depend on visitor-specific state; pages are the
@@ -109,7 +113,9 @@ covers how to build it.
   answer each request with `respond`/`respondAll`/`fail` and read the page
   with `text`/`texts`/`find`. End with `verify()` when no request may be left.
 - Fixtures use invented clans and players; tags only use the characters
-  `0289PYLQGRJCUV`.
+  `0289PYLQGRJCUV` (`testTag(name)` in `src/app/testing/tags.ts`).
+- New pages and navigation paths get an end-to-end test in `e2e/` and a line in
+  `e2e/accessibility.spec.ts`; extend `e2e/fake-router.mjs` with invented data.
 
 ## Bundle budget
 
@@ -124,4 +130,4 @@ covers how to build it.
 - [ ] Phone and desktop layouts checked, in light and dark.
 - [ ] Loading, error and empty states implemented.
 - [ ] Logic in plain modules with tests; component tests through the rendered output.
-- [ ] `npm run api:check`, `lint`, `format:check`, `test:ci`, `build` pass.
+- [ ] `npm run api:check`, `lint`, `format:check`, `test:ci`, `build`, `e2e` pass.

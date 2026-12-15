@@ -14,7 +14,9 @@
     "api:types": "node scripts/api-types.mjs",
     "api:check": "node scripts/api-types.mjs --check",
     "i18n:extract": "ng extract-i18n",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "e2e": "playwright test --config e2e/playwright.config.ts",
+    "icons": "node scripts/icons.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -27,6 +29,7 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/platform-server": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@angular/service-worker": "22.3.3",
     "@angular/ssr": "^22.3.1",
     "@fontsource/inter": "5.3.2",
     "@fontsource/lilita-one": "5.3.1",
@@ -39,7 +42,9 @@
     "@angular/build": "^22.3.1",
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.0",
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/express": "^5.0.1",

@@ -3,9 +3,11 @@ import {
   Component,
   LOCALE_ID,
   computed,
+  effect,
   inject,
   input,
 } from '@angular/core';
+import { PageMeta } from '../../core/page-meta';
 import { DecimalPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -89,6 +91,21 @@ export class Family {
   protected readonly warsCaption = $localize`:@@family.warsCaption:Ended wars and victories per month`;
   protected readonly missingTitle = $localize`:@@family.missingTitle:Clan family not found`;
   protected readonly missingText = $localize`:@@family.missingText:This clan family does not exist. Check the link or pick a clan on the start page.`;
+
+  constructor() {
+    const meta = inject(PageMeta);
+    effect(() => {
+      meta.navigation();
+      if (!this.family.hasValue()) {
+        return;
+      }
+      const family = this.family.value();
+      meta.set({
+        title: `${family.name} · ClanStats`,
+        description: $localize`:@@meta.family:The clans of the family ${family.name}:family: with their Clan Games, members and wars of the last twelve months.`,
+      });
+    });
+  }
 
   protected clanLink(tag: string): string {
     return clanLink(tag);

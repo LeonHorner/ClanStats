@@ -50,8 +50,8 @@ in the same pull request.
 
 - Backend: `./gradlew build` in `backend/` (formatting, Error Prone with
   NullAway, unit tests, architecture rules, integration tests).
-- Frontend: `npm run lint`, `npm run format:check`, `npm run test:ci` and
-  `npm run build` in `frontend/`.
+- Frontend: `npm run lint`, `npm run format:check`, `npm run test:ci`,
+  `npm run build` and `npm run e2e` in `frontend/`.
 - The [quality-check skill](.agents/skills/quality-check/SKILL.md) lists every
   command and how to fix findings.
 - Never claim that a check passed without running it. Report checks that could

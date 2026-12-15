@@ -147,6 +147,7 @@ npm run format:check
 npm run test:ci       # single test run with coverage
 npm run test:mutation # mutation tests of the logic modules (reports/mutation/)
 npm run build         # production build of both languages including server-side rendering
+npm run e2e           # browser tests of the build with axe-core (after npm run build)
 ```
 
 The development server forwards `/api` to the backend on
@@ -158,6 +159,12 @@ For a local run of the production build, start it with
 `http://localhost:4000/de/` or `/en/`. It reads the API at `CLANSTATS_API_URL`
 (default `http://localhost:8080`) and the legal documents from
 `CLANSTATS_LEGAL_DIR` (see below).
+
+End-to-end tests (`e2e/`) start the built server behind `e2e/fake-router.mjs`,
+which answers `/api` with invented data, and run in Chromium on a desktop and a
+phone. They need the Playwright browser once: `npx playwright install chromium`.
+
+App icons are drawn from the shield by `npm run icons`.
 
 Page tests open a URL of the application with `PageHarness`
 (`src/app/testing/page-harness.ts`): a fixed time, a fake backend that each

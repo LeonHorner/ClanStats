@@ -49,3 +49,4 @@ Thumbs.db
 # Mutation testing (npm run test:mutation)
 /reports
 /.stryker-tmp
+/test-results

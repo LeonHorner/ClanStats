@@ -72,6 +72,12 @@ describe('ClanGames page', () => {
     const page = await openDecember();
 
     expect(page.text('h1')).toBe('Clan Games');
+    expect(document.title).toBe('Clan Games · Example Clan · ClanStats');
+    expect(
+      document.head.querySelector('meta[property="og:description"]')?.getAttribute('content'),
+    ).toBe(
+      'Clan Games of Example Clan (#2PQ0LY): Clan Games, wars, Raid Weekends and donations with the history of every member.',
+    );
     expect(page.text('.page-head .meta')).toBe('Example Clan · #2PQ0LY');
     expect(page.text('app-period-switcher h2')).toBe('December 2026');
     expect(page.text('app-period-switcher .meta')).toBe('Day 4 of 6');

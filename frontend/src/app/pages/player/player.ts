@@ -14,6 +14,7 @@ import { RouterLink } from '@angular/router';
 import { ApiType } from '../../api/api';
 import { clanLink, playerApi } from '../../core/api-paths';
 import { ClanContext } from '../../core/clan-context';
+import { PageMeta } from '../../core/page-meta';
 import { isTag, tagFromPath } from '../../core/clan-tag';
 import { CLOCK } from '../../core/clock';
 import { formatDate, formatDay, formatMonth } from '../../core/dates';
@@ -163,6 +164,21 @@ export class Player {
     });
     inject(DestroyRef).onDestroy(() => {
       context.clanTag.set(null);
+    });
+
+    const meta = inject(PageMeta);
+    effect(() => {
+      meta.navigation();
+      if (!this.player.hasValue()) {
+        return;
+      }
+      const player = this.player.value();
+      meta.set({
+        title: `${player.name} · ClanStats`,
+        description: player.clan
+          ? $localize`:@@meta.playerInClan:Clan Games, wars and donations of ${player.name}:player: (${player.tag}:tag:) in ${player.clan.name}:clan:.`
+          : $localize`:@@meta.player:Clan Games, wars and donations of ${player.name}:player: (${player.tag}:tag:).`,
+      });
     });
   }
 

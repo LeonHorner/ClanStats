@@ -72,6 +72,10 @@ describe('Player page', () => {
     const page = await open();
 
     expect(page.text('h1')).toBe('Moosbart');
+    expect(document.title).toBe('Moosbart · ClanStats');
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
+      'Clan Games, wars and donations of Moosbart (#90LJQP) in Example Clan.',
+    );
     expect(page.text('.page-head .meta')).toBe('#90LJQP · Town Hall 12');
     expect(page.text('.profile')).toBe('Member in Example Clan since Dec 24, 2026');
     expect(TestBed.inject(ClanContext).clanTag()).toBe('#2PQ0LY');
