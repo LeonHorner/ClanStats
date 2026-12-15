@@ -217,7 +217,12 @@ owning module's public interface or events.
 - Angular with signals, zoneless change detection and server-side rendering.
   Public clan and player pages render on the server so that shared links show
   previews and pages are indexable.
-- German and English translations.
+- German and English translations, compiled into one build per language and
+  served under `/de/` and `/en/`; `/` redirects by the browser's language.
+- Own design system (tokens, shared styles and small components) described in
+  [design](ux/design.md); no component library.
+- TypeScript types of the HTTP API are generated from `api/openapi.json`
+  (`npm run api:types`) and committed; CI fails when they are out of date.
 - Installable as a Progressive Web App.
 - Charts use Apache ECharts (canvas rendering for long histories).
 - A strict bundle budget is enforced in CI.
@@ -543,3 +548,37 @@ production with manual approval.
   late only if the clan's members at the start are known and the player was
   not among them. The removed enum value is not a breaking change for
   clients (checked with oasdiff).
+- **Decision (2026-12-15): Design agreed with clickable prototypes before
+  building pages.** A style direction, a design-system sheet and clickable
+  phone and desktop prototypes were reviewed and approved first, so pages are
+  built against an agreed look instead of being reworked after review. The
+  result is recorded in `docs/ux/design.md`: Clean Arena (light) and Night
+  Raid (dark), blue for actions in both themes, gold only for progress, stars
+  and rewards, separate desktop layouts instead of stretched phone screens,
+  and earlier periods reachable from every period view.
+- **Decision (2026-12-15): Own design system instead of a component library.**
+  The pages need few interactive widgets; tokens as CSS custom properties,
+  shared classes and small signal-based components keep the bundle small and
+  the look consistent. Angular CDK is added only when a widget needs its
+  accessibility behavior (for example a menu or dialog).
+- **Decision (2026-12-15): Compile-time translations with a path per
+  language.** Angular's built-in i18n produces one build per language, so no
+  translation runtime is shipped and server-rendered pages are in the right
+  language for search engines and link previews. Switching the language loads
+  the same page under the other prefix. English is the source language because
+  all repository content is English; the build fails on a missing German
+  translation.
+- **Decision (2026-12-15): Fonts are served by the application.** Inter and
+  Lilita One are bundled from npm packages (SIL Open Font License), so pages
+  make no requests to third-party font services and reveal no visitor
+  addresses to them.
+- **Decision (2026-12-15): Theme choice stays in the browser.** Light, dark or
+  the system setting is stored in local storage and applied by a small inline
+  script before the first paint. Server-rendered pages follow the system
+  setting, so a shared page never depends on another visitor's choice.
+- **Decision (2026-12-15): Frontend mutation testing covers logic modules.**
+  Stryker mutates plain TypeScript modules whose specs run without the Angular
+  build (navigation, formatting, domain rules). Components are covered by
+  component tests but not mutated, because mutating them would need a second
+  Angular compiler setup for Vitest. Domain logic therefore lives in plain
+  functions next to the components that use it.

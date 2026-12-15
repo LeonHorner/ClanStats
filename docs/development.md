@@ -140,16 +140,30 @@ Error Prone and NullAway findings fail the build. See the
 ```bash
 cd frontend
 npm ci
-npm start             # development server on http://localhost:4200
+npm start             # development server on http://localhost:4200 (English)
+npx ng serve --configuration de   # development server in German
 npm run lint
 npm run format:check
 npm run test:ci       # single test run with coverage
-npm run build         # production build including server-side rendering
+npm run test:mutation # mutation tests of the logic modules (reports/mutation/)
+npm run build         # production build of both languages including server-side rendering
 ```
 
 The server-side rendering server only accepts requests for allowed host names.
 For a local run of the production build, start it with
-`NG_ALLOWED_HOSTS=localhost node dist/frontend/server/server.mjs`.
+`NG_ALLOWED_HOSTS=localhost node dist/frontend/server/server.mjs` and open
+`http://localhost:4000/de/` or `/en/`.
+
+Translations: templates and code are written in English with `i18n` attributes
+and `$localize`. After changing texts, run `npm run i18n:extract` (writes the
+ignored `src/locale/messages.xlf`) and add or update the units in
+`src/locale/messages.de.xlf`. The build fails when a German translation is
+missing.
+
+API types: after the OpenAPI contract changed, run `npm run api:types` and
+commit `src/app/api/schema.d.ts`. CI checks that it matches the contract.
+
+The design system is described in [design](ux/design.md).
 
 ## HTTP API
 
@@ -199,7 +213,7 @@ backend. See the [db-migration skill](../.agents/skills/db-migration/SKILL.md).
 ## Pull requests
 
 See [contributing](../CONTRIBUTING.md). CI runs backend unit tests with static
-analysis, backend integration tests, backend mutation tests (report only), the frontend lint, format, test and build
+analysis, backend integration tests, backend mutation tests (report only), the frontend API type check, lint, format, test and build, frontend mutation tests (report only)
 steps, a secret scan of the full history, a check of the generated Claude Code
 skill pointers and, for pull requests, a dependency review and an API contract
 compatibility check; the single `ci` check summarizes them.

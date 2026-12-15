@@ -42,3 +42,10 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Extracted source messages (npm run i18n:extract); translations live in messages.de.xlf
+/src/locale/messages.xlf
+
+# Mutation testing (npm run test:mutation)
+/reports
+/.stryker-tmp

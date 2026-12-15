@@ -92,10 +92,39 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Check generated API types
+        run: npm run api:check
       - run: npm run lint
       - run: npm run format:check
       - run: npm run test:ci
       - run: npm run build
+
+  frontend-mutation:
+    # Mutation testing of the frontend's logic modules. Reported only; no threshold yet.
+    name: Frontend mutation tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Run mutation tests
+        run: npm run test:mutation
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-mutation-report
+          path: frontend/reports/mutation/
+          retention-days: 14
 
   secrets:
     name: Secret scan
@@ -255,6 +284,7 @@ jobs:
       - backend-integration
       - backend-mutation
       - frontend
+      - frontend-mutation
       - images
       - publish-images
       - secrets

@@ -76,7 +76,9 @@ heuristics.
   columns, related panels and charts side by side, comparisons across seasons
   in one view.
 - Use design tokens for color, spacing, typography, radius and elevation;
-  never hard-coded values. Spacing follows a 4 px scale.
+  never hard-coded values. Spacing follows a 4 px scale. The design system,
+  its color roles and the agreed patterns are described in
+  [`docs/ux/design.md`](../../../docs/ux/design.md).
 - Body text at least 16 px on mobile; no text below 12 px.
 - Components implement all states: default, hover, focus, active, disabled,
   loading, empty and error.
