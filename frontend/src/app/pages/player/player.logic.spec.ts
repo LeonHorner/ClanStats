@@ -24,7 +24,7 @@ describe('player logic', () => {
         war: war('2026-12-14T08:00:00Z', 'in_war', 'win'),
         mapPosition: 3,
         attacks: [
-          { defenderTag: '#R1', stars: 3, destruction: 100, order: 5, durationSeconds: 80 },
+          { defenderTag: '#9RJ2', stars: 3, destruction: 100, order: 5, durationSeconds: 80 },
         ],
       },
       { war: war('2026-12-10T08:00:00Z', 'ended', 'win'), mapPosition: 4, attacks: [] },

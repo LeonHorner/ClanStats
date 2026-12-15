@@ -1,12 +1,13 @@
 import { ApiType } from '../../api/api';
 import { leagueRounds, leagueRows } from './war-league.logic';
+import { testTag } from '../../testing/tags';
 
 type War = ApiType<'WarResponse'>;
 type Member = ApiType<'LeagueMemberResponse'>;
 
 const member = (name: string, stars: number, destruction: number, extra: Partial<Member> = {}) => ({
   name,
-  tag: '#' + name.toUpperCase().slice(0, 4),
+  tag: testTag(name),
   stars,
   destruction,
   attacks: 3,
@@ -58,7 +59,7 @@ describe('war league logic', () => {
     expect(row).toEqual({
       rank: 1,
       name: 'Aurora',
-      tag: '#AURO',
+      tag: testTag('Aurora'),
       stars: 6,
       attacks: 2,
       wars: 3,

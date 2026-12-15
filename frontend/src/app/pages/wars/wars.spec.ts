@@ -28,10 +28,10 @@ const participants = [
     side: 'clan',
     mapPosition: 1,
     townHallLevel: 16,
-    attacks: [{ defenderTag: '#R1', stars: 3, destruction: 100, order: 1, durationSeconds: 90 }],
+    attacks: [{ defenderTag: '#9RJ2', stars: 3, destruction: 100, order: 1, durationSeconds: 90 }],
   },
   { name: 'Kiesel', tag: '#P2Y8GR', side: 'clan', mapPosition: 2, townHallLevel: 14, attacks: [] },
-  { name: 'Riese', tag: '#R1', side: 'opponent', mapPosition: 1, townHallLevel: 16, attacks: [] },
+  { name: 'Riese', tag: '#9RJ2', side: 'opponent', mapPosition: 1, townHallLevel: 16, attacks: [] },
 ];
 
 const list = {

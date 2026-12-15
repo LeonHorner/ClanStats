@@ -8,12 +8,13 @@ import {
   filterRows,
   statusCounts,
 } from './clan-games.logic';
+import { testTag } from '../../testing/tags';
 
 type Result = ApiType<'ClanGamesResultResponse'>;
 
 const result = (name: string, points: number, extra: Partial<Result> = {}): Result => ({
   name,
-  tag: '#' + name.toUpperCase(),
+  tag: testTag(name),
   points,
   reachedCap: false,
   target: 1000,
@@ -41,7 +42,7 @@ describe('Clan Games logic', () => {
       expect(row).toEqual({
         rank: 1,
         name: 'Al',
-        tag: '#AL',
+        tag: testTag('Al'),
         points: 550,
         target: 1000,
         status: 'in_progress',
@@ -62,7 +63,9 @@ describe('Clan Games logic', () => {
     });
 
     it('treats a missing target like none', () => {
-      const [row] = clanGamesRows([{ name: 'Al', tag: '#AL', points: 10, reachedCap: false }]);
+      const [row] = clanGamesRows([
+        { name: 'Al', tag: testTag('Al'), points: 10, reachedCap: false },
+      ]);
 
       expect([row.target, row.status, row.lateJoin]).toEqual([null, null, null]);
     });

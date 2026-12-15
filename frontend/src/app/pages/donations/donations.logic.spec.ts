@@ -1,8 +1,9 @@
 import { donationRows, donationTotals, seasonMonth } from './donations.logic';
+import { testTag } from '../../testing/tags';
 
 const member = (name: string, donated: number, received: number) => ({
   name,
-  tag: '#' + name.toUpperCase().slice(0, 4),
+  tag: testTag(name),
   donated,
   received,
 });
@@ -23,9 +24,9 @@ describe('donations logic', () => {
     ]);
 
     expect(rows).toEqual([
-      { rank: 1, name: 'Aurora', tag: '#AURO', donated: 2140, received: 980 },
-      { rank: 2, name: 'Amsel', tag: '#AMSE', donated: 640, received: 0 },
-      { rank: 3, name: 'Kiesel', tag: '#KIES', donated: 640, received: 1310 },
+      { rank: 1, name: 'Aurora', tag: testTag('Aurora'), donated: 2140, received: 980 },
+      { rank: 2, name: 'Amsel', tag: testTag('Amsel'), donated: 640, received: 0 },
+      { rank: 3, name: 'Kiesel', tag: testTag('Kiesel'), donated: 640, received: 1310 },
     ]);
   });
 

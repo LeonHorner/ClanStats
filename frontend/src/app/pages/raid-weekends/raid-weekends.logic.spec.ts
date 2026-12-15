@@ -1,11 +1,12 @@
 import { ApiType } from '../../api/api';
 import { raidMedals, raidRows } from './raid-weekends.logic';
+import { testTag } from '../../testing/tags';
 
 type Weekend = ApiType<'RaidWeekendResponse'>;
 
 const member = (name: string, capitalLoot: number, attacks: number) => ({
   name,
-  tag: '#' + name.toUpperCase().slice(0, 4),
+  tag: testTag(name),
   capitalLoot,
   attacks,
   attackLimit: 6,
@@ -43,7 +44,7 @@ describe('raid weekends logic', () => {
     expect(rows[0]).toEqual({
       rank: 1,
       name: 'Aurora',
-      tag: '#AURO',
+      tag: testTag('Aurora'),
       loot: 200,
       attacks: 5,
       attackLimit: 6,

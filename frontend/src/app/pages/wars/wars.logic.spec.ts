@@ -1,5 +1,6 @@
 import { ApiType } from '../../api/api';
 import { attackSlots, attackSummary, warPhase, warRows } from './wars.logic';
+import { testTag } from '../../testing/tags';
 
 type Participant = ApiType<'WarParticipantResponse'>;
 type War = ApiType<'WarResponse'>;
@@ -25,7 +26,7 @@ const member = (
   attacks: Participant['attacks'] = [],
 ): Participant => ({
   name,
-  tag: '#' + name.toUpperCase().slice(0, 2) + String(mapPosition),
+  tag: testTag(name),
   side,
   mapPosition,
   townHallLevel: 15,
@@ -40,10 +41,14 @@ const attack = (defenderTag: string, stars: number, destruction: number, order: 
   durationSeconds: 120,
 });
 
+const RIESE = testTag('Riese');
+const RIFF = testTag('Riff');
+const AURORA = testTag('Aurora');
+
 const participants = [
-  member('Nordlicht', 'clan', 2, [attack('#RI2', 2, 64, 3)]),
-  member('Aurora', 'clan', 1, [attack('#RI1', 1, 40, 2), attack('#RI2', 3, 100, 1)]),
-  member('Riese', 'opponent', 1, [attack('#AU1', 2, 80, 4)]),
+  member('Nordlicht', 'clan', 2, [attack(RIFF, 2, 64, 3)]),
+  member('Aurora', 'clan', 1, [attack(RIESE, 1, 40, 2), attack(RIFF, 3, 100, 1)]),
+  member('Riese', 'opponent', 1, [attack(AURORA, 2, 80, 4)]),
   member('Riff', 'opponent', 2),
 ];
 
@@ -116,7 +121,7 @@ describe('wars logic', () => {
 
   describe('attackSlots', () => {
     it('lists used attacks in order, then the rest as open or missed', () => {
-      const attacks = [attack('#RI2', 2, 70, 9), attack('#RI1', 3, 100, 4)];
+      const attacks = [attack(RIFF, 2, 70, 9), attack(RIESE, 3, 100, 4)];
 
       expect(attackSlots(attacks, 3, 'in_war').map((slot) => [slot.kind, slot.stars])).toEqual([
         ['used', 3],
@@ -127,7 +132,7 @@ describe('wars logic', () => {
     });
 
     it('names the attacked base when its position is known', () => {
-      const [slot] = attackSlots([attack('#RI2', 2, 70, 1)], 1, 'ended', new Map([['#RI2', 7]]));
+      const [slot] = attackSlots([attack(RIFF, 2, 70, 1)], 1, 'ended', new Map([[RIFF, 7]]));
 
       expect(slot.defenderPosition).toBe(7);
     });
