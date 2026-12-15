@@ -9,3 +9,8 @@ export function tagPath(tag: string): string {
 export function tagFromPath(path: string): string {
   return '#' + tagPath(path);
 }
+
+/** Whether a text is a game tag: the characters tags are made of, with or without `#`. */
+export function isTag(text: string): boolean {
+  return /^#?[0289PYLQGRJCUV]+$/i.test(text);
+}

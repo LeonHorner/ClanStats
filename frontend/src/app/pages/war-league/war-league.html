@@ -1,0 +1,128 @@
+@if (missing()) {
+  <app-missing [title]="missingTitle" [text]="missingText" />
+} @else {
+  <div class="page">
+    <app-clan-head [title]="title" />
+    <app-war-tabs current="war-league" />
+
+    @if (seasons.error()) {
+      <app-error-state (retry)="seasons.reload()" />
+    } @else if (seasons.isLoading()) {
+      <app-skeleton [count]="6" />
+    } @else if (selected(); as season) {
+      <section class="card" aria-labelledby="season-heading">
+        <div class="strip">
+          @if (period(); as p) {
+            <app-period-switcher
+              class="strip-period"
+              [label]="p.label"
+              [detail]="p.detail"
+              [previous]="p.previous"
+              [next]="p.next"
+              [previousLabel]="previousLabel"
+              [nextLabel]="nextLabel"
+              headingId="season-heading"
+            />
+          }
+          <div class="pills">
+            <app-pill tone="ok" i18n="@@league.wins">{season.wins, plural,
+              =1 {1 win}
+              other {{{ season.wins }} wins}
+            }</app-pill>
+            <app-pill tone="bad" i18n="@@league.losses">{season.losses, plural,
+              =1 {1 loss}
+              other {{{ season.losses }} losses}
+            }</app-pill>
+            @if (season.ties > 0) {
+              <app-pill tone="info" i18n="@@league.ties">{season.ties, plural,
+                =1 {1 draw}
+                other {{{ season.ties }} draws}
+              }</app-pill>
+            }
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" i18n="@@league.stars">Stars</span>
+            <span class="number">{{ season.stars }}</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" i18n="@@league.attacks">Attacks</span>
+            <span class="number">{{ season.attacks }}</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" i18n="@@league.missed">Missed attacks</span>
+            <span class="number">{{ season.missedAttacks }}</span>
+          </div>
+        </div>
+      </section>
+
+      @if (details.error()) {
+        <app-error-state (retry)="details.reload()" />
+      } @else if (!details.hasValue()) {
+        <app-skeleton [count]="8" />
+      } @else {
+        <div class="grid-2">
+          <section class="card" aria-labelledby="rounds-heading">
+            <h2 id="rounds-heading" class="h2" i18n="@@league.roundsHeading">Rounds</h2>
+            <ul class="list">
+              @for (round of rounds(); track round.key) {
+                <li>
+                  <a class="row" [routerLink]="warLink(round.key)">
+                    <span class="rank">{{ round.round }}</span>
+                    <span class="row-main">
+                      <span class="row-name">{{ round.opponent }}</span>
+                      <span class="row-sub" i18n="@@league.score"
+                        >{{ round.stars }} : {{ round.opponentStars }} stars</span
+                      >
+                    </span>
+                    @if (round.state !== 'preparation') {
+                      <app-war-result [result]="round.state === 'ended' ? round.result : null" />
+                    }
+                  </a>
+                </li>
+              } @empty {
+                <li class="empty" i18n="@@league.noRounds">No round has started yet.</li>
+              }
+            </ul>
+          </section>
+
+          <section class="card" aria-labelledby="league-members-heading">
+            <h2 id="league-members-heading" class="h2" i18n="@@clanGames.membersHeading">
+              Members
+            </h2>
+            <ul class="list">
+              @for (row of rows(); track row.tag) {
+                <li>
+                  <a class="row" [routerLink]="playerLink(row.tag)">
+                    <span class="rank">{{ row.rank }}</span>
+                    <span class="row-main">
+                      <span class="row-name">{{ row.name }}</span>
+                      <span class="row-sub" i18n="@@league.memberAttacks"
+                        >Attacks {{ row.attacks }} of {{ row.wars }}</span
+                      >
+                    </span>
+                    <span class="row-end">
+                      <span class="number" i18n="@@league.memberStars">{row.stars, plural,
+                        =1 {1 star}
+                        other {{{ row.stars }} stars}
+                      }</span>
+                      @if (row.missedAttacks > 0) {
+                        <app-pill tone="bad" i18n="@@league.memberMissed"
+                          >{{ row.missedAttacks }} missed</app-pill
+                        >
+                      }
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        </div>
+      }
+    } @else {
+      <p class="empty" i18n="@@league.none">
+        No Clan War League season recorded yet. ClanStats records every season from the day it
+        follows the clan.
+      </p>
+    }
+  </div>
+}

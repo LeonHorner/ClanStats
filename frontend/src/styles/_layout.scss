@@ -187,7 +187,8 @@ $wide: 960px;
   }
 
   &:has(input:checked),
-  &[aria-current='true'] {
+  &[aria-current='true'],
+  &[aria-current='page'] {
     background: var(--surface);
     box-shadow: var(--shadow);
     color: var(--accent);

@@ -40,9 +40,7 @@ import { Icon } from './icon';
     }
     <div class="middle">
       <h2 class="h2" [id]="headingId()">{{ label() }}</h2>
-      @if (detail()) {
-        <span class="meta">{{ detail() }}</span>
-      }
+      <span class="meta">{{ detail() }}<ng-content /></span>
     </div>
     @if (next(); as link) {
       <a class="icon-btn" [routerLink]="link" [attr.aria-label]="nextLabel()">
@@ -56,7 +54,10 @@ import { Icon } from './icon';
 export class PeriodSwitcher {
   /** The period shown, for example "December 2026". */
   readonly label = input.required<string>();
-  /** State of the period, for example "Day 4 of 6" or "ended on 28 November". */
+  /**
+   * State of the period, for example "Day 4 of 6" or "ended on 28 November". Content projected
+   * into the switcher is added to it, for states with a countdown.
+   */
   readonly detail = input('');
   /** Link to the earlier period, or null for the oldest one. */
   readonly previous = input<string | readonly unknown[] | null>(null);

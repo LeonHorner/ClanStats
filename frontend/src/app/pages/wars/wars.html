@@ -1,0 +1,146 @@
+@if (missing()) {
+  <app-missing [title]="missingTitle" [text]="missingText" />
+} @else {
+  <div class="page">
+    <app-clan-head [title]="title" />
+    <app-war-tabs current="wars" />
+
+    @if (wars.error()) {
+      <app-error-state (retry)="wars.reload()" />
+    } @else if (wars.isLoading()) {
+      <app-skeleton [count]="6" />
+    } @else if (selected(); as war) {
+      <section class="card" aria-labelledby="war-heading">
+        <div class="strip">
+          @if (period(); as p) {
+            <app-period-switcher
+              class="strip-period"
+              [label]="p.label"
+              [previous]="p.previous"
+              [next]="p.next"
+              [previousLabel]="previousLabel"
+              [nextLabel]="nextLabel"
+              headingId="war-heading"
+            >
+              @if (war.league; as league) {
+                <ng-container i18n="@@war.leagueRound"
+                  >Clan War League · round {{ league.round }} ·
+                </ng-container>
+              }
+              @switch (phase()?.state) {
+                @case ('preparation') {
+                  <ng-container i18n="@@war.preparationDetail"
+                    >Preparation day · battle starts in
+                    <app-duration [seconds]="phase()?.secondsLeft ?? 0" [minutes]="true"
+                  /></ng-container>
+                }
+                @case ('in_war') {
+                  <ng-container i18n="@@war.battleDetail"
+                    >Battle day · ends in
+                    <app-duration [seconds]="phase()?.secondsLeft ?? 0" [minutes]="true"
+                  /></ng-container>
+                }
+                @default {
+                  {{ p.ended }}
+                }
+              }
+            </app-period-switcher>
+          }
+          <div class="score">
+            <div class="score-side">
+              <span class="meta">{{ war.clan.name }}</span>
+              <span class="score-number"
+                ><app-icon name="star" class="star" />{{ war.clan.stars }}</span
+              >
+            </div>
+            <span class="h2 versus" i18n="@@war.versus">vs</span>
+            <div class="score-side end">
+              <span class="meta">{{ war.opponent.name }}</span>
+              <span class="score-number"
+                >{{ war.opponent.stars }}<app-icon name="star" class="star"
+              /></span>
+            </div>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" i18n="@@war.destruction">Destruction</span>
+            <span class="number"
+              >{{ war.clan.destruction / 100 | percent: '1.0-1' }} :
+              {{ war.opponent.destruction / 100 | percent: '1.0-1' }}</span
+            >
+          </div>
+          @if (attacks(); as a) {
+            <div class="kpi">
+              <span class="kpi-label" i18n="@@war.attacksUsed">Attacks used</span>
+              <span class="number" i18n="@@war.attacksOf">{{ a.used }} of {{ a.total }}</span>
+            </div>
+          }
+          @if (war.state !== 'preparation') {
+            <div class="kpi">
+              <span class="kpi-label" i18n="@@war.result">Result</span>
+              <app-war-result [result]="war.state === 'ended' ? war.result : null" />
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="attacks-heading">
+        <h2 id="attacks-heading" class="h2" i18n="@@war.attacksHeading">Attacks</h2>
+        @if (details.error()) {
+          <app-error-state (retry)="details.reload()" />
+        } @else if (!details.hasValue()) {
+          <app-skeleton [count]="8" />
+        } @else {
+          <ul class="list phone-only">
+            @for (row of rows(); track row.tag) {
+              <li>
+                <a class="row" [routerLink]="playerLink(row.tag)">
+                  <span class="rank">{{ row.position }}</span>
+                  <span class="row-main"
+                    ><span class="row-name">{{ row.name }}</span></span
+                  >
+                  <span class="row-end">
+                    @for (slot of row.slots; track $index) {
+                      <app-attack-slot [attack]="slot" />
+                    }
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+          <div class="table-wrap desktop-only">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col" i18n="@@war.position">Position</th>
+                  <th scope="col" i18n="@@table.player">Player</th>
+                  @for (column of attackColumns(); track column) {
+                    <th scope="col" i18n="@@war.attackColumn">Attack {{ column }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows(); track row.tag) {
+                  <tr>
+                    <td>
+                      <span class="rank">{{ row.position }}</span>
+                    </td>
+                    <td>
+                      <a class="player-link" [routerLink]="playerLink(row.tag)">{{ row.name }}</a>
+                    </td>
+                    @for (slot of row.slots; track $index) {
+                      <td><app-attack-slot [attack]="slot" /></td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    } @else {
+      <p class="empty" i18n="@@war.none">
+        No war recorded yet. ClanStats records every war from the day it follows the clan.
+      </p>
+    }
+  </div>
+}

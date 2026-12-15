@@ -1,0 +1,121 @@
+@if (missing()) {
+  <app-missing [title]="missingTitle" [text]="missingText" />
+} @else {
+  <div class="page">
+    <app-clan-head [title]="title" />
+    <app-war-tabs current="raid-weekends" />
+
+    @if (weekends.error()) {
+      <app-error-state (retry)="weekends.reload()" />
+    } @else if (weekends.isLoading()) {
+      <app-skeleton [count]="6" />
+    } @else if (selected(); as weekend) {
+      <section class="card" aria-labelledby="weekend-heading">
+        <div class="strip">
+          @if (period(); as p) {
+            <app-period-switcher
+              class="strip-period"
+              [label]="p.label"
+              [previous]="p.previous"
+              [next]="p.next"
+              [previousLabel]="previousLabel"
+              [nextLabel]="nextLabel"
+              headingId="weekend-heading"
+            >
+              @if (weekend.state === 'ongoing') {
+                <ng-container i18n="@@raids.endsIn"
+                  >Running · ends in <app-duration [seconds]="secondsLeft()" [minutes]="true"
+                /></ng-container>
+              } @else {
+                <ng-container i18n="@@raids.ended">Ended</ng-container>
+              }
+            </app-period-switcher>
+          }
+          <div class="kpi">
+            <span class="kpi-label" i18n="@@raids.loot">Capital gold</span>
+            <span class="number">{{ weekend.capitalTotalLoot | number }}</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" i18n="@@raids.attacks">Attacks</span>
+            <span class="number">{{ weekend.totalAttacks | number }}</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" i18n="@@raids.districts">Districts destroyed</span>
+            <span class="number">{{ weekend.enemyDistrictsDestroyed | number }}</span>
+          </div>
+          @if (medals(); as m) {
+            <app-pill tone="gold" i18n="@@raids.medals">{{ m | number }} raid medals</app-pill>
+          }
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="raid-members-heading">
+        <h2 id="raid-members-heading" class="h2" i18n="@@clanGames.membersHeading">Members</h2>
+        @if (details.error()) {
+          <app-error-state (retry)="details.reload()" />
+        } @else if (!details.hasValue()) {
+          <app-skeleton [count]="8" />
+        } @else {
+          <ul class="list phone-only">
+            @for (row of rows(); track row.tag) {
+              <li>
+                <a class="row" [routerLink]="playerLink(row.tag)">
+                  <span class="rank">{{ row.rank }}</span>
+                  <span class="row-main">
+                    <span class="row-name">{{ row.name }}</span>
+                    <span class="row-sub" i18n="@@raids.memberAttacks"
+                      >Attacks {{ row.attacks }} of {{ row.attackLimit }}</span
+                    >
+                  </span>
+                  <span class="number">{{ row.loot | number }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+          <div class="table-wrap desktop-only">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col" i18n="@@table.rank">Rank</th>
+                  <th scope="col" i18n="@@table.player">Player</th>
+                  <th scope="col" i18n="@@raids.attacks">Attacks</th>
+                  <th scope="col" class="end" i18n="@@raids.loot">Capital gold</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows(); track row.tag) {
+                  <tr>
+                    <td>
+                      <span class="rank">{{ row.rank }}</span>
+                    </td>
+                    <td>
+                      <a class="player-link" [routerLink]="playerLink(row.tag)">{{ row.name }}</a>
+                    </td>
+                    <td>
+                      <span i18n="@@raids.attacksOf"
+                        >{{ row.attacks }} of {{ row.attackLimit }}</span
+                      >
+                      @if (weekend.state === 'ended' && row.unusedAttacks > 0) {
+                        <app-pill tone="bad" i18n="@@raids.unused"
+                          >{{ row.unusedAttacks }} unused</app-pill
+                        >
+                      }
+                    </td>
+                    <td class="end">
+                      <span class="number">{{ row.loot | number }}</span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    } @else {
+      <p class="empty" i18n="@@raids.none">
+        No Raid Weekend recorded yet. ClanStats records every weekend from the day it follows the
+        clan.
+      </p>
+    }
+  </div>
+}
