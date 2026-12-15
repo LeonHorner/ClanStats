@@ -54,8 +54,8 @@ describe('PageMeta', () => {
     const links = Array.from(document.head.querySelectorAll('link[rel="alternate"]'));
     expect(links.map((link) => link.getAttribute('hreflang'))).toEqual(['de', 'en']);
     expect(links.map((link) => new URL(link.getAttribute('href') ?? '').pathname)).toEqual([
-      '/de' + document.location.pathname.replace(/\/$/, '/'),
-      '/en' + document.location.pathname.replace(/\/$/, '/'),
+      '/de' + document.location.pathname,
+      '/en' + document.location.pathname,
     ]);
   });
 });
