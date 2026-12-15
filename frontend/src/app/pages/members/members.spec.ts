@@ -18,6 +18,11 @@ describe('Members page', () => {
         member('Kiesel', '#P2Y8GR', 'elder'),
         member('Aurora', '#8YQ2PL', 'leader'),
       ],
+      [`${CLAN}/donations`]: {
+        from: '2026-12-01T00:00:00Z',
+        to: '2026-12-15T10:00:00Z',
+        members: [{ name: 'Aurora', tag: '#8YQ2PL', donated: 2140, received: 980 }],
+      },
     });
     return page;
   }
@@ -30,8 +35,8 @@ describe('Members page', () => {
       Array.from(row.querySelectorAll('td')).map((cell) => cell.textContent.trim()),
     );
     expect(cells).toEqual([
-      ['Aurora', 'Leader', '15', 'Mar 4, 2026', '#8YQ2PL'],
-      ['Kiesel', 'Elder', '15', 'Mar 4, 2026', '#P2Y8GR'],
+      ['Aurora', 'Leader', '15', 'Mar 4, 2026', '2,140', '#8YQ2PL'],
+      ['Kiesel', 'Elder', '15', 'Mar 4, 2026', '0', '#P2Y8GR'],
     ]);
   });
 

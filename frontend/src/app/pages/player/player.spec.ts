@@ -46,6 +46,15 @@ async function open() {
       nextCursor: null,
     },
     [`${PLAYER}/wars?limit=10`]: { items: [], nextCursor: null },
+    [`${PLAYER}/donations/history?interval=month`]: {
+      from: '2026-01-01T00:00:00Z',
+      to: '2026-12-25T10:00:00Z',
+      interval: 'month',
+      buckets: [
+        { start: '2026-11-01T00:00:00Z', donated: 900, received: 700 },
+        { start: '2026-12-01T00:00:00Z', donated: 450, received: 450 },
+      ],
+    },
     [`${PLAYER}/donations`]: {
       from: '2026-12-01T00:00:00Z',
       to: '2026-12-25T10:00:00Z',
@@ -86,6 +95,12 @@ describe('Player page', () => {
     const page = await open();
 
     expect(page.texts('[aria-labelledby="player-donations"] .number')).toEqual(['450', '450']);
+    expect(page.texts('[aria-labelledby="player-donations"] tbody td')).toEqual([
+      '900',
+      '700',
+      '450',
+      '450',
+    ]);
     expect(page.text('[aria-labelledby="player-wars"] .empty')).toBe(
       'No wars recorded for this player yet.',
     );

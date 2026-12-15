@@ -175,6 +175,13 @@
         } @else {
           <app-skeleton [count]="2" />
         }
+        @if (donationChart().labels.length > 1) {
+          <app-history-chart
+            [labels]="donationChart().labels"
+            [series]="donationChart().series"
+            [caption]="donationCaption"
+          />
+        }
       </section>
     </div>
   </div>

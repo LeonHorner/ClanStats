@@ -10,7 +10,7 @@
     <section class="card" aria-labelledby="home-clans">
       <h2 id="home-clans" class="h2" i18n="@@home.clansHeading">Clans</h2>
       <div class="field">
-        <label for="clan-search" i18n="@@home.clanSearch">Find a clan</label>
+        <label for="clan-search" i18n="@@home.search">Find a clan or member</label>
         <input
           id="clan-search"
           class="input"
@@ -47,6 +47,22 @@
             </li>
           }
         </ul>
+        @if (memberMatches().length > 0) {
+          <h3 class="kpi-label" id="home-members" i18n="@@home.membersHeading">Members</h3>
+          <ul class="list" aria-labelledby="home-members">
+            @for (member of memberMatches(); track member.tag) {
+              <li>
+                <a class="row" [routerLink]="playerLink(member.tag)">
+                  <span class="row-main">
+                    <span class="row-name">{{ member.name }}</span>
+                    <span class="row-sub">{{ member.clanName }} · {{ member.tag }}</span>
+                  </span>
+                  <app-icon name="forward" />
+                </a>
+              </li>
+            }
+          </ul>
+        }
       }
     </section>
 

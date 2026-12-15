@@ -2,6 +2,19 @@ import { ApiType } from '../../api/api';
 import { isTag, tagFromPath } from '../../core/clan-tag';
 
 type Clan = ApiType<'ClanSummaryResponse'>;
+type Member = ApiType<'ClanMemberResponse'>;
+
+/** The members of a clan. */
+export interface Roster {
+  readonly clan: Clan;
+  readonly members: readonly Member[];
+}
+
+export interface MemberMatch {
+  readonly name: string;
+  readonly tag: string;
+  readonly clanName: string;
+}
 
 /** The clans whose name or tag contains the query, ordered by name. */
 export function matchClans(clans: readonly Clan[], query: string): Clan[] {
@@ -17,4 +30,22 @@ export function matchClans(clans: readonly Clan[], query: string): Clan[] {
 export function parseTag(text: string): string | null {
   const trimmed = text.trim();
   return isTag(trimmed) ? tagFromPath(trimmed) : null;
+}
+
+/** Members of the clans whose name or tag contains the query, from two characters on. */
+export function matchMembers(rosters: readonly Roster[], query: string): MemberMatch[] {
+  const text = query.trim().toLowerCase();
+  if (text.length < 2) {
+    return [];
+  }
+  return rosters
+    .flatMap(({ clan, members }) =>
+      members
+        .filter(
+          (member) =>
+            member.name.toLowerCase().includes(text) || member.tag.toLowerCase().includes(text),
+        )
+        .map((member) => ({ name: member.name, tag: member.tag, clanName: clan.name })),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name));
 }

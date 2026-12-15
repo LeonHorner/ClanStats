@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { ApiType } from '../../api/api';
@@ -20,7 +21,7 @@ import { memberRows } from './members.logic';
 /** The clan's current members, searchable by name and tag. */
 @Component({
   selector: 'app-members',
-  imports: [RouterLink, ErrorState, Skeleton, ClanHead],
+  imports: [DecimalPipe, RouterLink, ErrorState, Skeleton, ClanHead],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './members.html',
 })
@@ -33,6 +34,18 @@ export class Members {
 
   protected readonly members = httpResource<ApiType<'ClanMemberResponse'>[]>(() =>
     this.page.api('/members'),
+  );
+  protected readonly donations = httpResource<ApiType<'ClanDonationsResponse'>>(() =>
+    this.page.api('/donations'),
+  );
+  /** Troops each member donated in the current season, by tag. */
+  protected readonly donated = computed(
+    () =>
+      new Map(
+        this.donations.hasValue()
+          ? this.donations.value().members.map((member) => [member.tag, member.donated])
+          : [],
+      ),
   );
   protected readonly rows = computed(() =>
     this.members.hasValue() ? memberRows(this.members.value(), this.query()) : [],

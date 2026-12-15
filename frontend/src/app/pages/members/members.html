@@ -57,6 +57,7 @@
               <th scope="col" i18n="@@members.role">Role</th>
               <th scope="col" i18n="@@members.townHall">Town Hall</th>
               <th scope="col" i18n="@@members.since">In the clan since</th>
+              <th scope="col" class="end" i18n="@@members.donated">Donated this season</th>
               <th scope="col" i18n="@@members.tag">Tag</th>
             </tr>
           </thead>
@@ -69,6 +70,7 @@
                 <td>{{ role(member.role) }}</td>
                 <td>{{ member.townHallLevel }}</td>
                 <td>{{ since(member.joinedAt) }}</td>
+                <td class="end">{{ donated().get(member.tag) ?? 0 | number }}</td>
                 <td class="meta">{{ member.tag }}</td>
               </tr>
             }

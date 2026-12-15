@@ -159,6 +159,31 @@
     </div>
   }
 
+  @if (events.hasValue() && events.value().items.length > 1) {
+    <div class="grid-2">
+      <section class="card" aria-labelledby="overview-clan-games-history">
+        <h2 id="overview-clan-games-history" class="h2" i18n="@@overview.clanGamesHistory">
+          Clan Games history
+        </h2>
+        <app-history-chart
+          [labels]="clanGamesHistory().labels"
+          [series]="clanGamesHistory().series"
+          [caption]="clanGamesHistoryCaption"
+        />
+      </section>
+      @if (warHistory().labels.length > 0) {
+        <section class="card" aria-labelledby="overview-war-history">
+          <h2 id="overview-war-history" class="h2" i18n="@@overview.warHistory">War results</h2>
+          <app-history-chart
+            [labels]="warHistory().labels"
+            [series]="warHistory().series"
+            [caption]="warHistoryCaption"
+          />
+        </section>
+      }
+    </div>
+  }
+
   @if (family(); as f) {
     <a class="card row family-link" [routerLink]="['/families', f.id]">
       <app-icon name="family" />

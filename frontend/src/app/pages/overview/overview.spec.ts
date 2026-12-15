@@ -17,7 +17,7 @@ async function open(families: object[]) {
   const page = await PageHarness.open('/clans/2PQ0LY', '2026-12-25T10:00:00Z');
   await page.respondAll({
     [CLAN]: clanResponse,
-    [`${CLAN}/clan-games?limit=1`]: {
+    [`${CLAN}/clan-games?limit=12`]: {
       items: [
         {
           start: START,
@@ -27,10 +27,18 @@ async function open(families: object[]) {
           pointsCap: 4000,
           totalPoints: 12_400,
         },
+        {
+          start: '2026-11-22T08:00:00Z',
+          end: '2026-11-28T08:00:00Z',
+          participants: 6,
+          playersAtCap: 1,
+          pointsCap: 4000,
+          totalPoints: 30_000,
+        },
       ],
       nextCursor: null,
     },
-    [`${CLAN}/wars?limit=1`]: {
+    [`${CLAN}/wars?limit=100`]: {
       items: [
         {
           attacksPerMember: 2,
@@ -121,5 +129,19 @@ describe('Overview page', () => {
     expect(page.element.querySelector('.family-link')?.getAttribute('href')).toBe(
       '/families/example',
     );
+  });
+
+  it('shows the history of Clan Games and wars', async () => {
+    const page = await open([]);
+
+    expect(page.texts('[aria-labelledby="overview-clan-games-history"] tbody th')).toEqual([
+      'November 2026',
+      'December 2026',
+    ]);
+    expect(page.texts('[aria-labelledby="overview-clan-games-history"] tbody td')).toEqual([
+      '30,000',
+      '12,400',
+    ]);
+    expect(page.element.querySelector('[aria-labelledby="overview-war-history"]')).toBeNull();
   });
 });

@@ -577,10 +577,10 @@
         <target>Clans</target>
       </segment>
     </unit>
-    <unit id="home.clanSearch">
+    <unit id="home.search">
       <segment>
-        <source>Find a clan</source>
-        <target>Clan suchen</target>
+        <source>Find a clan or member</source>
+        <target>Clan oder Mitglied suchen</target>
       </segment>
     </unit>
     <unit id="members.searchPlaceholder">
@@ -593,6 +593,12 @@
       <segment>
         <source> No clan found. ClanStats shows only the clans it follows; check the name or tag. </source>
         <target>Kein Clan gefunden. ClanStats zeigt nur die Clans, denen es folgt; prüfe Name oder Tag.</target>
+      </segment>
+    </unit>
+    <unit id="home.membersHeading">
+      <segment>
+        <source>Members</source>
+        <target>Mitglieder</target>
       </segment>
     </unit>
     <unit id="home.playerHeading">
@@ -695,6 +701,12 @@
       <segment>
         <source>In the clan since</source>
         <target>Im Clan seit</target>
+      </segment>
+    </unit>
+    <unit id="members.donated">
+      <segment>
+        <source>Donated this season</source>
+        <target>Gespendet in dieser Saison</target>
       </segment>
     </unit>
     <unit id="members.tag">
@@ -807,6 +819,18 @@
         <target>Alle <ph id="0" equiv="INTERPOLATION" disp="{{ rows().length }}"/> ansehen</target>
       </segment>
     </unit>
+    <unit id="overview.clanGamesHistory">
+      <segment>
+        <source> Clan Games history </source>
+        <target>Verlauf der Clanspiele</target>
+      </segment>
+    </unit>
+    <unit id="overview.warHistory">
+      <segment>
+        <source>War results</source>
+        <target>Kriegsergebnisse</target>
+      </segment>
+    </unit>
     <unit id="overview.familyClans">
       <segment>
         <source>Clan family · <ph id="0" equiv="ICU" disp="{f.clans.length, plural, =1 {1 clan} other {{{ f.clans.length }} clans}}" subFlows="5360651523767715507"/></source>
@@ -823,6 +847,30 @@
       <segment>
         <source>Clan Games · <ph id="0" equiv="month" disp="formatMonth(event.start, this.locale)"/></source>
         <target>Clanspiele · <ph id="0" equiv="month" disp="formatMonth(event.start, this.locale)"/></target>
+      </segment>
+    </unit>
+    <unit id="overview.clanPoints">
+      <segment>
+        <source>Clan points</source>
+        <target>Punkte des Clans</target>
+      </segment>
+    </unit>
+    <unit id="overview.losses">
+      <segment>
+        <source>Defeats</source>
+        <target>Niederlagen</target>
+      </segment>
+    </unit>
+    <unit id="overview.clanGamesHistoryCaption">
+      <segment>
+        <source>Clan points of each Clan Games event</source>
+        <target>Punkte des Clans pro Clanspiele-Monat</target>
+      </segment>
+    </unit>
+    <unit id="overview.warHistoryCaption">
+      <segment>
+        <source>Victories and defeats of ended wars per month</source>
+        <target>Siege und Niederlagen beendeter Kriege pro Monat</target>
       </segment>
     </unit>
     <unit id="player.townHall">
@@ -931,6 +979,12 @@
       <segment>
         <source>ClanStats knows no player with this tag. Players appear once they are members of a clan that ClanStats follows.</source>
         <target>ClanStats kennt keinen Spieler mit diesem Tag. Spieler erscheinen, sobald sie Mitglied eines Clans sind, dem ClanStats folgt.</target>
+      </segment>
+    </unit>
+    <unit id="player.donationCaption">
+      <segment>
+        <source>Troops donated and received per month</source>
+        <target>Gespendete und erhaltene Truppen pro Monat</target>
       </segment>
     </unit>
     <unit id="player.progress">

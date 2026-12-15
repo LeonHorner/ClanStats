@@ -59,4 +59,29 @@ describe('Home page', () => {
     expect(page.text('#player-tag-error')).toContain('This is not a player tag.');
     expect(page.element.querySelector('#player-tag')?.getAttribute('aria-invalid')).toBe('true');
   });
+
+  it('finds members of the clans', async () => {
+    const page = await open();
+
+    await type(page, '#clan-search', 'moos');
+    await page.respondAll({
+      '/api/v1/clans/9QGRJC/members': [],
+      '/api/v1/clans/2PQ0LY/members': [
+        {
+          name: 'Moosbart',
+          tag: '#90LJQP',
+          role: 'member',
+          townHallLevel: 12,
+          joinedAt: '2026-12-24T12:00:00Z',
+        },
+      ],
+    });
+
+    expect(page.texts('[aria-labelledby="home-members"] .row-name')).toEqual(['Moosbart']);
+    expect(page.text('[aria-labelledby="home-members"] .row-sub')).toBe('Example Clan · #90LJQP');
+    expect(
+      page.element.querySelector('[aria-labelledby="home-members"] a')?.getAttribute('href'),
+    ).toBe('/players/90LJQP');
+    page.verify();
+  });
 });

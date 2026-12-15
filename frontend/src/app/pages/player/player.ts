@@ -74,6 +74,28 @@ export class Player {
     this.api('/donations'),
   );
 
+  protected readonly donationHistory = httpResource<ApiType<'DonationHistoryResponse'>>(() =>
+    this.api('/donations/history?interval=month'),
+  );
+  protected readonly donationChart = computed(() => {
+    const buckets = this.donationHistory.hasValue() ? this.donationHistory.value().buckets : [];
+    return {
+      labels: buckets.map((bucket) => formatMonth(bucket.start, this.locale)),
+      series: [
+        {
+          name: $localize`:@@donations.donatedColumn:Donated`,
+          values: buckets.map((bucket) => bucket.donated),
+          kind: 'bar' as const,
+        },
+        {
+          name: $localize`:@@donations.receivedColumn:Received`,
+          values: buckets.map((bucket) => bucket.received),
+          kind: 'line' as const,
+        },
+      ],
+    };
+  });
+
   protected readonly missing = computed(() => !this.valid() || isNotFound(this.player.error()));
 
   protected readonly clan = computed(() =>
@@ -130,6 +152,7 @@ export class Player {
   protected readonly chartCaption = $localize`:@@player.chartCaption:Clan Games points per event`;
   protected readonly missingTitle = $localize`:@@player.missingTitle:Player not found`;
   protected readonly missingText = $localize`:@@player.missingText:ClanStats knows no player with this tag. Players appear once they are members of a clan that ClanStats follows.`;
+  protected readonly donationCaption = $localize`:@@player.donationCaption:Troops donated and received per month`;
   protected readonly progressLabel = $localize`:@@player.progress:Progress to the target`;
 
   constructor() {
