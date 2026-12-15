@@ -1,0 +1,99 @@
+import { expect, test } from '@playwright/test';
+
+// Main navigation of the German interface with the invented data of fake-router.mjs.
+
+test('finds a clan on the start page and opens its pages from the sidebar', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'The sidebar is shown on desktops');
+  await page.goto('/de/');
+  await page.getByLabel('Clan oder Mitglied suchen').fill('example c');
+  await page.getByRole('link', { name: /Example Clan/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Übersicht');
+
+  const sidebar = page.getByRole('navigation', { name: 'Hauptnavigation' });
+  for (const [link, heading] of [
+    ['Clanspiele', 'Clanspiele'],
+    ['Clankrieg', 'Clankrieg'],
+    ['Clankriegsliga', 'Clankriegsliga'],
+    ['Raid-Wochenenden', 'Raid-Wochenenden'],
+    ['Spenden', 'Spenden'],
+    ['Mitglieder', 'Mitglieder'],
+    ['Clanfamilie', 'Example Family'],
+  ] as const) {
+    await sidebar.getByRole('link', { name: link, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+  }
+});
+
+test('opens the clan pages from the tab bar and switches the war views', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'The tab bar is shown on phones');
+  await page.goto('/de/clans/2PQ0LY');
+  const tabs = page.getByRole('navigation', { name: 'Hauptnavigation' });
+
+  await tabs.getByRole('link', { name: 'Clanspiele' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clanspiele');
+
+  await tabs.getByRole('link', { name: 'Krieg' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clankrieg');
+  const views = page.getByRole('navigation', { name: 'Kriegsansichten' });
+  await views.getByRole('link', { name: 'Liga' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clankriegsliga');
+  await expect(tabs.getByRole('link', { name: 'Krieg' })).toHaveAttribute('aria-current', 'page');
+  await views.getByRole('link', { name: 'Raids' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Raid-Wochenenden');
+});
+
+test('steps to the earlier Clan Games and filters the members', async ({ page }) => {
+  await page.goto('/de/clans/2PQ0LY/clan-games');
+  await expect(page.getByText('Tag 4 von 6')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Frühere Clanspiele' }).click();
+  await expect(page).toHaveURL(/\/de\/clans\/2PQ0LY\/clan-games\/\d{4}-\d{2}$/);
+  await expect(page.getByText(/^Beendet am/)).toBeVisible();
+
+  await page.getByRole('link', { name: /^Offen/ }).click();
+  await expect(page).toHaveURL(/status=open/);
+  const members = page.getByRole('region', { name: 'Mitglieder' });
+  await expect(members.getByRole('link', { name: 'Moosbart' }).first()).toBeVisible();
+  await expect(members.getByRole('link', { name: 'Aurora' })).toHaveCount(0);
+});
+
+test('opens a player from the Clan Games and shows the late join', async ({ page }) => {
+  await page.goto('/de/clans/2PQ0LY/clan-games');
+  await page.getByRole('link', { name: 'Moosbart' }).first().click();
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Moosbart');
+  await expect(
+    page.getByText('an Tag 3 beigetreten · beim Beitritt noch 3 Tage 20 Std.'),
+  ).toBeVisible();
+});
+
+test('opens a player by tag from the start page', async ({ page }) => {
+  await page.goto('/de/');
+  await page.getByLabel('Spieler über den Tag öffnen').fill('#90ljqp');
+  await page.getByRole('button', { name: 'Spieler öffnen' }).click();
+
+  await expect(page).toHaveURL(/\/de\/players\/90LJQP$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Moosbart');
+});
+
+test('switches to English on the same page', async ({ page }, testInfo) => {
+  await page.goto('/de/clans/2PQ0LY/clan-games');
+  if (testInfo.project.name === 'phone') {
+    await page.getByRole('button', { name: 'Einstellungen' }).click();
+  }
+  await page.getByRole('link', { name: 'English' }).first().click();
+
+  await expect(page).toHaveURL(/\/en\/clans\/2PQ0LY\/clan-games$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clan Games');
+});
+
+test('answers unknown clans with 404', async ({ page }) => {
+  const response = await page.goto('/de/clans/QQQQQQ');
+
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clan nicht gefunden');
+});

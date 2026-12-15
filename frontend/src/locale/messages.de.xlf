@@ -19,6 +19,18 @@
         <target>Einstellungen</target>
       </segment>
     </unit>
+    <unit id="shell.updateReady">
+      <segment>
+        <source>A new version of ClanStats is ready.</source>
+        <target>Eine neue Version von ClanStats ist bereit.</target>
+      </segment>
+    </unit>
+    <unit id="shell.updateReload">
+      <segment>
+        <source> Reload </source>
+        <target>Neu laden</target>
+      </segment>
+    </unit>
     <unit id="shell.legal">
       <segment>
         <source>Legal</source>
@@ -119,6 +131,12 @@
       <segment>
         <source>Page not found · ClanStats</source>
         <target>Seite nicht gefunden · ClanStats</target>
+      </segment>
+    </unit>
+    <unit id="meta.description">
+      <segment>
+        <source>Clan Games, wars and donations of Clash of Clans clans, with the history of every member.</source>
+        <target>Clanspiele, Kriege und Spenden von Clash-of-Clans-Clans, mit dem Verlauf jedes Mitglieds.</target>
       </segment>
     </unit>
     <unit id="nav.overview">
@@ -391,6 +409,12 @@
         <target>Fortschritt von <ph id="0" equiv="name" disp="name"/></target>
       </segment>
     </unit>
+    <unit id="meta.clan">
+      <segment>
+        <source><ph id="0" equiv="page" disp="title"/> of <ph id="1" equiv="clan" disp="clan.name"/> (<ph id="2" equiv="tag" disp="clan.tag"/>): Clan Games, wars, Raid Weekends and donations with the history of every member.</source>
+        <target><ph id="0" equiv="page" disp="title"/> von <ph id="1" equiv="clan" disp="clan.name"/> (<ph id="2" equiv="tag" disp="clan.tag"/>): Clanspiele, Kriege, Raid-Wochenenden und Spenden mit dem Verlauf jedes Mitglieds.</target>
+      </segment>
+    </unit>
     <unit id="clan.missingTitle">
       <segment>
         <source>Clan not found</source>
@@ -563,6 +587,12 @@
       <segment>
         <source>This clan family does not exist. Check the link or pick a clan on the start page.</source>
         <target>Diese Clanfamilie gibt es nicht. Prüfe den Link oder wähle einen Clan auf der Startseite.</target>
+      </segment>
+    </unit>
+    <unit id="meta.family">
+      <segment>
+        <source>The clans of the family <ph id="0" equiv="family" disp="family.name"/> with their Clan Games, members and wars of the last twelve months.</source>
+        <target>Die Clans der Familie <ph id="0" equiv="family" disp="family.name"/> mit Clanspielen, Mitgliedern und Kriegen der letzten zwölf Monate.</target>
       </segment>
     </unit>
     <unit id="home.intro">
@@ -991,6 +1021,18 @@
       <segment>
         <source>Progress to the target</source>
         <target>Fortschritt zum Ziel</target>
+      </segment>
+    </unit>
+    <unit id="meta.playerInClan">
+      <segment>
+        <source>Clan Games, wars and donations of <ph id="0" equiv="player" disp="player.name"/> (<ph id="1" equiv="tag" disp="player.tag"/>) in <ph id="2" equiv="clan" disp="player.clan.name"/>.</source>
+        <target>Clanspiele, Kriege und Spenden von <ph id="0" equiv="player" disp="player.name"/> (<ph id="1" equiv="tag" disp="player.tag"/>) in <ph id="2" equiv="clan" disp="player.clan.name"/>.</target>
+      </segment>
+    </unit>
+    <unit id="meta.player">
+      <segment>
+        <source>Clan Games, wars and donations of <ph id="0" equiv="player" disp="player.name"/> (<ph id="1" equiv="tag" disp="player.tag"/>).</source>
+        <target>Clanspiele, Kriege und Spenden von <ph id="0" equiv="player" disp="player.name"/> (<ph id="1" equiv="tag" disp="player.tag"/>).</target>
       </segment>
     </unit>
     <unit id="raids.endsIn">

@@ -8,6 +8,7 @@ import { Settings } from './layout/settings';
 import { NavItem, clanNavigation, isCurrent } from './layout/navigation';
 import { tagFromPath } from './core/clan-tag';
 import { ClanContext } from './core/clan-context';
+import { AppUpdates } from './core/app-updates';
 import { httpResource } from '@angular/common/http';
 import { ApiType } from './api/api';
 import { FAN_CONTENT_POLICY_URL, SOURCE_CODE_URL } from './core/links';
@@ -35,6 +36,7 @@ export class App {
   );
 
   private readonly clanContext = inject(ClanContext);
+  protected readonly updates = inject(AppUpdates);
 
   /** The clan whose navigation is shown: the clan of a clan page, or a player's clan. */
   private readonly clanTag = computed(() => {

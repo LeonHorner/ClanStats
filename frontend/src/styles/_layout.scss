@@ -224,6 +224,22 @@ main {
   }
 }
 
+.update-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--content-max);
+  margin: var(--space-4) auto 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--info-bg);
+  color: var(--info);
+  font-weight: 600;
+}
+
 .footer {
   display: flex;
   flex-direction: column;
@@ -250,6 +266,13 @@ main {
     align-items: center;
     min-height: 24px;
     color: var(--text);
+  }
+}
+
+// Elements reached with the keyboard stop above the tab bar instead of behind it (WCAG 2.4.11).
+html {
+  @media (max-width: $wide - 0.02px) {
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
 }
 

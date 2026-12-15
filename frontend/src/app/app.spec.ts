@@ -5,12 +5,17 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
 import { ClanContext } from './core/clan-context';
+import { SwUpdate, VersionEvent } from '@angular/service-worker';
+import { Subject } from 'rxjs';
 
 @Component({ template: '<h1>Page</h1>' })
 class Page {}
 
 describe('App', () => {
+  let versionUpdates: Subject<VersionEvent>;
+
   beforeEach(() => {
+    versionUpdates = new Subject<VersionEvent>();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -21,6 +26,10 @@ describe('App', () => {
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        {
+          provide: SwUpdate,
+          useValue: { isEnabled: true, versionUpdates, unrecoverable: new Subject() },
+        },
       ],
     });
   });
@@ -112,5 +121,21 @@ describe('App', () => {
     const element = await render('/players/90LJQP');
 
     expect(element.querySelector('.tab')?.getAttribute('href')).toBe('/clans/2PQ0LY');
+  });
+
+  it('offers to reload when a new version is ready', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.update-banner')).toBeNull();
+
+    const version = { hash: 'b', appData: {} };
+    versionUpdates.next({ type: 'VERSION_READY', currentVersion: version, latestVersion: version });
+    await fixture.whenStable();
+
+    expect(element.querySelector('.update-banner p')?.textContent).toBe(
+      'A new version of ClanStats is ready.',
+    );
+    expect(element.querySelector('.update-banner button')?.textContent.trim()).toBe('Reload');
   });
 });

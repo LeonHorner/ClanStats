@@ -48,6 +48,14 @@
   </div>
 
   <div class="content">
+    @if (updates.available()) {
+      <div class="update-banner" role="status">
+        <p i18n="@@shell.updateReady">A new version of ClanStats is ready.</p>
+        <button type="button" class="btn" (click)="updates.reload()" i18n="@@shell.updateReload">
+          Reload
+        </button>
+      </div>
+    }
     <main id="main" tabindex="-1">
       <router-outlet />
     </main>

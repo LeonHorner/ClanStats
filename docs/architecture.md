@@ -223,7 +223,12 @@ owning module's public interface or events.
   [design](ux/design.md); no component library.
 - TypeScript types of the HTTP API are generated from `api/openapi.json`
   (`npm run api:types`) and committed; CI fails when they are out of date.
-- Installable as a Progressive Web App.
+- Installable as a Progressive Web App. The service worker caches the
+  application files and keeps the latest API responses for one day for
+  offline use; page requests go to the server first. A new version is
+  downloaded in the background and used after the visitor reloads.
+- Every page sets its title, description, Open Graph tags and links to the
+  page in the other language, so shared links show previews.
 - A few periods (days of an event, weeks of a season) are drawn as simple bars;
   long histories use Apache ECharts with SVG rendering, loaded only by the
   pages that show them. Every chart repeats its numbers in a table.
@@ -620,3 +625,22 @@ production with manual approval.
 - **Decision (2026-12-15): The clan's top Clan Games tier is a constant.** The
   API does not report the clan reward tiers, so the clan progress bar uses the
   highest tier, 50,000 points (verify against the game), as its maximum.
+- **Decision (2026-12-15): The visitor reloads for a new version.** The service
+  worker downloads a new version in the background and the application offers
+  "Reload". Switching versions in a running page could mix files of two
+  builds; reloading on the visitor's command avoids that without losing what
+  they are reading. Only a broken cache (files of the cached version missing on
+  the server) reloads at once. Page requests use the network first, so server
+  rendering and current data stay the default; the cached shell is the offline
+  fallback.
+- **Decision (2026-12-15): End-to-end tests with invented data, not
+  staging.** Browser tests run in CI against the production build behind a
+  small router that answers `/api` with invented data. They need no running
+  installation, no secrets and no real player data, so they can run for every
+  pull request, including those from forks. Times in the data are relative to
+  the start of the test, so the tests do not depend on the date.
+- **Decision (2026-12-15): Accessibility checks fail CI.** axe-core checks every
+  page against WCAG 2.2 AA in the light and the dark design on a desktop and a
+  phone. On phones the tab bar covers content that scrolls by; axe would count
+  a link under it as too small, so target sizes are checked with the tab bar in
+  the page flow. Focused elements stop above the tab bar (`scroll-padding`).
