@@ -10,6 +10,7 @@ import app.clanstats.collector.LeagueWarSnapshotStored;
 import app.clanstats.collector.PlayerSnapshotStored;
 import app.clanstats.collector.cocapi.ApiResponse;
 import app.clanstats.collector.cocapi.CocApi;
+import app.clanstats.collector.exclusions.ExcludedPlayerFilter;
 import app.clanstats.collector.snapshots.SnapshotStore;
 import java.time.Clock;
 import java.time.Duration;
@@ -46,6 +47,7 @@ final class JobProcessor {
     private final TransactionOperations transactions;
     private final CollectorMetrics metrics;
     private final Supplier<? extends Collection<Tag>> trackedClans;
+    private final Supplier<? extends Set<Tag>> excludedPlayers;
 
     JobProcessor(
             CocApi api,
@@ -58,7 +60,8 @@ final class JobProcessor {
             JsonMapper json,
             TransactionOperations transactions,
             CollectorMetrics metrics,
-            Supplier<? extends Collection<Tag>> trackedClans) {
+            Supplier<? extends Collection<Tag>> trackedClans,
+            Supplier<? extends Set<Tag>> excludedPlayers) {
         this.api = api;
         this.queue = queue;
         this.snapshots = snapshots;
@@ -70,6 +73,7 @@ final class JobProcessor {
         this.transactions = transactions;
         this.metrics = metrics;
         this.trackedClans = trackedClans;
+        this.excludedPlayers = excludedPlayers;
     }
 
     void process(Job job) throws InterruptedException {
@@ -108,15 +112,16 @@ final class JobProcessor {
         }
     }
 
-    private void completeSuccess(Job job, ApiResponse.Success success, Instant now) {
+    private void completeSuccess(Job job, ApiResponse.Success response, Instant now) {
         JsonNode body;
         try {
-            body = json.readTree(success.body());
+            body = json.readTree(response.body());
         } catch (JacksonException e) {
             // Treated like a server error: the API is expected to answer with JSON.
-            fail(job, new ApiResponse.ServerError(success.status()), "invalid JSON in response body", now);
+            fail(job, new ApiResponse.ServerError(response.status()), "invalid JSON in response body", now);
             return;
         }
+        ApiResponse.Success success = withoutExcludedPlayers(response, body);
         long snapshotId = snapshots.store(job.type().value(), job.target(), success);
         Instant next = switch (job.type()) {
             case CLAN -> {
@@ -153,6 +158,15 @@ final class JobProcessor {
             }
         };
         queue.reschedule(job, next);
+    }
+
+    /** Removes excluded players from the response before anything is stored or published. */
+    private ApiResponse.Success withoutExcludedPlayers(ApiResponse.Success response, JsonNode body) {
+        if (!ExcludedPlayerFilter.remove(body, excludedPlayers.get())) {
+            return response;
+        }
+        return new ApiResponse.Success(
+                response.status(), json.writeValueAsString(body), response.fetchedAt(), response.expiresAt());
     }
 
     /** A league war is followed until it ends, unless no tracked clan takes part in it. */

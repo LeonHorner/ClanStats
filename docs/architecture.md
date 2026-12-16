@@ -117,6 +117,20 @@ player needs its own request.
   configuration or an administrative command. Processing reads them from the
   table, so game changes need no release and past seasons keep the rules that
   applied to them.
+- **Excluded players.** A player who asks for their data to be removed is
+  listed in `CLANSTATS_EXCLUDED_PLAYERS`. At startup, before collection
+  begins, a newly listed player's own responses and job are deleted, they are
+  removed from every other stored response, and the `PlayerExcluded` event
+  asks each module to delete what it derived. From then on the collector
+  removes them from every response before storing it, so no module sees them
+  again and their player job is never requested. Removing means: their entries
+  in member lists go, with their own attacks; where another player's data
+  refers to them, as the target of an attack, the tag is replaced by `#0`, so
+  the other player's result stays complete. Clan totals reported by the API
+  stay as they are. The event is published again daily for every excluded
+  player, so data brought back by an event from before the exclusion is
+  deleted within a day. Removing a tag from the list ends the exclusion; the
+  deleted history does not come back.
 - **Time-critical data.** Full war attack data is only available while a war is
   current. War-end fetches are scheduled one minute after the war's end time
   and repeated until the ended state has been stored. If a clan's next war is
@@ -176,6 +190,7 @@ owning module's public interface or events.
 | `clans` | `players` | Latest known name and town hall level of every player seen |
 | `clans` | `clan_memberships` | Membership history with role; at most one open membership per player |
 | `collector` | `api_snapshots` | Raw API responses (`jsonb`, lz4-compressed), partitioned by month of `fetched_at` |
+| `collector` | `excluded_players` | Players excluded from collection on their request, with the time of the exclusion |
 | `clangames` | `clan_games_events` | Start, end and per-player point cap of each event; events never overlap |
 | `clangames` | `clan_games_results` | Per event and player: baseline and latest counter value with observation times, the Town Hall level at the baseline, and the points |
 | `clangames` | `clan_games_observations` | Changed values of a player's Clan Games counter during an event, for points per day |
@@ -200,6 +215,8 @@ owning module's public interface or events.
   of collecting rows that block later partitions.
 - `SchemaConventionsIT` checks naming conventions and that every foreign key
   has an index.
+- Foreign keys to `players` delete with the player (`ON DELETE CASCADE`), so
+  that the `clans` module removes an excluded player in one statement.
 
 ## Observability
 
@@ -660,6 +677,17 @@ production with manual approval.
   configured headers for remote references, which this project does not use.
   `npm run api:check` and a Stryker dry run confirm both tools still work.
   Remove an override once the tool ships the fix itself.
+- **Decision (2026-12-16): Players are excluded by configuration, not by a
+  form.** Public game data of a player is pseudonymous personal data: the tag
+  identifies an account, and clan members often know who plays it. A player
+  who objects to the processing is listed in `CLANSTATS_EXCLUDED_PLAYERS` by
+  the operator; requests arrive through the contact in the legal notice. A
+  self-service form would need a way to prove that someone owns an account,
+  which the Clash of Clans API does not offer to this application. Without the
+  list, the next collection would bring the data back. Attacks against an
+  excluded player keep their result with `#0` as the target (no real tag
+  starts with `0`), so that other players do not appear to have missed an
+  attack.
 - **Decision (2026-12-16): Privacy policy as a template, not as a page.**
   Who operates an installation, where it is hosted and how long logs and
   backups are kept differ per installation, and the policy must name them. The
