@@ -15,12 +15,13 @@ season, Clan War results and attacks, and the history behind them. It runs at
 | `backend/` | Java 25 / Spring Boot service: data collection, statistics and the HTTP API |
 | `frontend/` | Angular web application with server-side rendering |
 | `deploy/` | Production deployment configuration |
-| `docs/` | Architecture, development and release documentation |
+| `docs/` | Architecture, development, operations and release documentation |
 
 ## Documentation
 
 - [Architecture](docs/architecture.md): system design and technology decisions
 - [Development](docs/development.md): local setup, tests and day-to-day workflow
+- [Operations](docs/operations.md): tasks of the operator of an installation
 - [Releasing](docs/releasing.md): versioning and release process
 - [Contributing](CONTRIBUTING.md) and [security policy](SECURITY.md)
 

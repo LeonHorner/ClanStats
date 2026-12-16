@@ -32,6 +32,9 @@ spring:
 clanstats:
   # Comma-separated tags of the clans to collect, only from the environment.
   tracked-clans: ${CLANSTATS_TRACKED_CLANS:}
+  # Comma-separated tags of players who asked for their data to be removed, only from the environment.
+  # Their stored data is deleted and they are left out of everything collected from then on.
+  excluded-players: ${CLANSTATS_EXCLUDED_PLAYERS:}
   collector:
     workers: 4
     idle-poll-interval: 1s

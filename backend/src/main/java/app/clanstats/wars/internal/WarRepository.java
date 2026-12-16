@@ -268,4 +268,21 @@ class WarRepository {
     private static OffsetDateTime utc(Instant instant) {
         return instant.atOffset(ZoneOffset.UTC);
     }
+
+    /**
+     * Deletes a player's war participations and attacks. Attacks against the player keep their result
+     * but name {@link Tag#REMOVED_PLAYER} as the defender.
+     */
+    void removePlayer(Tag tag) {
+        dsl.deleteFrom(CLAN_WAR_ATTACKS)
+                .where(CLAN_WAR_ATTACKS.ATTACKER_TAG.eq(tag.value()))
+                .execute();
+        dsl.update(CLAN_WAR_ATTACKS)
+                .set(CLAN_WAR_ATTACKS.DEFENDER_TAG, Tag.REMOVED_PLAYER.value())
+                .where(CLAN_WAR_ATTACKS.DEFENDER_TAG.eq(tag.value()))
+                .execute();
+        dsl.deleteFrom(CLAN_WAR_PARTICIPANTS)
+                .where(CLAN_WAR_PARTICIPANTS.PLAYER_TAG.eq(tag.value()))
+                .execute();
+    }
 }

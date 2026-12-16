@@ -24,6 +24,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import org.jooq.DSLContext;
 import org.jooq.Record3;
 import org.junit.jupiter.api.BeforeEach;
@@ -72,6 +73,7 @@ class JobProcessorIT {
     private ApplicationEvents events;
 
     private final FakeCocApi api = new FakeCocApi();
+    private Set<Tag> excludedPlayers = Set.of();
     private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
     private JobProcessor processor;
 
@@ -90,7 +92,8 @@ class JobProcessorIT {
                 JsonMapper.builder().build(),
                 TransactionOperations.withoutTransaction(),
                 new CollectorMetrics(meters),
-                () -> List.of(CLAN));
+                () -> List.of(CLAN),
+                () -> excludedPlayers);
     }
 
     private Job claim(JobType type, Tag target) {
@@ -129,6 +132,30 @@ class JobProcessorIT {
                         .fetch(COLLECTOR_JOBS.TARGET))
                 .containsExactlyInAnyOrder("#8YJ2Q", "#9CUV", "#P2YLQ");
         assertThat(jobRow(JobType.CLAN, CLAN).value3().toInstant()).isEqualTo(NOW.plus(Duration.ofMinutes(30)));
+    }
+
+    @Test
+    void clanJob_leavesOutExcludedPlayers() throws Exception {
+        excludedPlayers = Set.of(new Tag("#9CUV"));
+        api.answerClan(tag -> success("clan.json"));
+
+        processor.process(claim(JobType.CLAN, CLAN));
+
+        String stored = dsl.select(API_SNAPSHOTS.PAYLOAD)
+                .from(API_SNAPSHOTS)
+                .fetchSingle()
+                .value1()
+                .data();
+        assertThat(stored).contains("#8YJ2Q").doesNotContain("#9CUV");
+        assertThat(events.stream(ClanSnapshotStored.class))
+                .singleElement()
+                .satisfies(
+                        event -> assertThat(event.payload()).contains("#8YJ2Q").doesNotContain("#9CUV"));
+        assertThat(dsl.select(COLLECTOR_JOBS.TARGET)
+                        .from(COLLECTOR_JOBS)
+                        .where(COLLECTOR_JOBS.TYPE.eq("player"))
+                        .fetch(COLLECTOR_JOBS.TARGET))
+                .containsExactlyInAnyOrder("#8YJ2Q", "#P2YLQ");
     }
 
     @Test
