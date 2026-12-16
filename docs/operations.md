@@ -5,6 +5,39 @@ Tasks of the operator of an installation. Settings are environment variables
 list); details of a particular installation, such as hosts and contacts, are
 kept outside this repository.
 
+## Deploying
+
+Every environment (staging and production) is a host that runs
+[`deploy/compose.yaml`](../deploy/compose.yaml) and the
+[deployment agent](../deploy/agent/clanstats_deploy.py); setting one up is
+described in [deploy/README.md](../deploy/README.md#setting-up-a-host).
+
+- **Request:** the **Deploy** workflow (Actions → Deploy) asks GitHub for a
+  deployment of the images CI tested for a commit and waits for the result.
+  The host is never contacted.
+- **Carry out:** the agent on the host checks every minute for a new
+  deployment of its environment. It accepts only requests of the Deploy
+  workflow, for commits on `main`, with the project's images by digest, and on
+  production only images that succeeded on staging. It reports *in progress*,
+  backs up the database, pulls and starts the images, waits for the health
+  checks, runs a smoke test (health, both languages, the API) and reports
+  *success* or *failure*.
+- **Failure:** the previous images are started again and the deployment shows
+  the failed step. The database is not restored automatically; migrations keep
+  the previous version working (see the
+  [db-migration skill](../.agents/skills/db-migration/SKILL.md)).
+- **Status:** the repository's **Environments** page lists what runs where,
+  with the history of every deployment. The workflow run fails when the
+  deployment fails.
+
+To roll back, run the Deploy workflow for the environment with an earlier
+version. Only the repository owner may deploy to production.
+
+The backups made before each deployment are kept on the host
+(`CLANSTATS_KEEP_BACKUPS`, default 10). They do not replace scheduled off-site
+backups. To restore one, stop the backend, restore it with `pg_restore --clean
+--if-exists` inside the postgres container and start the backend again.
+
 ## Removing a player's data
 
 ClanStats stores public game data of the players in the tracked clans. A tag

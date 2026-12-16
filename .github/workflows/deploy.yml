@@ -1,0 +1,140 @@
+name: Deploy
+
+# Requests a deployment of the tested images of a commit and waits until the host reports the
+# result. The deployment agent on the host (deploy/agent) picks the request up, so the host needs no
+# inbound access and this workflow needs no secrets. Production only accepts images that were
+# deployed successfully to staging, and only the repository owner may deploy there.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment
+        type: choice
+        options: [staging, production]
+        required: true
+      version:
+        description: Release version to deploy, for example 1.2.0 (empty for the newest main commit)
+        type: string
+        required: false
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      version:
+        type: string
+        required: false
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read # resolve release tags
+      deployments: write # request the deployment and read its result
+      packages: read # look up the image digests
+    env:
+      TARGET: ${{ inputs.environment }}
+      VERSION: ${{ inputs.version }}
+      ACTOR: ${{ github.actor }}
+      OWNER: ${{ github.repository_owner }}
+      REPOSITORY: ${{ github.repository }}
+      HEAD_REVISION: ${{ github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the request
+        run: |
+          case "${TARGET}" in
+            staging) ;;
+            production)
+              if [ "${ACTOR}" != "${OWNER}" ]; then
+                echo "::error::Only the repository owner deploys to production."
+                exit 1
+              fi
+              ;;
+            *) echo "::error::Unknown environment."; exit 1 ;;
+          esac
+          if [ -n "${VERSION}" ] && ! [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The version must look like 1.2.3."
+            exit 1
+          fi
+
+      - name: Find the tested images
+        id: images
+        run: |
+          if [ -n "${VERSION}" ]; then
+            revision=$(git rev-list -n 1 "refs/tags/v${VERSION}")
+          else
+            revision="${HEAD_REVISION}"
+          fi
+          echo "${GH_TOKEN}" | docker login ghcr.io -u "${ACTOR}" --password-stdin >/dev/null
+          registry="ghcr.io/${OWNER,,}"
+          {
+            echo "revision=${revision}"
+            for component in backend frontend; do
+              # The digest of the image CI published for the commit; the host pulls exactly this.
+              digest=$(docker buildx imagetools inspect "${registry}/clanstats-${component}:sha-${revision}" \
+                --format '{{json .Manifest}}' | jq -r .digest)
+              echo "${component}=${registry}/clanstats-${component}@${digest}"
+            done
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Check that production gets images tested on staging
+        if: inputs.environment == 'production'
+        env:
+          REVISION: ${{ steps.images.outputs.revision }}
+          BACKEND: ${{ steps.images.outputs.backend }}
+          FRONTEND: ${{ steps.images.outputs.frontend }}
+        run: |
+          ids=$(gh api "repos/${REPOSITORY}/deployments?environment=staging&sha=${REVISION}&per_page=30" \
+            --jq ".[] | select(.payload.backend == \"${BACKEND}\" and .payload.frontend == \"${FRONTEND}\") | .id")
+          for id in ${ids}; do
+            if [ "$(gh api "repos/${REPOSITORY}/deployments/${id}/statuses?per_page=1" --jq '.[0].state')" = success ]; then
+              echo "These images run successfully on staging (deployment ${id})."
+              exit 0
+            fi
+          done
+          echo "::error::These images were not deployed successfully to staging."
+          exit 1
+
+      - name: Request the deployment and wait for the host
+        env:
+          REVISION: ${{ steps.images.outputs.revision }}
+          BACKEND: ${{ steps.images.outputs.backend }}
+          FRONTEND: ${{ steps.images.outputs.frontend }}
+        run: |
+          id=$(jq -n --arg ref "${REVISION}" --arg environment "${TARGET}" \
+              --arg backend "${BACKEND}" --arg frontend "${FRONTEND}" '{
+                ref: $ref, environment: $environment, auto_merge: false, required_contexts: [],
+                production_environment: ($environment == "production"),
+                description: ("Deploy " + $ref[0:7]),
+                payload: {backend: $backend, frontend: $frontend}
+              }' | gh api -X POST "repos/${REPOSITORY}/deployments" --input - --jq .id)
+          echo "Requested deployment ${id} of ${REVISION::7} to ${TARGET}; waiting for the host."
+          for _ in $(seq 1 120); do
+            sleep 15
+            status=$(gh api "repos/${REPOSITORY}/deployments/${id}/statuses?per_page=1" --jq '.[0] | "\(.state) \(.description)"')
+            case "${status}" in
+              success*) echo "${status}"; exit 0 ;;
+              failure*|error*) echo "::error::${status}"; exit 1 ;;
+            esac
+          done
+          gh api -X POST "repos/${REPOSITORY}/deployments/${id}/statuses" \
+            -f state=error -f description="No host picked up the deployment within 30 minutes" >/dev/null
+          echo "::error::No host picked up the deployment within 30 minutes."
+          exit 1
