@@ -30,8 +30,17 @@ described in [deploy/README.md](../deploy/README.md#setting-up-a-host).
   with the history of every deployment. The workflow run fails when the
   deployment fails.
 
-To roll back, run the Deploy workflow for the environment with an earlier
-version. Only the repository owner may deploy to production.
+**When deployments happen:** every `main` commit goes to staging after CI has
+published its images; a release (Actions → Release) goes to production. Both
+are switched on with repository variables once the hosts exist (see
+[repository settings](development.md#repository-settings)). To deploy by hand
+or roll back, run the Deploy workflow for the environment, with an earlier
+version for a rollback. Only the repository owner may release and deploy to
+production.
+
+To deploy continuously to production later, add a job to CI that calls the
+Deploy workflow for production after the staging deployment succeeded; the
+agent's checks stay the same.
 
 The backups made before each deployment are kept on the host
 (`CLANSTATS_KEEP_BACKUPS`, default 10). They do not replace scheduled off-site
