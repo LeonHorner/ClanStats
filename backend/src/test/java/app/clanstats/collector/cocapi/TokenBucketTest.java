@@ -108,4 +108,59 @@ class TokenBucketTest {
     void constructor_withoutPositiveCapacityAndRate_isRejected(int capacity, double rate) {
         assertThatIllegalArgumentException().isThrownBy(() -> new TokenBucket(capacity, rate, clock));
     }
+
+    @Test
+    void available_ofAFullBucket_isItsCapacity() {
+        var bucket = new TokenBucket(3, 10.0, clock);
+
+        assertThat(bucket.available()).isEqualTo(3);
+    }
+
+    @Test
+    void available_decreasesWithEveryReservation() {
+        var bucket = new TokenBucket(3, 10.0, clock);
+        bucket.reserve();
+
+        assertThat(bucket.available()).isEqualTo(2);
+    }
+
+    @Test
+    void available_ofAnExhaustedBucket_isZero() {
+        var bucket = new TokenBucket(1, 10.0, clock);
+        bucket.reserve();
+        bucket.reserve();
+
+        assertThat(bucket.available()).isZero();
+    }
+
+    @Test
+    void available_growsAgainAsTimePasses() {
+        var bucket = new TokenBucket(2, 10.0, clock);
+        bucket.reserve();
+        bucket.reserve();
+
+        clock.advance(Duration.ofMillis(99));
+        assertThat(bucket.available()).isZero();
+        clock.advance(Duration.ofMillis(1));
+        assertThat(bucket.available()).isOne();
+    }
+
+    @Test
+    void available_neverExceedsTheCapacity() {
+        var bucket = new TokenBucket(2, 10.0, clock);
+
+        clock.advance(Duration.ofMinutes(1));
+
+        assertThat(bucket.available()).isEqualTo(2);
+    }
+
+    @Test
+    void available_whilePaused_isZero() {
+        var bucket = new TokenBucket(2, 10.0, clock);
+        bucket.pauseFor(Duration.ofSeconds(30));
+
+        assertThat(bucket.available()).isZero();
+        clock.advance(Duration.ofSeconds(30));
+        assertThat(bucket.available()).isEqualTo(2);
+    }
 }

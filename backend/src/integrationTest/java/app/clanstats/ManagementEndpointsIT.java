@@ -55,6 +55,13 @@ class ManagementEndpointsIT {
         assertThat(response.body()).contains("jvm_memory_used_bytes");
     }
 
+    @Test
+    void prometheusEndpoint_reportsTheHealthAsAMetric() throws Exception {
+        HttpResponse<String> response = get(managementPort, "/actuator/prometheus");
+
+        assertThat(response.body()).containsPattern("(?m)^clanstats_health 1\\.0$");
+    }
+
     @ParameterizedTest
     @ValueSource(
             strings = {

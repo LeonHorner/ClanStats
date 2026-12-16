@@ -1,0 +1,99 @@
+# Alert rules for ClanStats. They expect these scrape jobs:
+#   clanstats-backend   the backend's management port, path /actuator/prometheus
+#   clanstats-frontend  a blackbox probe of the frontend's /healthz (optional)
+# and, from the backup job, the metric clanstats_backup_last_success_timestamp_seconds.
+# Thresholds are defaults; see README.md. Routing and recipients belong to the installation.
+groups:
+  - name: clanstats-availability
+    rules:
+      - alert: ClanStatsBackendDown
+        expr: up{job="clanstats-backend"} == 0 or absent(up{job="clanstats-backend"})
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: The ClanStats backend cannot be scraped.
+          description: Prometheus has not reached the backend's metrics for 5 minutes. The backend is down or its management port is unreachable.
+
+      - alert: ClanStatsBackendUnhealthy
+        expr: clanstats_health{job="clanstats-backend"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: The ClanStats backend reports itself unhealthy.
+          description: The health check of {{ $labels.instance }} has been failing for 5 minutes, for example because the database is unreachable.
+
+      - alert: ClanStatsFrontendDown
+        expr: probe_success{job="clanstats-frontend"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: The ClanStats frontend does not answer its health check.
+          description: The probe of {{ $labels.instance }} has been failing for 5 minutes.
+
+      - alert: ClanStatsServerErrors
+        expr: |
+          sum by (job, instance) (rate(http_server_requests_seconds_count{job="clanstats-backend", status=~"5.."}[10m]))
+            / sum by (job, instance) (rate(http_server_requests_seconds_count{job="clanstats-backend"}[10m]))
+            > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 5% of API requests fail.
+          description: '{{ $value | humanizePercentage }} of the requests to {{ $labels.instance }} answered with a server error over the last 10 minutes.'
+
+  - name: clanstats-collection
+    rules:
+      - alert: ClanStatsCollectionBehind
+        expr: time() - clanstats_collector_clan_last_collected_seconds{job="clanstats-backend"} > 1800
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: A tracked clan has not been collected for over 30 minutes.
+          description: 'Clan {{ $labels.clan }} was last collected {{ $value | humanizeDuration }} ago. Clans are normally fetched every 5 minutes.'
+
+      - alert: ClanStatsJobsLate
+        expr: max by (job, instance, type) (clanstats_collector_job_lag_seconds_max{job="clanstats-backend"}) > 900
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: Collector jobs start more than 15 minutes late.
+          description: '{{ $labels.type }} jobs have been starting up to {{ $value | humanizeDuration }} after they were due for 30 minutes. The rate limit or the number of workers no longer keeps up.'
+
+      - alert: ClanStatsApiKeyInvalid
+        expr: increase(clanstats_coc_api_responses_total{job="clanstats-backend", outcome="InvalidKey"}[10m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: The Clash of Clans API rejects an API key.
+          description: A key is invalid or not allowed from the server's IP address. Create a new key for the current address and update CLANSTATS_COC_API_KEYS.
+
+      - alert: ClanStatsApiErrors
+        expr: |
+          sum by (job, instance) (rate(clanstats_coc_api_responses_total{job="clanstats-backend", outcome=~"ServerError|Timeout|NetworkError|BadRequest"}[15m]))
+            / sum by (job, instance) (rate(clanstats_coc_api_responses_total{job="clanstats-backend", outcome!="Maintenance"}[15m]))
+            > 0.2
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 20% of Clash of Clans API requests fail.
+          description: '{{ $value | humanizePercentage }} of the requests to the Clash of Clans API failed over the last 15 minutes, for 30 minutes now. Maintenance of the API is not counted.'
+
+  - name: clanstats-backups
+    rules:
+      - alert: ClanStatsBackupMissing
+        expr: |
+          time() - clanstats_backup_last_success_timestamp_seconds > 26 * 3600
+            or absent(clanstats_backup_last_success_timestamp_seconds)
+        for: 1h
+        labels:
+          severity: critical
+        annotations:
+          summary: No successful ClanStats backup in the last 26 hours.
+          description: The daily backup has not reported success. Check the backup job and its storage.

@@ -9,10 +9,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.clanstats.Fixtures;
 import app.clanstats.IntegrationTestConfiguration;
+import app.clanstats.MutableClock;
 import app.clanstats.collector.cocapi.ApiResponse;
 import app.clanstats.collector.cocapi.CocApi;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
+import java.time.Duration;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
@@ -60,6 +62,9 @@ class CollectorIT {
     @Autowired
     private Collector collector;
 
+    @Autowired
+    private MutableClock clock;
+
     @Test
     void trackedClan_isCollectedWithItsMembers() throws Exception {
         for (ApplicationRunner task : startupTasks.orderedStream().toList()) {
@@ -88,5 +93,23 @@ class CollectorIT {
         assertThat(meters.get("clanstats.collector.jobs.due").gauges()).hasSize(6);
         assertThat(dsl.fetchCount(COLLECTOR_JOBS.where(COLLECTOR_JOBS.STATE.eq("running"))))
                 .isZero();
+    }
+
+    @Test
+    void refreshMetrics_reportsWhenEachTrackedClanWasLastCollected() throws Exception {
+        for (ApplicationRunner task : startupTasks.orderedStream().toList()) {
+            task.run(new DefaultApplicationArguments());
+        }
+        collector.registerTrackedClans();
+        collector.runDueJobs();
+        clock.advance(Duration.ofMinutes(10));
+
+        collector.refreshMetrics();
+
+        assertThat(meters.get("clanstats.collector.clan.last.collected")
+                        .tag("clan", "#2PQ0LY")
+                        .gauge()
+                        .value())
+                .isEqualTo((double) IntegrationTestConfiguration.NOW.getEpochSecond());
     }
 }

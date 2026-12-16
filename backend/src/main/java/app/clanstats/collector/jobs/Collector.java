@@ -6,6 +6,7 @@ import app.clanstats.collector.cocapi.CocApi;
 import app.clanstats.collector.snapshots.SnapshotPartitions;
 import app.clanstats.collector.snapshots.SnapshotStore;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,9 @@ import tools.jackson.databind.json.JsonMapper;
 class Collector implements DisposableBean {
 
     private static final Logger log = LoggerFactory.getLogger(Collector.class);
+
+    /** How far back the latest fetch of a clan is looked up; older fetches leave the metric as it was. */
+    private static final Duration LAST_COLLECTED_WINDOW = Duration.ofDays(2);
 
     private final ObjectProvider<CocApi> apis;
     private final ObjectProvider<CollectionTargets> targets;
@@ -221,7 +225,10 @@ class Collector implements DisposableBean {
 
     @Scheduled(fixedDelayString = "PT30S")
     void refreshMetrics() {
-        metrics.dueJobs(queue.dueCounts(clock.instant()));
+        Instant now = clock.instant();
+        metrics.dueJobs(queue.dueCounts(now));
+        metrics.lastCollected(
+                snapshots.latestSuccess(JobType.CLAN.value(), activeClans(), now.minus(LAST_COLLECTED_WINDOW)));
     }
 
     @Override

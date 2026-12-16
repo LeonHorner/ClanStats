@@ -1,0 +1,191 @@
+# Unit tests of alerts.yml: promtool test rules alerts.test.yml
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: a healthy installation raises no alert
+    interval: 1m
+    input_series:
+      - series: up{job="clanstats-backend", instance="backend:8081"}
+        values: 1x120
+      - series: clanstats_health{job="clanstats-backend", instance="backend:8081"}
+        values: 1x120
+      - series: probe_success{job="clanstats-frontend", instance="frontend"}
+        values: 1x120
+      - series: http_server_requests_seconds_count{job="clanstats-backend", instance="backend:8081", status="200"}
+        values: 0+100x120
+      - series: http_server_requests_seconds_count{job="clanstats-backend", instance="backend:8081", status="500"}
+        values: 0+1x120
+      # Collected every 5 minutes: the last collection is at most 5 minutes old.
+      - series: clanstats_collector_clan_last_collected_seconds{job="clanstats-backend", instance="backend:8081", clan="#2PQ0LY"}
+        values: 0 0 0 0 0 300 300 300 300 300 600 600 600 600 600 900 900 900 900 900 1200 1200 1200 1200 1200 1500 1500 1500 1500 1500 1800 1800 1800 1800 1800 2100 2100 2100 2100 2100 2400 2400 2400 2400 2400 2700 2700 2700 2700 2700 3000 3000 3000 3000 3000 3300 3300 3300 3300 3300 3600
+      - series: clanstats_collector_job_lag_seconds_max{job="clanstats-backend", instance="backend:8081", type="player"}
+        values: 30x120
+      - series: clanstats_coc_api_responses_total{job="clanstats-backend", instance="backend:8081", type="player", outcome="Success"}
+        values: 0+60x120
+      - series: clanstats_coc_api_responses_total{job="clanstats-backend", instance="backend:8081", type="player", outcome="Timeout"}
+        values: 0+1x120
+      - series: clanstats_backup_last_success_timestamp_seconds
+        values: 0x120
+    alert_rule_test:
+      - {eval_time: 60m, alertname: ClanStatsBackendDown}
+      - {eval_time: 60m, alertname: ClanStatsBackendUnhealthy}
+      - {eval_time: 60m, alertname: ClanStatsFrontendDown}
+      - {eval_time: 60m, alertname: ClanStatsServerErrors}
+      - {eval_time: 60m, alertname: ClanStatsCollectionBehind}
+      - {eval_time: 60m, alertname: ClanStatsJobsLate}
+      - {eval_time: 60m, alertname: ClanStatsApiKeyInvalid}
+      - {eval_time: 60m, alertname: ClanStatsApiErrors}
+      - {eval_time: 60m, alertname: ClanStatsBackupMissing}
+
+  - name: a backend that stops answering is down after 5 minutes
+    interval: 1m
+    input_series:
+      - series: up{job="clanstats-backend", instance="backend:8081"}
+        values: 1 1 0 0 0 0 0 0
+    alert_rule_test:
+      - {eval_time: 5m, alertname: ClanStatsBackendDown}
+      - eval_time: 7m
+        alertname: ClanStatsBackendDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: clanstats-backend, instance: "backend:8081"}
+            exp_annotations:
+              summary: The ClanStats backend cannot be scraped.
+              description: Prometheus has not reached the backend's metrics for 5 minutes. The backend is down or its management port is unreachable.
+
+  - name: a backend that was never scraped is down
+    interval: 1m
+    input_series:
+      - series: some_other_metric
+        values: 1x10
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ClanStatsBackendDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: clanstats-backend}
+            exp_annotations:
+              summary: The ClanStats backend cannot be scraped.
+              description: Prometheus has not reached the backend's metrics for 5 minutes. The backend is down or its management port is unreachable.
+
+  - name: a failing health check alerts after 5 minutes
+    interval: 1m
+    input_series:
+      - series: clanstats_health{job="clanstats-backend", instance="backend:8081"}
+        values: 1 0 0 0 0 0 0
+    alert_rule_test:
+      - {eval_time: 5m, alertname: ClanStatsBackendUnhealthy}
+      - eval_time: 6m
+        alertname: ClanStatsBackendUnhealthy
+        exp_alerts:
+          - exp_labels: {severity: critical, job: clanstats-backend, instance: "backend:8081"}
+            exp_annotations:
+              summary: The ClanStats backend reports itself unhealthy.
+              description: The health check of backend:8081 has been failing for 5 minutes, for example because the database is unreachable.
+
+  - name: a frontend probe that fails alerts after 5 minutes
+    interval: 1m
+    input_series:
+      - series: probe_success{job="clanstats-frontend", instance="frontend"}
+        values: 0x6
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ClanStatsFrontendDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: clanstats-frontend, instance: frontend}
+            exp_annotations:
+              summary: The ClanStats frontend does not answer its health check.
+              description: The probe of frontend has been failing for 5 minutes.
+
+  - name: server errors above 5% alert after 10 minutes
+    interval: 1m
+    input_series:
+      - series: http_server_requests_seconds_count{job="clanstats-backend", instance="backend:8081", status="200"}
+        values: 0+90x30
+      - series: http_server_requests_seconds_count{job="clanstats-backend", instance="backend:8081", status="503"}
+        values: 0+10x30
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: ClanStatsServerErrors
+        exp_alerts:
+          - exp_labels: {severity: warning, job: clanstats-backend, instance: "backend:8081"}
+            exp_annotations:
+              summary: More than 5% of API requests fail.
+              description: 10% of the requests to backend:8081 answered with a server error over the last 10 minutes.
+
+  - name: a clan not collected for over 30 minutes alerts after 10 more minutes
+    interval: 1m
+    input_series:
+      - series: clanstats_collector_clan_last_collected_seconds{job="clanstats-backend", instance="backend:8081", clan="#2PQ0LY"}
+        values: 0x60
+    alert_rule_test:
+      - {eval_time: 39m, alertname: ClanStatsCollectionBehind}
+      - eval_time: 41m
+        alertname: ClanStatsCollectionBehind
+        exp_alerts:
+          - exp_labels: {severity: warning, job: clanstats-backend, instance: "backend:8081", clan: "#2PQ0LY"}
+            exp_annotations:
+              summary: A tracked clan has not been collected for over 30 minutes.
+              description: 'Clan #2PQ0LY was last collected 41m 0s ago. Clans are normally fetched every 5 minutes.'
+
+  - name: jobs starting late for 30 minutes alert
+    interval: 1m
+    input_series:
+      - series: clanstats_collector_job_lag_seconds_max{job="clanstats-backend", instance="backend:8081", type="player"}
+        values: 1200x40
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ClanStatsJobsLate
+        exp_alerts:
+          - exp_labels: {severity: warning, job: clanstats-backend, instance: "backend:8081", type: player}
+            exp_annotations:
+              summary: Collector jobs start more than 15 minutes late.
+              description: player jobs have been starting up to 20m 0s after they were due for 30 minutes. The rate limit or the number of workers no longer keeps up.
+
+  - name: an invalid API key alerts at once
+    interval: 1m
+    input_series:
+      - series: clanstats_coc_api_responses_total{job="clanstats-backend", instance="backend:8081", type="clan", outcome="InvalidKey"}
+        values: 0 0 1 2
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ClanStatsApiKeyInvalid
+        exp_alerts:
+          - exp_labels: {severity: critical, job: clanstats-backend, instance: "backend:8081", type: clan, outcome: InvalidKey}
+            exp_annotations:
+              summary: The Clash of Clans API rejects an API key.
+              description: A key is invalid or not allowed from the server's IP address. Create a new key for the current address and update CLANSTATS_COC_API_KEYS.
+
+  - name: API failures above 20% for 30 minutes alert, maintenance does not count
+    interval: 1m
+    input_series:
+      - series: clanstats_coc_api_responses_total{job="clanstats-backend", instance="backend:8081", type="player", outcome="Success"}
+        values: 0+70x60
+      - series: clanstats_coc_api_responses_total{job="clanstats-backend", instance="backend:8081", type="player", outcome="ServerError"}
+        values: 0+30x60
+      - series: clanstats_coc_api_responses_total{job="clanstats-backend", instance="backend:8081", type="clan", outcome="Maintenance"}
+        values: 0+500x60
+    alert_rule_test:
+      - eval_time: 50m
+        alertname: ClanStatsApiErrors
+        exp_alerts:
+          - exp_labels: {severity: warning, job: clanstats-backend, instance: "backend:8081"}
+            exp_annotations:
+              summary: More than 20% of Clash of Clans API requests fail.
+              description: 30% of the requests to the Clash of Clans API failed over the last 15 minutes, for 30 minutes now. Maintenance of the API is not counted.
+
+  - name: a backup older than 26 hours alerts after one more hour
+    interval: 1m
+    input_series:
+      - series: clanstats_backup_last_success_timestamp_seconds{instance="backup"}
+        values: 0x1700
+    alert_rule_test:
+      - {eval_time: 26h59m, alertname: ClanStatsBackupMissing}
+      - eval_time: 27h10m
+        alertname: ClanStatsBackupMissing
+        exp_alerts:
+          - exp_labels: {severity: critical, instance: backup}
+            exp_annotations:
+              summary: No successful ClanStats backup in the last 26 hours.
+              description: The daily backup has not reported success. Check the backup job and its storage.

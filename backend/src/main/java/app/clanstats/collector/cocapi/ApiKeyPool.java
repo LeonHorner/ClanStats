@@ -30,6 +30,11 @@ final class ApiKeyPool {
         return new Reservation(earliest.getKey(), earliest.getValue().reserve());
     }
 
+    /** Requests that could be sent now without waiting, over all keys: the remaining rate budget. */
+    synchronized int available() {
+        return buckets.values().stream().mapToInt(TokenBucket::available).sum();
+    }
+
     /** Stops using a key for the given duration, for example after the API throttled it. */
     synchronized void pause(ApiKey key, Duration duration) {
         var bucket = buckets.get(key);

@@ -210,7 +210,16 @@ owning module's public interface or events.
 - Metrics are recorded with Micrometer and exposed in Prometheus format on a
   separate management port (default 8081) that is not routed to the internet.
   Health, liveness and readiness are served only on that port as well.
-- Health checks (liveness and readiness) gate deployments.
+- Health checks (liveness and readiness) gate deployments. The overall health
+  is also a metric (`clanstats_health`), so monitoring notices a failing
+  database connection while the process still answers.
+- Collection is observable through API responses by outcome, the remaining
+  rate budget over all keys, due jobs, how late jobs start and how long they
+  take, and the time of the latest successful fetch of every tracked clan.
+- Alert rules (with `promtool` unit tests run in CI) and a Grafana dashboard
+  are kept as code in `deploy/monitoring/`. They match scrape job names, not
+  addresses; where monitoring runs and who receives alerts is configured per
+  installation.
 
 ## Frontend
 

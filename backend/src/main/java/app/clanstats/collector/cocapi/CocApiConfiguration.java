@@ -1,5 +1,7 @@
 package app.clanstats.collector.cocapi;
 
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,8 +25,11 @@ class CocApiConfiguration {
 
     @Bean
     @Conditional(ApiKeysConfigured.class)
-    CocApiClient cocApiClient(CocApiProperties properties, Clock clock, JsonMapper json) {
+    CocApiClient cocApiClient(CocApiProperties properties, Clock clock, JsonMapper json, MeterRegistry meters) {
         var keys = new ApiKeyPool(properties.apiKeys(), properties.burst(), properties.requestsPerSecond(), clock);
+        Gauge.builder("clanstats.coc.api.requests.available", keys, ApiKeyPool::available)
+                .description("Requests that could be sent now without waiting, over all API keys")
+                .register(meters);
         var transport = new JdkHttpTransport(properties.connectTimeout(), properties.requestTimeout());
         log.info(
                 "Clash of Clans API client uses {} key(s)", properties.apiKeys().size());
