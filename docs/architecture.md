@@ -644,3 +644,13 @@ production with manual approval.
   phone. On phones the tab bar covers content that scrolls by; axe would count
   a link under it as too small, so target sizes are checked with the tab bar in
   the page flow. Focused elements stop above the tab bar (`scroll-padding`).
+- **Decision (2026-12-16): Vulnerable tool dependencies are overridden.**
+  Stryker and openapi-typescript (through `@redocly/openapi-core`) pin
+  `minimatch` and `qs` versions with known advisories, and no newer release
+  of either tool moves on. `package.json` overrides them inside those two
+  tools only, to the patched releases of the same packages. For `qs` that is
+  the same major version. For `minimatch` it is a newer major: Stryker uses
+  its named exports, which are unchanged. Redocly calls it only to match
+  configured headers for remote references, which this project does not use.
+  `npm run api:check` and a Stryker dry run confirm both tools still work.
+  Remove an override once the tool ships the fix itself.
