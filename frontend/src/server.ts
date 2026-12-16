@@ -5,13 +5,21 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isLegalDocument, legalLanguage } from './app/core/legal-documents';
 import { readLegalDocument } from './app/core/legal.server';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
-/** License texts of the third-party code in the browser and server bundles, written by the build. */
-const thirdPartyLicenses = join(import.meta.dirname, '../3rdpartylicenses.txt');
+/**
+ * License texts of the third-party code in the browser and server bundles, written by the
+ * production build. Read once at startup; null when the build wrote none (development).
+ */
+const thirdPartyLicenses = readIfPresent(join(import.meta.dirname, '../3rdpartylicenses.txt'));
+
+function readIfPresent(path: string): string | null {
+  return existsSync(path) ? readFileSync(path, 'utf8') : null;
+}
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
@@ -56,16 +64,15 @@ app.get('/legal-content/:name', (req, res, next) => {
 });
 
 /** The license texts of the third-party code that the application ships, linked in the footer. */
-app.get('/third-party-licenses.txt', (_req, res, next) => {
-  res.sendFile(
-    thirdPartyLicenses,
-    { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' } },
-    (error) => {
-      if (error) {
-        next(error);
-      }
-    },
-  );
+app.get('/third-party-licenses.txt', (_req, res) => {
+  if (thirdPartyLicenses === null) {
+    res.sendStatus(404);
+    return;
+  }
+  res
+    .set({ 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' })
+    .type('text/plain; charset=utf-8')
+    .send(thirdPartyLicenses);
 });
 
 /**
