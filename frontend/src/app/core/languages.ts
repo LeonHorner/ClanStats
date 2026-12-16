@@ -12,6 +12,9 @@ const LANGUAGES = [
   { code: 'en', name: 'English' },
 ] as const;
 
+/** Codes of the languages the interface is available in. */
+export const LANGUAGE_CODES: readonly string[] = LANGUAGES.map(({ code }) => code);
+
 /**
  * Links to the current page in every language. Each language is a separate build served under its
  * own path prefix, so switching loads the page again under the other prefix.

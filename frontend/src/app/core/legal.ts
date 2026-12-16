@@ -1,15 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, TransferState, inject, makeStateKey } from '@angular/core';
+import { Injectable, LOCALE_ID, TransferState, inject, makeStateKey } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { isNotFound } from './http';
-
-/** The legal documents an installation publishes. */
-export const LEGAL_DOCUMENTS = ['imprint', 'privacy', 'terms'] as const;
-export type LegalDocumentName = (typeof LEGAL_DOCUMENTS)[number];
-
-export function isLegalDocument(name: string): name is LegalDocumentName {
-  return (LEGAL_DOCUMENTS as readonly string[]).includes(name);
-}
+import { LegalDocumentName, legalLanguage } from './legal-documents';
 
 /** Key under which the server hands a rendered document to the browser. */
 export function legalStateKey(name: LegalDocumentName) {
@@ -25,6 +18,7 @@ export function legalStateKey(name: LegalDocumentName) {
 export class LegalSource {
   private readonly http = inject(HttpClient);
   private readonly state = inject(TransferState);
+  protected readonly language = legalLanguage(inject(LOCALE_ID));
 
   async load(name: LegalDocumentName): Promise<string | null> {
     const key = legalStateKey(name);
@@ -35,7 +29,10 @@ export class LegalSource {
     }
     try {
       return await firstValueFrom(
-        this.http.get('/legal-content/' + name, { responseType: 'text' }),
+        this.http.get('/legal-content/' + name, {
+          responseType: 'text',
+          params: this.language === null ? {} : { language: this.language },
+        }),
       );
     } catch (error) {
       if (isNotFound(error)) {

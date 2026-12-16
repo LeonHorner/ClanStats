@@ -213,8 +213,9 @@ their health checks. Runtime settings are environment variables: the
 `NG_ALLOWED_HOSTS` (the public host names), `PORT` (default 4000),
 `CLANSTATS_API_URL` (the backend's internal address, used while rendering on
 the server) and `CLANSTATS_LEGAL_DIR` (a directory with `imprint.html`,
-`privacy.html` and `terms.html`, HTML fragments of the operator; the legal
-pages say that nothing was published while it is missing).
+`privacy.html` and `terms.html`, HTML fragments of the operator, optionally
+per language as `privacy.de.html`; the legal pages say that nothing was
+published while it is missing; see the [templates](legal/README.md)).
 
 CI publishes the images of every `main` commit to the GitHub Container
 Registry (`ghcr.io/<owner>/clanstats-backend:sha-<commit>`, and `preview` for the

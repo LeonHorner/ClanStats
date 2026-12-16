@@ -6,10 +6,12 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
-import { isLegalDocument } from './app/core/legal';
+import { isLegalDocument, legalLanguage } from './app/core/legal-documents';
 import { readLegalDocument } from './app/core/legal.server';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
+/** License texts of the third-party code in the browser and server bundles, written by the build. */
+const thirdPartyLicenses = join(import.meta.dirname, '../3rdpartylicenses.txt');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
@@ -24,7 +26,8 @@ app.get('/healthz', (_req, res) => {
 
 /**
  * Legal documents of the installation (imprint, privacy policy, terms) from CLANSTATS_LEGAL_DIR,
- * for pages the browser renders without the server. Opened directly, they run no scripts.
+ * for pages the browser renders without the server, in the language asked for (`?language=de`) if
+ * the operator provides one. Opened directly, they run no scripts.
  */
 app.get('/legal-content/:name', (req, res, next) => {
   const name = req.params.name;
@@ -32,7 +35,9 @@ app.get('/legal-content/:name', (req, res, next) => {
     res.sendStatus(404);
     return;
   }
-  readLegalDocument(name)
+  const language =
+    typeof req.query['language'] === 'string' ? legalLanguage(req.query['language']) : null;
+  readLegalDocument(name, language)
     .then((html) => {
       if (html === null) {
         res.sendStatus(404);
@@ -48,6 +53,19 @@ app.get('/legal-content/:name', (req, res, next) => {
         .send(html);
     })
     .catch(next);
+});
+
+/** The license texts of the third-party code that the application ships, linked in the footer. */
+app.get('/third-party-licenses.txt', (_req, res, next) => {
+  res.sendFile(
+    thirdPartyLicenses,
+    { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' } },
+    (error) => {
+      if (error) {
+        next(error);
+      }
+    },
+  );
 });
 
 /**

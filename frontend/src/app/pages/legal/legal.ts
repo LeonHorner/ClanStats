@@ -6,7 +6,8 @@ import {
   input,
   resource,
 } from '@angular/core';
-import { LegalSource, isLegalDocument } from '../../core/legal';
+import { LegalSource } from '../../core/legal';
+import { isLegalDocument } from '../../core/legal-documents';
 import { ErrorState } from '../../ui/error-state';
 import { Missing } from '../../ui/missing';
 import { Skeleton } from '../../ui/skeleton';

@@ -57,8 +57,8 @@
     </unit>
     <unit id="shell.license">
       <segment>
-        <source> ClanStats is free software under the GNU AGPL 3.0. <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;sourceCodeUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Source code</pc></source>
-        <target>ClanStats ist freie Software unter der GNU AGPL 3.0. <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;sourceCodeUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Quellcode</pc></target>
+        <source> ClanStats is free software under the GNU AGPL 3.0. <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;sourceCodeUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Source code</pc> · <pc id="1" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a href=&quot;/third-party-licenses.txt&quot;&gt;" dispEnd="&lt;/a&gt;">Third-party licenses</pc></source>
+        <target>ClanStats ist freie Software unter der GNU AGPL 3.0. <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;sourceCodeUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Quellcode</pc> · <pc id="1" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a href=&quot;/third-party-licenses.txt&quot;&gt;" dispEnd="&lt;/a&gt;">Lizenzen von Drittanbietern</pc></target>
       </segment>
     </unit>
     <unit id="shell.fanContent">

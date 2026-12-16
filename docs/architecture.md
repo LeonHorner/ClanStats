@@ -240,7 +240,13 @@ owning module's public interface or events.
   periods answer with status 404.
 - Imprint, privacy policy and terms come from the installation: the server
   reads `imprint.html`, `privacy.html` and `terms.html` from
-  `CLANSTATS_LEGAL_DIR` and the page shows them without scripts or styles.
+  `CLANSTATS_LEGAL_DIR`, preferring a file in the page's language
+  (`privacy.de.html`), and the page shows them without scripts or styles.
+  Templates of the privacy policy that match the actual processing are in
+  `docs/legal/`.
+- Every page shows the Fan Content Policy notice of Supercell and links the
+  source code (AGPL) and the license texts of the third-party code the build
+  ships (`/third-party-licenses.txt`, written by the production build).
 - A strict bundle budget is enforced in CI.
 
 ## Deployment
@@ -654,3 +660,10 @@ production with manual approval.
   configured headers for remote references, which this project does not use.
   `npm run api:check` and a Stryker dry run confirm both tools still work.
   Remove an override once the tool ships the fix itself.
+- **Decision (2026-12-16): Privacy policy as a template, not as a page.**
+  Who operates an installation, where it is hosted and how long logs and
+  backups are kept differ per installation, and the policy must name them. The
+  repository therefore contains templates in German and English that describe
+  what ClanStats itself processes (`docs/legal/`); the operator fills them in
+  and puts them into `CLANSTATS_LEGAL_DIR`. The templates change with the data
+  processing.
