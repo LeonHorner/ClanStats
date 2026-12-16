@@ -1,0 +1,19 @@
+# Runs the deployment agent once; started every minute by clanstats-deploy.timer.
+# Paths are examples; keep them in line with deploy.env.
+[Unit]
+Description=ClanStats deployment agent
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=clanstats-deploy
+EnvironmentFile=/etc/clanstats/deploy.env
+ExecStart=/usr/bin/python3 /opt/clanstats/agent/clanstats_deploy.py
+TimeoutStartSec=30min
+NoNewPrivileges=yes
+PrivateTmp=yes
+# Docker reads the registry login from the home directory.
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/srv/clanstats

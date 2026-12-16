@@ -14,3 +14,6 @@ Thumbs.db
 # Tooling
 node_modules/
 coverage/
+
+# Python bytecode (deployment agent tests)
+__pycache__/

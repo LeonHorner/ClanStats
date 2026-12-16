@@ -1,0 +1,88 @@
+# One ClanStats environment (staging or production) on a host. The deployment agent
+# (agent/clanstats_deploy.py) runs it with two variable files in this directory:
+#   clanstats.env  settings and runtime secrets of the installation (see clanstats.env.example)
+#   images.env     the backend and frontend images by digest, written by the agent
+# TLS terminates at an upstream reverse proxy, which forwards to the router.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  postgres:
+    image: postgres:19-alpine@sha256:c11abae8b93955fd349fc6aa13cb13b950b8dd7a9317ed11d48f87446a2e641b
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: clanstats
+      POSTGRES_USER: ${CLANSTATS_DB_USER:?set in clanstats.env}
+      POSTGRES_PASSWORD: ${CLANSTATS_DB_PASSWORD:?set in clanstats.env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    shm_size: 256m
+    logging: *logging
+
+  backend:
+    image: ${CLANSTATS_BACKEND_IMAGE:?written by the deployment agent}
+    <<: *hardening
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: clanstats.env
+    environment:
+      CLANSTATS_DB_URL: jdbc:postgresql://postgres:5432/clanstats
+    ports:
+      # Metrics and health for monitoring on the internal network; never routed to the internet.
+      - ${CLANSTATS_METRICS_BIND:-127.0.0.1:8081}:8081
+    stop_grace_period: 60s
+    logging: *logging
+
+  frontend:
+    image: ${CLANSTATS_FRONTEND_IMAGE:?written by the deployment agent}
+    <<: *hardening
+    restart: unless-stopped
+    environment:
+      NG_ALLOWED_HOSTS: ${CLANSTATS_PUBLIC_HOST:?set in clanstats.env}
+      CLANSTATS_API_URL: http://backend:8080
+      CLANSTATS_LEGAL_DIR: /legal
+    volumes:
+      - ${CLANSTATS_LEGAL_SOURCE:-./legal}:/legal:ro
+    logging: *logging
+
+  router:
+    image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    volumes:
+      - ./router/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      # The upstream reverse proxy forwards to this address.
+      - ${CLANSTATS_HTTP_BIND:-127.0.0.1:8080}:8080
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *logging
+
+volumes:
+  postgres-data:

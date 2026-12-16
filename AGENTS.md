@@ -41,9 +41,9 @@ Use the skills that match the work. Start every issue with
 | [ux-design](.agents/skills/ux-design/SKILL.md) | building or changing anything users see or interact with |
 | [frontend-feature](.agents/skills/frontend-feature/SKILL.md) | adding or changing frontend code (structure, design system, translations, SSR, API access) |
 | [usability-review](.agents/skills/usability-review/SKILL.md) | reviewing usability and accessibility, before releases or after larger frontend changes |
+| [operations](.agents/skills/operations/SKILL.md) | deploying, rolling back, checking an environment, backups, or changing `deploy/` and the deployment workflows |
 
-Skills for technical frontend conventions and operations are added together
-with the first issue of each area. When a convention changes, update its skill
+New skills are added together with the first issue of their area. When a convention changes, update its skill
 in the same pull request.
 
 ## Validation

@@ -272,6 +272,18 @@ again on every push to `main` to catch this. **A failing `main` has priority
 over all other work:** fix it, or revert the change that broke it, before
 merging anything else. Only commits with a passing `main` CI are deployed.
 
+Workflows of pull requests from forks run only after a maintainer approves
+them: **Settings → Actions → General → Approval for running fork pull request
+workflows from contributors → Require approval for all external
+contributors.** They run without secrets and with a read-only token anyway;
+the approval keeps unknown code from using the runners. Before approving,
+check whether the pull request changes `.github/workflows/` or build scripts.
+
+Deployments need no GitHub environment settings: the Deploy workflow requests
+them through the Deployments API and the agent on each host checks them (see
+[operations](operations.md#deploying)). GitHub lists the environments
+`staging` and `production` with their deployments under **Environments**.
+
 ## Security checks
 
 | Check | Runs | Blocks merging |

@@ -179,6 +179,16 @@ jobs:
       - name: Scan the full history
         run: ./gitleaks git . --redact --no-banner --exit-code 1
 
+  deploy-agent:
+    name: Deployment agent
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Unit tests
+        run: python3 -m unittest discover -s deploy/agent -v
+
   monitoring:
     name: Monitoring rules
     runs-on: ubuntu-24.04
@@ -259,6 +269,10 @@ jobs:
           done
       - name: Start the images
         run: tools/images/smoke-test.sh clanstats-backend:ci clanstats-frontend:ci
+      - name: Deploy the images with the deployment agent
+        # deploy/compose.yaml and the agent against a local registry and a stand-in for GitHub:
+        # first deployment, rejection, backup before the next one, rollback after a failed one.
+        run: deploy/agent/e2e/run.sh clanstats-backend:ci clanstats-frontend:ci
       - name: Save the images
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: docker save clanstats-backend:ci clanstats-frontend:ci | gzip > images.tar.gz
@@ -345,6 +359,7 @@ jobs:
       - images
       - publish-images
       - secrets
+      - deploy-agent
       - monitoring
       - agent-skills
       - dependency-review

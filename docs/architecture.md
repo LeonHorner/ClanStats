@@ -278,8 +278,8 @@ owning module's public interface or events.
 ## Deployment
 
 ClanStats is delivered continuously: every change on `main` is deployed to a
-staging environment automatically, and a tested release is promoted to
-production with manual approval.
+staging environment automatically, and a release, started by the maintainer,
+promotes exactly the images tested on staging to production.
 
 - GitHub Actions builds immutable container images for backend and frontend
   once per commit, starts them against a temporary database until their
@@ -296,10 +296,17 @@ production with manual approval.
 - Each environment runs Docker Compose with PostgreSQL, backend, frontend and
   an internal router. Hosts build nothing and hold no source code.
 - TLS terminates at an upstream reverse proxy. Hosts are not reachable directly
-  from the internet.
-- Deployments run through the protected GitHub environments `staging` and
-  `production`; production requires manual approval. A deployment creates a
-  database backup first and succeeds only after health checks pass.
+  from the internet, and deployments need no inbound access to them.
+- Deployments are pull-based. The Deploy workflow requests a deployment of a
+  commit's tested images, by digest, through the GitHub Deployments API and
+  waits for its result. A deployment agent on each host looks for requests of
+  its environment every minute, checks them (created by the workflow, commit
+  on `main`, images from the project's registry; production only with images
+  that succeeded on staging), backs up the database, starts the images with
+  Docker Compose, waits for the health checks, runs a smoke test and reports
+  the result to the deployment. A failed deployment restores the previous
+  images. Only the repository owner deploys to production; a release deploys
+  it without a further approval.
 - Everything specific to a particular installation (host addresses, network
   access, credentials, monitoring and backup locations) is configured through
   environment secrets and on the hosts, never in this repository. Runtime
@@ -704,3 +711,16 @@ production with manual approval.
   what ClanStats itself processes (`docs/legal/`); the operator fills them in
   and puts them into `CLANSTATS_LEGAL_DIR`. The templates change with the data
   processing.
+- **Decision (2026-12-16): Pull-based deployment with GitHub deployment
+  statuses.** A workflow that connects to the hosts would need network access
+  to them and credentials in GitHub, and its configuration would reveal how
+  the hosts are reached. Instead the hosts fetch deployment requests from the
+  GitHub Deployments API with a token that can only read and write
+  deployments, and report the result there, so the workflow run and the
+  Environments page still show what runs where and whether it worked. The
+  agent enforces the rules itself (workflow-created requests, commits on
+  `main`, images by digest from the project's registry, staging before
+  production), because deployments created through the API are not subject to
+  environment protection rules. It is a single Python file without
+  dependencies, tested with unit tests and an end-to-end test against real
+  containers in CI.
