@@ -97,3 +97,22 @@ test('answers unknown clans with 404', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clan nicht gefunden');
 });
+
+test('shows the legal documents in the language of the page', async ({ page }) => {
+  await page.goto('/de/legal/privacy');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Beispiel-Datenschutzerklärung');
+
+  await page.goto('/en/legal/privacy');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Example privacy policy');
+});
+
+test('links the licenses of the code it ships', async ({ page }) => {
+  await page.goto('/en/');
+  const href = await page.getByRole('link', { name: 'Third-party licenses' }).getAttribute('href');
+
+  const response = await page.request.get(href ?? '');
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('text/plain');
+  expect(await response.text()).toContain('@angular/core');
+});

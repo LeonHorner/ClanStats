@@ -6,7 +6,7 @@ describe('Legal page', () => {
   it('shows the document the operator provides, without scripts', async () => {
     const page = await PageHarness.open('/legal/imprint', '2026-12-25T10:00:00Z');
     page.http
-      .expectOne('/legal-content/imprint')
+      .expectOne('/legal-content/imprint?language=en')
       .flush('<h2>Operator</h2><p>Example Operator</p><script>alert(1)</script>');
     await page.settle();
 
@@ -30,7 +30,7 @@ describe('Legal page', () => {
 
   it('says when the operator has not published a document', async () => {
     const page = await PageHarness.open('/legal/terms', '2026-12-25T10:00:00Z');
-    await page.fail('/legal-content/terms', 404);
+    await page.fail('/legal-content/terms?language=en', 404);
 
     expect(page.text('.empty')).toBe(
       'The operator of this installation has not published this page yet.',
