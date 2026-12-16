@@ -62,6 +62,15 @@
   "overrides": {
     "openapi-typescript": {
       "typescript": "$typescript"
+    },
+    "@redocly/openapi-core": {
+      "minimatch": "11.0.13"
+    },
+    "@stryker-mutator/core": {
+      "minimatch": "11.0.13"
+    },
+    "typed-rest-client": {
+      "qs": "6.17.2"
     }
   }
 }
