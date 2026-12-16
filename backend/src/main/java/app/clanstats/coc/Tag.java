@@ -11,6 +11,12 @@ public record Tag(String value) {
 
     private static final Pattern NORMALIZED = Pattern.compile("#[0289PYLQGRJCUV]+");
 
+    /**
+     * Stands for a player whose data was removed on request, where another player's data refers to
+     * them (for example the target of an attack). No real tag starts with {@code 0}.
+     */
+    public static final Tag REMOVED_PLAYER = new Tag("#0");
+
     public Tag {
         if (!NORMALIZED.matcher(value).matches()) {
             throw new IllegalArgumentException("Not a normalized player or clan tag: '" + value + "'");

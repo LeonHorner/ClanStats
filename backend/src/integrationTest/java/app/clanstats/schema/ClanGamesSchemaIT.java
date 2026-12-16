@@ -5,6 +5,8 @@ import static app.clanstats.jooq.Tables.CLAN_GAMES_OBSERVATIONS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGET_TOWN_HALLS;
+import static app.clanstats.jooq.Tables.PLAYERS;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.OffsetDateTime;
 import org.jspecify.annotations.Nullable;
@@ -163,6 +165,18 @@ class ClanGamesSchemaIT extends SchemaTest {
         long player = player("#2PQ0LY");
 
         assertAccepted(() -> observation(event, player, 0));
+    }
+
+    @Test
+    void deletingAPlayer_deletesTheirResultsAndObservations() {
+        var refs = new Refs(clanGamesEvent(T0, T0.plusDays(6)), player("#2PQ0LY"), clan("#8YJ2Q"));
+        result(refs, 100, 200, 100, T0.plusDays(1));
+        observation(refs.event(), refs.player(), 200);
+
+        dsl.deleteFrom(PLAYERS).where(PLAYERS.ID.eq(refs.player())).execute();
+
+        assertThat(dsl.fetchCount(CLAN_GAMES_RESULTS)).isZero();
+        assertThat(dsl.fetchCount(CLAN_GAMES_OBSERVATIONS)).isZero();
     }
 
     private void observation(long event, long player, long value) {

@@ -3,6 +3,7 @@ package app.clanstats.collector.jobs;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.CollectionTargets;
 import app.clanstats.collector.cocapi.CocApi;
+import app.clanstats.collector.exclusions.PlayerExclusions;
 import app.clanstats.collector.snapshots.SnapshotPartitions;
 import app.clanstats.collector.snapshots.SnapshotStore;
 import java.time.Clock;
@@ -51,6 +52,7 @@ class Collector implements DisposableBean {
     private final Clock clock;
     private final JsonMapper json;
     private final TransactionTemplate transactions;
+    private final PlayerExclusions exclusions;
     private final List<Thread> workers = new ArrayList<>();
     private volatile boolean running;
     private @Nullable JobProcessor processor;
@@ -68,7 +70,8 @@ class Collector implements DisposableBean {
             CollectorMetrics metrics,
             Clock clock,
             JsonMapper json,
-            TransactionTemplate transactions) {
+            TransactionTemplate transactions,
+            PlayerExclusions exclusions) {
         this.apis = apis;
         this.targets = targets;
         this.queue = queue;
@@ -82,6 +85,7 @@ class Collector implements DisposableBean {
         this.clock = clock;
         this.json = json;
         this.transactions = transactions;
+        this.exclusions = exclusions;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -119,7 +123,8 @@ class Collector implements DisposableBean {
                         json,
                         transactions,
                         metrics,
-                        this::activeClans);
+                        this::activeClans,
+                        exclusions::tags);
             }
         }
         return processor;

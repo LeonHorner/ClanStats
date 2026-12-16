@@ -58,6 +58,7 @@ Configuration uses environment variables with local defaults:
 | `CLANSTATS_MANAGEMENT_PORT` | `8081` |
 | `CLANSTATS_COC_API_KEYS` | none: comma-separated Clash of Clans API keys; without keys nothing is collected |
 | `CLANSTATS_TRACKED_CLANS` | none: comma-separated tags of the clans to collect, for example `#2PQ0LY,#8YJ2Q` |
+| `CLANSTATS_EXCLUDED_PLAYERS` | none: comma-separated tags of players who asked for their data to be removed (see [operations](operations.md#removing-a-players-data)) |
 
 Clan member lists, which include the donation counters, are collected every
 5 minutes; collection intervals, retries and the snapshot retention are set under
@@ -213,8 +214,9 @@ their health checks. Runtime settings are environment variables: the
 `NG_ALLOWED_HOSTS` (the public host names), `PORT` (default 4000),
 `CLANSTATS_API_URL` (the backend's internal address, used while rendering on
 the server) and `CLANSTATS_LEGAL_DIR` (a directory with `imprint.html`,
-`privacy.html` and `terms.html`, HTML fragments of the operator; the legal
-pages say that nothing was published while it is missing).
+`privacy.html` and `terms.html`, HTML fragments of the operator, optionally
+per language as `privacy.de.html`; the legal pages say that nothing was
+published while it is missing; see the [templates](legal/README.md)).
 
 CI publishes the images of every `main` commit to the GitHub Container
 Registry (`ghcr.io/<owner>/clanstats-backend:sha-<commit>`, and `preview` for the
