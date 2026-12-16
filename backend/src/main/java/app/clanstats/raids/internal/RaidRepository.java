@@ -4,6 +4,7 @@ import static app.clanstats.jooq.Tables.CAPITAL_RAID_MEMBERS;
 import static app.clanstats.jooq.Tables.CAPITAL_RAID_WEEKENDS;
 import static org.jooq.impl.DSL.excluded;
 
+import app.clanstats.coc.Tag;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -91,5 +92,12 @@ class RaidRepository {
 
     private static OffsetDateTime utc(Instant instant) {
         return instant.atOffset(ZoneOffset.UTC);
+    }
+
+    /** Deletes a player's Raid Weekend results. */
+    void deleteMember(Tag tag) {
+        dsl.deleteFrom(CAPITAL_RAID_MEMBERS)
+                .where(CAPITAL_RAID_MEMBERS.PLAYER_TAG.eq(tag.value()))
+                .execute();
     }
 }

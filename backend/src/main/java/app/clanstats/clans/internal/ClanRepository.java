@@ -159,4 +159,9 @@ class ClanRepository {
                 .map(member -> new PlayerData(member.tag(), member.name(), member.townHallLevel()))
                 .toList();
     }
+
+    /** Deletes a player; their memberships and the data other modules keep about them go with them. */
+    void deletePlayer(Tag tag) {
+        dsl.deleteFrom(PLAYERS).where(PLAYERS.TAG.eq(tag.value())).execute();
+    }
 }

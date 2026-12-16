@@ -2,6 +2,8 @@ package app.clanstats.schema;
 
 import static app.clanstats.jooq.Tables.DONATION_COUNTERS;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
+import static app.clanstats.jooq.Tables.PLAYERS;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.OffsetDateTime;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,15 @@ class DonationsSchemaIT extends SchemaTest {
                 .set(DONATION_COUNTERS.DONATED, donated)
                 .set(DONATION_COUNTERS.RECEIVED, received)
                 .execute();
+    }
+
+    @Test
+    void deletingAPlayer_deletesTheirGains() {
+        gain(1, 0, T0, T0.plusHours(1));
+
+        dsl.deleteFrom(PLAYERS).execute();
+
+        assertThat(dsl.fetchCount(DONATION_GAINS)).isZero();
     }
 
     @ParameterizedTest

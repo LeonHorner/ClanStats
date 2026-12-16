@@ -58,6 +58,7 @@ Configuration uses environment variables with local defaults:
 | `CLANSTATS_MANAGEMENT_PORT` | `8081` |
 | `CLANSTATS_COC_API_KEYS` | none: comma-separated Clash of Clans API keys; without keys nothing is collected |
 | `CLANSTATS_TRACKED_CLANS` | none: comma-separated tags of the clans to collect, for example `#2PQ0LY,#8YJ2Q` |
+| `CLANSTATS_EXCLUDED_PLAYERS` | none: comma-separated tags of players who asked for their data to be removed (see [operations](operations.md#removing-a-players-data)) |
 
 Clan member lists, which include the donation counters, are collected every
 5 minutes; collection intervals, retries and the snapshot retention are set under

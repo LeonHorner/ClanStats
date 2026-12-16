@@ -22,7 +22,7 @@ serves them through a versioned HTTP API and an Angular web application. Read
 - `frontend/`: Angular with server-side rendering.
 - `deploy/`: production deployment configuration.
 - `api/openapi.json`: the committed OpenAPI contract of `/api/v1`.
-- `docs/`: architecture, development and release documentation.
+- `docs/`: architecture, development, operations and release documentation.
 - `compose.yaml`: local development services.
 
 ## Skills
