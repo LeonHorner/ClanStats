@@ -12,11 +12,14 @@ concurrency:
 jobs:
   release:
     name: Release
-    if: github.ref == 'refs/heads/main'
+    # Only the repository owner releases, because a release goes to production.
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
     runs-on: ubuntu-24.04
     permissions:
       contents: write # create the tag and the GitHub Release
       packages: write # add the version tag to the container images
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,6 +35,11 @@ jobs:
         run: npm run release --prefix tools/release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Find the released version
+        id: version
+        run: |
+          tag=$(git tag --points-at HEAD --list 'v*' | head -n 1)
+          echo "version=${tag#v}" >> "${GITHUB_OUTPUT}"
       - name: Tag the container images with the version
         # Adds the version and latest to the images CI published for this commit; nothing is
         # rebuilt, so a release runs exactly the tested images. Skipped if no new version was released.
@@ -55,3 +63,19 @@ jobs:
               -t "${registry}/clanstats-${component}:latest" \
               "${registry}/clanstats-${component}:sha-${REVISION}"
           done
+
+  deploy-production:
+    # Deploys the released images to production, once a production host exists (repository
+    # variable CLANSTATS_PRODUCTION_DEPLOYMENTS = true). The Deploy workflow refuses images that
+    # did not run successfully on staging.
+    name: Deploy to production
+    needs: [release]
+    if: needs.release.outputs.version != '' && vars.CLANSTATS_PRODUCTION_DEPLOYMENTS == 'true'
+    permissions:
+      contents: read
+      deployments: write
+      packages: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+      version: ${{ needs.release.outputs.version }}

@@ -724,3 +724,12 @@ promotes exactly the images tested on staging to production.
   environment protection rules. It is a single Python file without
   dependencies, tested with unit tests and an end-to-end test against real
   containers in CI.
+- **Decision (2026-12-16): A release is the approval for production.** The
+  project has one maintainer, so a second approval step after starting a
+  release would only repeat the same decision. Only the repository owner may
+  start a release or deploy to production, and the Deploy workflow and the
+  agent refuse images that did not succeed on staging. Staging is checked by
+  the agent's smoke test after every deployment; the browser end-to-end tests
+  run with invented data on every pull request and cannot make assertions
+  about the real data on staging. Automatic deployments are switched on with
+  repository variables, so CI does not wait for hosts that do not exist yet.

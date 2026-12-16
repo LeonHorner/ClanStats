@@ -316,6 +316,21 @@ jobs:
             done
           done
 
+  deploy-staging:
+    # Deploys every main commit whose images were published to staging, once a staging host exists
+    # (repository variable CLANSTATS_STAGING_DEPLOYMENTS = true). Not part of the ci check: the result
+    # shows on the Environments page and in this run.
+    name: Deploy to staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLANSTATS_STAGING_DEPLOYMENTS == 'true'
+    needs: [publish-images]
+    permissions:
+      contents: read
+      deployments: write
+      packages: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: staging
+
   api-contract:
     # Rejects breaking changes of the committed OpenAPI contract (api/openapi.json). Pull requests only.
     name: API contract

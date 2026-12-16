@@ -283,6 +283,15 @@ Deployments need no GitHub environment settings: the Deploy workflow requests
 them through the Deployments API and the agent on each host checks them (see
 [operations](operations.md#deploying)). GitHub lists the environments
 `staging` and `production` with their deployments under **Environments**.
+Automatic deployments start once the hosts exist, with two repository variables
+(**Settings → Secrets and variables → Actions → Variables**):
+
+| Variable | Value | Effect |
+|---|---|---|
+| `CLANSTATS_STAGING_DEPLOYMENTS` | `true` | Every `main` commit is deployed to staging after CI published its images |
+| `CLANSTATS_PRODUCTION_DEPLOYMENTS` | `true` | Every release is deployed to production |
+
+Without them, CI and releases work as before and nothing waits for a host.
 
 ## Security checks
 
