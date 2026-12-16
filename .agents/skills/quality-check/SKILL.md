@@ -39,6 +39,13 @@ affected by the change, and everything before marking a pull request ready.
 | End-to-end tests with WCAG 2.2 AA checks (after `npm run build`) | `npm run e2e` | Open `reports/e2e` in CI or rerun one test with `npx playwright test --config e2e/playwright.config.ts -g "<name>"`; fix the page, not the axe rule |
 | Mutation tests (report only) | `npm run test:mutation` | Add tests for surviving mutants in new logic, or state the reason in the pull request |
 
+## Monitoring (`deploy/monitoring/`)
+
+| Step | Command | Fix |
+|---|---|---|
+| Alert rules and their tests ([promtool](https://prometheus.io/docs/prometheus/latest/command-line/promtool/), version in `ci.yml`) | `promtool check rules deploy/monitoring/prometheus/alerts.yml && promtool test rules deploy/monitoring/prometheus/alerts.test.yml` | Change a rule and its test together |
+| Dashboard | `jq empty deploy/monitoring/grafana/clanstats.json` | – |
+
 ## Agent skills
 
 | Step | Command | Fix |

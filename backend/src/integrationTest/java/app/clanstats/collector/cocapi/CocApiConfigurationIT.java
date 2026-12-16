@@ -2,6 +2,8 @@ package app.clanstats.collector.cocapi;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Clock;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.env.YamlPropertySourceLoader;
@@ -15,6 +17,7 @@ class CocApiConfigurationIT {
             .withUserConfiguration(CocApiConfiguration.class)
             .withBean(Clock.class, Clock::systemUTC)
             .withBean(JsonMapper.class, () -> JsonMapper.builder().build())
+            .withBean(MeterRegistry.class, SimpleMeterRegistry::new)
             .withPropertyValues(
                     "clanstats.coc-api.base-url=https://api.example.test/v1",
                     "clanstats.coc-api.requests-per-second=10",
@@ -38,6 +41,16 @@ class CocApiConfigurationIT {
                             .extracting(ApiKey::index)
                             .containsExactly(1, 2);
                 });
+    }
+
+    @Test
+    void withKeys_theRemainingRateBudgetIsAMetric() {
+        context.withPropertyValues("clanstats.coc-api.keys=first-secret, second-secret")
+                .run(started -> assertThat(started.getBean(MeterRegistry.class)
+                                .get("clanstats.coc.api.requests.available")
+                                .gauge()
+                                .value())
+                        .isEqualTo(20.0));
     }
 
     @Test

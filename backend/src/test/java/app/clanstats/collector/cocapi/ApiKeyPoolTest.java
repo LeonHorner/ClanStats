@@ -56,4 +56,12 @@ class ApiKeyPoolTest {
     void constructor_withoutKeys_isRejected() {
         assertThatIllegalArgumentException().isThrownBy(() -> new ApiKeyPool(List.of(), 1, 10.0, clock));
     }
+
+    @Test
+    void available_addsUpAllKeys() {
+        var pool = new ApiKeyPool(List.of(first, second), 3, 10.0, clock);
+        pool.reserve();
+
+        assertThat(pool.available()).isEqualTo(5);
+    }
 }

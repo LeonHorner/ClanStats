@@ -1,6 +1,7 @@
 package app.clanstats.collector.snapshots;
 
 import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
+import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
 
 import app.clanstats.coc.Tag;
@@ -15,6 +16,8 @@ import app.clanstats.collector.cocapi.ApiResponse;
 import app.clanstats.jooq.tables.records.ApiSnapshotsRecord;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import org.jooq.Condition;
@@ -50,6 +53,24 @@ public class SnapshotStore implements SnapshotHistory {
             case ApiResponse.AccessDenied denied -> insert(resource, tag, 403, denied.fetchedAt(), null);
             default -> throw new IllegalArgumentException("Not a resource response: " + response);
         };
+    }
+
+    /**
+     * The time of the latest successful response about each of the given targets since {@code
+     * since}; targets without one are missing.
+     */
+    public Map<Tag, Instant> latestSuccess(String resource, Collection<Tag> tags, Instant since) {
+        var latest = max(API_SNAPSHOTS.FETCHED_AT);
+        return dsl.select(API_SNAPSHOTS.RESOURCE_TAG, latest)
+                .from(API_SNAPSHOTS)
+                .where(API_SNAPSHOTS.RESOURCE.eq(resource))
+                .and(API_SNAPSHOTS.RESOURCE_TAG.in(tags.stream().map(Tag::value).toList()))
+                .and(API_SNAPSHOTS.STATUS_CODE.eq(200))
+                .and(API_SNAPSHOTS.FETCHED_AT.ge(since.atOffset(ZoneOffset.UTC)))
+                .groupBy(API_SNAPSHOTS.RESOURCE_TAG)
+                .fetchMap(
+                        row -> new Tag(row.value1()),
+                        row -> Objects.requireNonNull(row.value2()).toInstant());
     }
 
     @Override

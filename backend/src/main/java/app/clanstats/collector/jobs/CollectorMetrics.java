@@ -1,24 +1,29 @@
 package app.clanstats.collector.jobs;
 
+import app.clanstats.coc.Tag;
 import app.clanstats.collector.cocapi.ApiResponse;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Collector metrics: API responses by outcome ({@code clanstats.coc.api.responses}), queue depth
- * ({@code clanstats.collector.jobs.due}), how late jobs start ({@code clanstats.collector.job.lag})
- * and how long they take ({@code clanstats.collector.job.duration}).
+ * ({@code clanstats.collector.jobs.due}), how late jobs start ({@code clanstats.collector.job.lag}),
+ * how long they take ({@code clanstats.collector.job.duration}) and when each tracked clan was last
+ * collected ({@code clanstats.collector.clan.last.collected}).
  */
 final class CollectorMetrics {
 
     private final MeterRegistry registry;
     private final Map<JobType, AtomicLong> due = new EnumMap<>(JobType.class);
+    private final Map<Tag, AtomicLong> lastCollected = new ConcurrentHashMap<>();
 
     CollectorMetrics(MeterRegistry registry) {
         this.registry = registry;
@@ -59,5 +64,21 @@ final class CollectorMetrics {
 
     void dueJobs(Map<JobType, Long> counts) {
         due.forEach((type, value) -> value.set(counts.getOrDefault(type, 0L)));
+    }
+
+    /** When each tracked clan was last fetched successfully, so that monitoring sees collection fall behind. */
+    void lastCollected(Map<Tag, Instant> clans) {
+        clans.forEach((clan, at) ->
+                lastCollected.computeIfAbsent(clan, this::registerLastCollected).set(at.getEpochSecond()));
+    }
+
+    private AtomicLong registerLastCollected(Tag clan) {
+        AtomicLong value = new AtomicLong();
+        Gauge.builder("clanstats.collector.clan.last.collected", value, AtomicLong::get)
+                .description("Time of the latest successful fetch of a tracked clan")
+                .baseUnit("seconds")
+                .tag("clan", clan.value())
+                .register(registry);
+        return value;
     }
 }

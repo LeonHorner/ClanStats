@@ -42,6 +42,16 @@ final class TokenBucket {
         return waitUntil(later(theoreticalArrival, now).plus(interval), now);
     }
 
+    /** Returns how many requests could be sent now without waiting. */
+    synchronized int available() {
+        Instant now = clock.instant();
+        if (pausedUntil.isAfter(now)) {
+            return 0;
+        }
+        Duration unused = Duration.between(later(theoreticalArrival, now), now.plus(burst));
+        return (int) Math.max(0, unused.toNanos() / interval.toNanos());
+    }
+
     /** Blocks all reservations for the given duration, for example after the API throttled the key. */
     synchronized void pauseFor(Duration duration) {
         pausedUntil = later(pausedUntil, clock.instant().plus(duration));
