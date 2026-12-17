@@ -1,0 +1,66 @@
+---
+- name: Install restic and the node exporter
+  ansible.builtin.apt:
+    name: [restic, prometheus-node-exporter]
+    state: present
+
+- name: Create the backup directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.owner }}"
+    mode: "0700"
+  loop:
+    - { path: "{{ clanstats_base_dir }}/backups/base", owner: root }
+    # Written by PostgreSQL in its container, whose postgres user has the uid 70.
+    - { path: "{{ clanstats_base_dir }}/backups/wal", owner: "70" }
+
+- name: Install the backup script
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../backup/clanstats-backup"
+    dest: /usr/local/bin/clanstats-backup
+    mode: "0755"
+
+- name: Configure the backups
+  when: clanstats_backup_password | length > 0
+  ansible.builtin.template:
+    src: backup.env.j2
+    dest: "{{ clanstats_config_dir }}/backup.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Install the backup units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - clanstats-backup.service
+    - clanstats-backup.timer
+    - clanstats-backup-sync.service
+    - clanstats-backup-sync.timer
+  notify: Reload systemd
+
+- name: Apply systemd changes before starting the backup timers
+  ansible.builtin.meta: flush_handlers
+
+- name: Find the backup settings
+  ansible.builtin.stat:
+    path: "{{ clanstats_config_dir }}/backup.env"
+  register: clanstats_backup_settings
+
+- name: Run the backups once they are configured
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: "{{ clanstats_backup_settings.stat.exists }}"
+    state: "{{ 'started' if clanstats_backup_settings.stat.exists else 'stopped' }}"
+  loop: [clanstats-backup.timer, clanstats-backup-sync.timer]
+
+- name: Run the node exporter
+  ansible.builtin.systemd_service:
+    name: prometheus-node-exporter
+    enabled: true
+    state: started

@@ -7,7 +7,8 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 cd "$here/.."
 playbook() {
-  ansible-playbook -i tests/inventory.yml playbook.yml -e clanstats_github_token=test-token
+  ansible-playbook -i tests/inventory.yml playbook.yml \
+    -e clanstats_github_token=test-token -e clanstats_backup_password=test-password
 }
 
 playbook

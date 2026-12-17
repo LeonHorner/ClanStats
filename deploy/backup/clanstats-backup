@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# Backups of the ClanStats database on a host.
+#
+# PostgreSQL archives every finished WAL segment into the WAL directory (see compose.yaml). This
+# script adds base backups and copies both, encrypted, to an off-site restic repository:
+#
+#   clanstats-backup base      base backup, local cleanup, off-site copy, retention (daily)
+#   clanstats-backup sync      off-site copy of the WAL archived since (hourly)
+#   clanstats-backup dump      a logical dump (pg_dump custom format) to standard output
+#   clanstats-backup restore [snapshot]
+#                              replaces the database with an off-site snapshot (default latest)
+#                              and replays all WAL it contains
+#
+# Settings come from the environment, usually /etc/clanstats/backup.env:
+#   CLANSTATS_DEPLOY_DIR          directory with compose.yaml and clanstats.env
+#   CLANSTATS_BACKUP_DIR          local backups: base/ (base backups) and wal/ (WAL archive)
+#   CLANSTATS_KEEP_LOCAL_BASES    base backups kept locally, with the WAL they need (default 2)
+#   CLANSTATS_RESTIC_RETENTION    restic forget options (default: 7 daily, 5 weekly, 12 monthly)
+#   CLANSTATS_METRICS_DIR         textfile collector directory of the node exporter (optional)
+#   RESTIC_REPOSITORY, RESTIC_PASSWORD and the credentials of the restic backend
+#
+# Commands in single quotes run inside the postgres container and use its variables there.
+# shellcheck disable=SC2016
+set -euo pipefail
+
+deploy_dir=${CLANSTATS_DEPLOY_DIR:?}
+backup_dir=${CLANSTATS_BACKUP_DIR:?}
+keep_local=${CLANSTATS_KEEP_LOCAL_BASES:-2}
+retention=${CLANSTATS_RESTIC_RETENTION:---keep-daily 7 --keep-weekly 5 --keep-monthly 12}
+metrics_dir=${CLANSTATS_METRICS_DIR:-}
+base_dir="$backup_dir/base"
+wal_dir="$backup_dir/wal"
+
+log() { echo "clanstats-backup: $*" >&2; }
+
+compose() {
+  docker compose --project-directory "$deploy_dir" --env-file "$deploy_dir/clanstats.env" \
+    --env-file "$deploy_dir/images.env" "$@"
+}
+
+in_postgres() {
+  compose exec -T postgres sh -c "$1"
+}
+
+ensure_repository() {
+  if ! restic cat config >/dev/null 2>&1; then
+    log "initializing the restic repository"
+    restic init >/dev/null
+  fi
+}
+
+sync_offsite() {
+  ensure_repository
+  restic backup --quiet --tag clanstats --host clanstats "$base_dir" "$wal_dir"
+}
+
+record_success() {
+  [ -n "$metrics_dir" ] && [ -d "$metrics_dir" ] || return 0
+  local file="$metrics_dir/clanstats_backup.prom"
+  printf '# HELP clanstats_backup_last_success_timestamp_seconds Time of the last successful backup.\n# TYPE clanstats_backup_last_success_timestamp_seconds gauge\nclanstats_backup_last_success_timestamp_seconds %s\n' \
+    "$(date +%s)" > "$file.tmp"
+  mv "$file.tmp" "$file"
+}
+
+base() {
+  mkdir -p "$base_dir"
+  local name
+  name="base-$(date -u +%Y%m%dT%H%M%SZ)"
+  log "writing $name"
+  # pg_basebackup waits until the WAL the backup needs has been archived.
+  in_postgres 'pg_basebackup -U "$POSTGRES_USER" -D - -Ft -X none -z' > "$base_dir/$name.tar.gz.partial"
+  mv "$base_dir/$name.tar.gz.partial" "$base_dir/$name.tar.gz"
+  # The newest backup history file names the first WAL segment this base backup needs.
+  find "$wal_dir" -maxdepth 1 -name '*.backup' -printf '%f\n' | sort | tail -n 1 > "$base_dir/$name.label"
+
+  # Locally, keep the newest base backups and the WAL from the oldest of them on.
+  mapfile -t bases < <(find "$base_dir" -maxdepth 1 -name 'base-*.tar.gz' -printf '%f\n' | sort)
+  if [ "${#bases[@]}" -gt "$keep_local" ]; then
+    for old in "${bases[@]:0:${#bases[@]}-keep_local}"; do
+      rm -f "$base_dir/$old" "$base_dir/${old%.tar.gz}.label"
+    done
+  fi
+  local oldest
+  oldest=$(find "$base_dir" -maxdepth 1 -name 'base-*.label' -printf '%f\n' | sort | head -n 1)
+  if [ -n "$oldest" ] && [ -s "$base_dir/$oldest" ]; then
+    in_postgres "pg_archivecleanup /wal-archive '$(cat "$base_dir/$oldest")'"
+  fi
+
+  sync_offsite
+  # shellcheck disable=SC2086 # the retention options are a list of words
+  restic forget --quiet --tag clanstats --prune $retention
+  record_success
+  log "base backup $name stored off-site"
+}
+
+sync() {
+  sync_offsite
+  log "WAL archive stored off-site"
+}
+
+dump() {
+  in_postgres 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc'
+}
+
+restore() {
+  local snapshot=${1:-latest}
+  local work
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' RETURN
+
+  log "restoring snapshot $snapshot"
+  restic restore "$snapshot" --target "$work" >/dev/null
+  local restored_base="$work$base_dir" restored_wal="$work$wal_dir"
+  local newest
+  newest=$(find "$restored_base" -maxdepth 1 -name 'base-*.tar.gz' -printf '%f\n' | sort | tail -n 1)
+  [ -n "$newest" ] || { log "the snapshot contains no base backup"; return 1; }
+
+  local running
+  running=$(compose ps --services --status running 2>/dev/null | grep -vx postgres || true)
+  compose stop router frontend backend postgres >/dev/null 2>&1 || true
+  mkdir -p "$wal_dir" "$base_dir"
+  cp --update=none "$restored_wal"/* "$wal_dir"/ 2>/dev/null || true
+  cp --update=none "$restored_base"/* "$base_dir"/
+  chown -R 70:70 "$wal_dir"
+
+  # Replace the data directory with the base backup and replay the archived WAL on start.
+  local pgdata
+  pgdata=$(compose run --rm --no-deps -T --entrypoint sh postgres -c 'echo "$PGDATA"' | tr -d '\r')
+  compose run --rm --no-deps -T --user root -v "$base_dir:/restore:ro" --entrypoint sh postgres -c "
+    set -e
+    find '$pgdata' -mindepth 1 -delete 2>/dev/null || true
+    mkdir -p '$pgdata'
+    tar -xzf '/restore/$newest' -C '$pgdata'
+    printf \"restore_command = 'cp /wal-archive/%%f %%p'\n\" >> '$pgdata/postgresql.auto.conf'
+    touch '$pgdata/recovery.signal'
+    chown -R postgres:postgres '$pgdata'
+    chmod 700 '$pgdata'
+  "
+  compose up -d --wait postgres >/dev/null
+  for _ in $(seq 1 120); do
+    if [ "$(in_postgres 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select pg_is_in_recovery()"' 2>/dev/null | tr -d '\r')" = f ]; then
+      log "database restored from $newest and all archived WAL"
+      if [ -n "$running" ]; then
+        # shellcheck disable=SC2086 # one service name per word
+        compose up -d --wait $running >/dev/null
+      fi
+      return 0
+    fi
+    sleep 2
+  done
+  log "the database did not finish recovery"
+  return 1
+}
+
+case "${1:-}" in
+  base) base ;;
+  sync) sync ;;
+  dump) dump ;;
+  restore) restore "${2:-}" ;;
+  *) echo "usage: clanstats-backup base|sync|dump|restore [snapshot]" >&2; exit 2 ;;
+esac

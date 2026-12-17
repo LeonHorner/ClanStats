@@ -26,8 +26,20 @@ services:
       POSTGRES_DB: clanstats
       POSTGRES_USER: ${CLANSTATS_DB_USER:?set in clanstats.env}
       POSTGRES_PASSWORD: ${CLANSTATS_DB_PASSWORD:?set in clanstats.env}
+    # Every finished WAL segment is archived, at the latest after archive_timeout, for point-in-time
+    # recovery; deploy/backup/clanstats-backup adds base backups and copies both off-site.
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=test ! -f /wal-archive/%f && cp %p /wal-archive/%f
+      - -c
+      - archive_timeout=${CLANSTATS_ARCHIVE_TIMEOUT:-1h}
     volumes:
       - postgres-data:/var/lib/postgresql
+      # Owned by the postgres user of the image (uid 70).
+      - ${CLANSTATS_WAL_ARCHIVE:-../backups/wal}:/wal-archive
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s

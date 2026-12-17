@@ -32,3 +32,14 @@ clanstats_docker_gpg_fingerprint: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
 # Security updates are installed daily; reboots for them happen only if enabled.
 clanstats_automatic_reboot: false
 clanstats_automatic_reboot_time: "04:30"
+
+# Off-site backups with restic (see deploy/backup/). The repository, for example
+# sftp:backup@host:/clanstats or s3:https://..., comes from the inventory; its password and any
+# backend credentials (clanstats_backup_environment, for example AWS_ACCESS_KEY_ID) are passed at
+# runtime like the token. Backups start once the password has been passed.
+clanstats_backup_repository: ""
+clanstats_backup_password: ""
+clanstats_backup_environment: {}
+clanstats_backup_time: "03:15"
+clanstats_keep_local_base_backups: 2
+clanstats_node_exporter_port: 9100

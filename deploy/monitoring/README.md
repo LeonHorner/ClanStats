@@ -17,15 +17,15 @@ this repository.
 |---|---|---|
 | `clanstats-backend` | The backend's management port (`CLANSTATS_MANAGEMENT_PORT`, default 8081), path `/actuator/prometheus` | Application metrics |
 | `clanstats-frontend` | A [blackbox exporter](https://github.com/prometheus/blackbox_exporter) HTTP probe of the frontend's `/healthz` | Optional: frontend availability (`probe_success`) |
+| any name | The node exporter on each host, port 9100 (installed by the provisioning) | Host metrics and the backup metric |
 
 The management port is not routed to the internet; Prometheus reaches it on
 the internal network. The rules match the job names above. With other job
 names, adapt the `job` matchers.
 
-The backup job reports success as the gauge
-`clanstats_backup_last_success_timestamp_seconds` (Unix time of the last
-successful backup), for example through the textfile collector of the node
-exporter or a Pushgateway.
+The daily backup (`deploy/backup/clanstats-backup`) reports success as the
+gauge `clanstats_backup_last_success_timestamp_seconds` (Unix time of the last
+successful backup) through the textfile collector of the node exporter.
 
 ## Metrics of the backend
 

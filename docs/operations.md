@@ -42,10 +42,64 @@ To deploy continuously to production later, add a job to CI that calls the
 Deploy workflow for production after the staging deployment succeeded; the
 agent's checks stay the same.
 
-The backups made before each deployment are kept on the host
-(`CLANSTATS_KEEP_BACKUPS`, default 10). They do not replace scheduled off-site
-backups. To restore one, stop the backend, restore it with `pg_restore --clean
---if-exists` inside the postgres container and start the backend again.
+## Backups
+
+Three kinds of backup protect the data. The provisioning sets them up; the
+off-site repository and its password come from the installation.
+
+| Backup | When | Where | Kept |
+|---|---|---|---|
+| WAL archive | Continuously, every finished WAL segment, at the latest after `CLANSTATS_ARCHIVE_TIMEOUT` (default 1 hour) | Host (`/srv/clanstats/backups/wal`), copied off-site hourly | Locally from the oldest local base backup on |
+| Base backup (`pg_basebackup`) | Daily (`clanstats_backup_time`, UTC) | Host (`backups/base`), copied off-site | Locally the newest 2; off-site 7 daily, 5 weekly, 12 monthly snapshots |
+| Logical dump (`pg_dump`) | Before every deployment | Host (`backups/`) | The newest 10 |
+
+The off-site copy is a [restic](https://restic.net/) repository: encrypted,
+deduplicated and on any storage restic supports (SFTP, S3 and others). A base
+backup plus the archived WAL restores the database to the newest archived
+segment, so at most `CLANSTATS_ARCHIVE_TIMEOUT` of changes can be lost when the
+host is lost, and at most one hour more when the copy to off-site has not run
+yet. Monitoring alerts when the daily backup has not succeeded for 26 hours
+(`ClanStatsBackupMissing`).
+
+The script is [deploy/backup/clanstats-backup](../deploy/backup/clanstats-backup);
+the timers `clanstats-backup` (daily) and `clanstats-backup-sync` (hourly) run
+it, and `journalctl -u clanstats-backup` shows its log.
+
+### A backup on demand
+
+From a maintainer machine with SSH access and sudo on the host:
+
+```bash
+deploy/backup/pull-backup.sh <ssh destination> [directory]
+```
+
+It writes a logical dump (`clanstats-<time>.pgc`) to the directory. Restore it
+with `pg_restore --no-owner -d <database>` into any PostgreSQL of the same or a
+newer major version.
+
+### Restoring
+
+On the host, as root, with the backup settings:
+
+```bash
+sudo systemd-run --pipe --wait -p EnvironmentFile=/etc/clanstats/backup.env \
+  /usr/local/bin/clanstats-backup restore [snapshot]
+```
+
+It takes the newest off-site snapshot unless one is given (`restic snapshots`
+lists them), stops the stack, replaces the database with the snapshot's newest
+base backup, replays all archived WAL and starts the services that were
+running. On a new host, provision it first and put `clanstats.env` in place;
+then restore and deploy the version that ran (Actions → Deploy).
+
+To roll back the database to a dump taken before a deployment instead, stop
+the backend, restore the dump with `pg_restore --clean --if-exists` inside the
+postgres container and start the backend again.
+
+Restoring is tested in CI on every change: `deploy/backup/tests/run.sh`
+backs up, loses the database and every local backup, restores from the
+off-site copy and checks that every row is back, including rows written after
+the last base backup.
 
 ## Removing a player's data
 
