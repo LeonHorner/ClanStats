@@ -1,0 +1,48 @@
+---
+- name: Check for Docker with the Compose plugin
+  ansible.builtin.command: docker compose version
+  register: clanstats_compose
+  changed_when: false
+  failed_when: false
+
+- name: Install Docker from Docker's repository
+  when: clanstats_compose.rc != 0
+  block:
+    - name: Create the key directory
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Download Docker's signing key
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Check the key fingerprint
+      ansible.builtin.command: gpg --show-keys --with-colons /etc/apt/keyrings/docker.asc
+      register: clanstats_docker_key
+      changed_when: false
+      failed_when: ("fpr:::::::::" + clanstats_docker_gpg_fingerprint + ":") not in clanstats_docker_key.stdout
+
+    - name: Add Docker's repository
+      ansible.builtin.deb822_repository:
+        name: docker
+        types: deb
+        uris: https://download.docker.com/linux/ubuntu
+        suites: "{{ ansible_facts['distribution_release'] }}"
+        components: stable
+        signed_by: /etc/apt/keyrings/docker.asc
+
+    - name: Install Docker
+      ansible.builtin.apt:
+        name: [docker-ce, docker-ce-cli, containerd.io, docker-compose-plugin]
+        state: present
+        update_cache: true
+
+- name: Run Docker
+  ansible.builtin.systemd_service:
+    name: docker
+    enabled: true
+    state: started

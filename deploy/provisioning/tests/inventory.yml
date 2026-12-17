@@ -1,0 +1,13 @@
+# Provisions the CI runner itself. 10.200.0.0/24 is a test network that tests/verify.sh creates.
+clanstats:
+  hosts:
+    localhost:
+      ansible_connection: local
+  vars:
+    clanstats_environment: staging
+    clanstats_environment_url: https://staging.example.test
+    clanstats_repository: example/ClanStats
+    clanstats_image_prefix: ghcr.io/example/clanstats-
+    clanstats_ssh_allowed_from: [10.200.0.4/32]
+    clanstats_proxy_addresses: [10.200.0.3]
+    clanstats_monitoring_addresses: [10.200.0.4]

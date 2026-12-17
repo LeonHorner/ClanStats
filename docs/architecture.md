@@ -294,7 +294,11 @@ promotes exactly the images tested on staging to production.
   `/healthz`). A weekly job deletes all but the 30 newest commit images;
   images tagged with a version, `latest` or `preview` are kept.
 - Each environment runs Docker Compose with PostgreSQL, backend, frontend and
-  an internal router. Hosts build nothing and hold no source code.
+  an internal router. Hosts build nothing and hold no source code. They are
+  set up with an Ansible playbook (`deploy/provisioning/`): Docker, an
+  nftables firewall that admits HTTP only from the upstream proxy and metrics
+  only from the monitoring, SSH with keys only, automatic security updates and
+  the deployment agent. The inventory is input from the installation.
 - TLS terminates at an upstream reverse proxy. Hosts are not reachable directly
   from the internet, and deployments need no inbound access to them.
 - Deployments are pull-based. The Deploy workflow requests a deployment of a
@@ -733,3 +737,13 @@ promotes exactly the images tested on staging to production.
   run with invented data on every pull request and cannot make assertions
   about the real data on staging. Automatic deployments are switched on with
   repository variables, so CI does not wait for hosts that do not exist yet.
+- **Decision (2026-12-17): Ansible for provisioning, nftables for the
+  firewall.** A playbook can be run again to change a host, while cloud-init
+  only runs on first boot; the installation's inventory stays private and
+  feeds the generic role. Only built-in Ansible modules are used, so nothing is
+  downloaded from Ansible Galaxy. Docker publishes ports through its own
+  forwarding rules, which bypass input rules such as ufw's; the firewall is
+  therefore an nftables table of its own that filters the published router
+  and metrics ports on the forward path and leaves Docker's tables alone. CI
+  provisions its disposable runner and tests the firewall from a separate
+  network namespace.

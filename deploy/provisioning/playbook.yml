@@ -1,0 +1,8 @@
+---
+# Prepares a host for one ClanStats environment. Installation-specific values come from the
+# inventory (see README.md); nothing about a particular installation is stored here.
+- name: Provision ClanStats hosts
+  hosts: clanstats
+  become: true
+  roles:
+    - clanstats

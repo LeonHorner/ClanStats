@@ -1,0 +1,50 @@
+#!/usr/sbin/nft -f
+# {{ ansible_managed }}
+# Inbound: only SSH from the administration networks. HTTP to the router and the metrics port are
+# published by Docker, so they are filtered on the forward path: only the upstream proxy and the
+# monitoring may connect. Docker's own tables are left alone; this table only adds restrictions.
+
+table inet clanstats
+delete table inet clanstats
+
+table inet clanstats {
+    set ssh_clients {
+        type ipv4_addr; flags interval;
+        elements = { {{ clanstats_ssh_allowed_from | join(', ') }} }
+    }
+
+    set proxies {
+        type ipv4_addr; flags interval;
+        elements = { {{ clanstats_proxy_addresses | join(', ') }} }
+    }
+{% if clanstats_monitoring_addresses | length > 0 %}
+
+    set monitoring {
+        type ipv4_addr; flags interval;
+        elements = { {{ clanstats_monitoring_addresses | join(', ') }} }
+    }
+{% endif %}
+
+    chain input {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iif lo accept
+        meta l4proto { icmp, ipv6-icmp } accept
+        tcp dport 22 ip saddr @ssh_clients accept
+{% for rule in clanstats_firewall_extra_input_rules %}
+        {{ rule }}
+{% endfor %}
+    }
+
+    chain forward {
+        # Accepts what Docker accepts, except new connections to the published ports from others.
+        type filter hook forward priority filter; policy accept;
+        ct state new ct original proto-dst {{ clanstats_http_port }} ip saddr != @proxies drop
+{% if clanstats_monitoring_addresses | length > 0 %}
+        ct state new ct original proto-dst {{ clanstats_metrics_port }} ip saddr != @monitoring drop
+{% else %}
+        ct state new ct original proto-dst {{ clanstats_metrics_port }} drop
+{% endif %}
+    }
+}

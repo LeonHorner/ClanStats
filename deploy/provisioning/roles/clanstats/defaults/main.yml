@@ -1,0 +1,34 @@
+---
+# Required, from the inventory of the installation:
+# clanstats_environment: staging or production
+# clanstats_repository: owner/name of the repository whose deployments the host carries out
+# clanstats_image_prefix: allowed images, for example ghcr.io/<owner>/clanstats-
+# clanstats_environment_url: public address, for example https://staging.example.org
+# clanstats_ssh_allowed_from: networks that may connect with SSH (administration)
+# clanstats_proxy_addresses: addresses of the upstream reverse proxy, the only HTTP clients
+clanstats_monitoring_addresses: []
+
+# Ports on the host; they match CLANSTATS_HTTP_BIND and CLANSTATS_METRICS_BIND in clanstats.env.
+clanstats_http_port: 8080
+clanstats_metrics_port: 8081
+
+clanstats_deploy_user: clanstats-deploy
+clanstats_base_dir: /srv/clanstats
+clanstats_agent_dir: /opt/clanstats/agent
+clanstats_config_dir: /etc/clanstats
+clanstats_keep_backups: 10
+
+# The token of the deployment agent (Deployments: read and write, Contents: read). Pass it at
+# runtime, for example --extra-vars @token.yml from the password manager; never store it in an
+# inventory. Without it, an existing token file is kept.
+clanstats_github_token: ""
+
+# Additional nftables input rules, for example for a private network client.
+clanstats_firewall_extra_input_rules: []
+
+# Install Docker from Docker's repository unless Docker with the Compose plugin is present.
+clanstats_docker_gpg_fingerprint: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+
+# Security updates are installed daily; reboots for them happen only if enabled.
+clanstats_automatic_reboot: false
+clanstats_automatic_reboot_time: "04:30"

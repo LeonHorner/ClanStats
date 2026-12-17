@@ -189,6 +189,30 @@ jobs:
       - name: Unit tests
         run: python3 -m unittest discover -s deploy/agent -v
 
+  provisioning:
+    # Provisions the disposable runner itself with the playbook and checks the result, including
+    # the firewall, then checks that a second run changes nothing.
+    name: Host provisioning
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: deploy/provisioning
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Ansible
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/ansible"
+          "${RUNNER_TEMP}/ansible/bin/pip" install --quiet -r requirements.txt
+          echo "${RUNNER_TEMP}/ansible/bin" >> "${GITHUB_PATH}"
+      - name: Lint
+        run: |
+          ansible-playbook -i inventory.example.yml playbook.yml --syntax-check
+          ansible-lint --offline playbook.yml
+      - name: Provision this runner and check it
+        run: sudo env "PATH=${PATH}" tests/run.sh
+
   monitoring:
     name: Monitoring rules
     runs-on: ubuntu-24.04
@@ -375,6 +399,7 @@ jobs:
       - publish-images
       - secrets
       - deploy-agent
+      - provisioning
       - monitoring
       - agent-skills
       - dependency-review
