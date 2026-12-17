@@ -1,7 +1,8 @@
 # Provisioning
 
 An Ansible playbook that turns a fresh Ubuntu 24.04 host (or a newer release)
-into a ClanStats host for one environment. It can be run again at any time;
+into a ClanStats host for one environment (Ansible needs Python 3.12 or later
+on the machine that runs it). It can be run again at any time;
 a second run changes nothing.
 
 It installs and configures:
