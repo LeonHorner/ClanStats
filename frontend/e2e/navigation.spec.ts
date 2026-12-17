@@ -116,3 +116,11 @@ test('links the licenses of the code it ships', async ({ page }) => {
   expect(response.headers()['content-type']).toContain('text/plain');
   expect(await response.text()).toContain('@angular/core');
 });
+
+test('asks for feedback in the issue tracker', async ({ page }) => {
+  await page.goto('/de/');
+
+  await expect(
+    page.getByRole('link', { name: 'Feedback geben oder Problem melden' }),
+  ).toHaveAttribute('href', /\/issues\/new\?template=feedback\.yml$/);
+});

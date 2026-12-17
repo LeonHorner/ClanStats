@@ -11,7 +11,7 @@ import { ClanContext } from './core/clan-context';
 import { AppUpdates } from './core/app-updates';
 import { httpResource } from '@angular/common/http';
 import { ApiType } from './api/api';
-import { FAN_CONTENT_POLICY_URL, SOURCE_CODE_URL } from './core/links';
+import { FAN_CONTENT_POLICY_URL, FEEDBACK_URL, SOURCE_CODE_URL } from './core/links';
 
 /**
  * The application frame: a sidebar on wide screens; a top bar, a settings panel and a tab bar on
@@ -61,6 +61,7 @@ export class App {
   protected readonly settingsOpen = signal(false);
   protected readonly sourceCodeUrl = SOURCE_CODE_URL;
   protected readonly fanContentPolicyUrl = FAN_CONTENT_POLICY_URL;
+  protected readonly feedbackUrl = FEEDBACK_URL;
 
   constructor() {
     this.router.events

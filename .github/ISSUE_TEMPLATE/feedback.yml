@@ -1,0 +1,32 @@
+name: Feedback on ClanStats
+description: Tell us what was hard to find, confusing or missing while using ClanStats
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your feedback. Issues are **public**: do not include names or tags of other
+        players, and nothing you would not post in a public forum. German or English is fine.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What did you want to do?
+      description: For example "find my Clan Games points" or "see who missed attacks".
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The page you were on, for example "Clan Games" or its address.
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options: [Phone, Tablet, Computer]
