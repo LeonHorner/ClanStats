@@ -2,8 +2,9 @@
 
 Assumption-based description of who uses ClanStats and what they need to do.
 It is the reference for frontend design (`ux-design` skill) and usability
-reviews (`usability-review` skill). The content is a set of assumptions, not
-research results; update it when feedback shows otherwise.
+reviews (`usability-review` skill); review reports are in
+[reviews/](reviews/). The content is a set of assumptions, not research
+results; update it when feedback shows otherwise.
 
 ClanStats is self-hosted: each installation tracks its own clan or clan family
 (`CLANSTATS_TRACKED_CLANS`). In v1.0.0 all data is public and needs no account.
