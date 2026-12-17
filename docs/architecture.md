@@ -744,6 +744,8 @@ promotes exactly the images tested on staging to production.
   downloaded from Ansible Galaxy. Docker publishes ports through its own
   forwarding rules, which bypass input rules such as ufw's; the firewall is
   therefore an nftables table of its own that filters the published router
-  and metrics ports on the forward path and leaves Docker's tables alone. CI
+  and metrics ports on the forward path and leaves Docker's tables alone. It
+  has its own systemd unit, because Ubuntu's `nftables.service` flushes the
+  whole ruleset on restart and would remove Docker's rules with it. CI
   provisions its disposable runner and tests the firewall from a separate
   network namespace.

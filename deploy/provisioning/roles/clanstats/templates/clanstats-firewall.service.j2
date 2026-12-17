@@ -1,0 +1,17 @@
+# {{ ansible_managed }}
+# Loads the ClanStats firewall table and removes only that table when stopped, so that the rules
+# of Docker and of other tools stay in place.
+[Unit]
+Description=ClanStats firewall
+Wants=network-pre.target
+Before=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/clanstats-firewall.nft
+ExecReload=/usr/sbin/nft -f /etc/clanstats-firewall.nft
+ExecStop=/usr/sbin/nft delete table inet clanstats
+
+[Install]
+WantedBy=sysinit.target

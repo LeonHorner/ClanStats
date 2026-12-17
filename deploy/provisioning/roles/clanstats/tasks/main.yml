@@ -59,17 +59,30 @@
   ansible.builtin.command: /usr/sbin/sshd -t
   changed_when: false
 
+# Ubuntu's nftables.service flushes the whole ruleset when it stops, which would also remove
+# Docker's rules. The firewall therefore has a unit of its own that only loads and removes its
+# own table.
 - name: Configure the firewall
   ansible.builtin.template:
-    src: nftables.conf.j2
-    dest: /etc/nftables.conf
+    src: firewall.nft.j2
+    dest: /etc/clanstats-firewall.nft
     mode: "0644"
     validate: /usr/sbin/nft -c -f %s
   notify: Reload firewall
 
+- name: Install the firewall unit
+  ansible.builtin.template:
+    src: clanstats-firewall.service.j2
+    dest: /etc/systemd/system/clanstats-firewall.service
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Apply systemd changes before starting the firewall
+  ansible.builtin.meta: flush_handlers
+
 - name: Enable the firewall
   ansible.builtin.systemd_service:
-    name: nftables
+    name: clanstats-firewall
     enabled: true
     state: started
 

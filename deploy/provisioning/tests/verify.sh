@@ -51,6 +51,9 @@ for address in 10.200.0.2 10.200.0.3 10.200.0.4; do
 done
 ip netns exec clanstats-client ip link set eth0 up
 ip netns exec clanstats-client ip link set lo up
+# Restarting or reloading the firewall must leave Docker's rules alone, or no container could start.
+systemctl restart clanstats-firewall
+systemctl reload clanstats-firewall
 docker run -d --name clanstats-firewall-test -p 8080:80 -p 8081:80 \
   nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de >/dev/null
 for _ in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done

@@ -15,7 +15,9 @@ It installs and configures:
 - an nftables firewall: inbound only SSH from `clanstats_ssh_allowed_from`;
   the router port only from `clanstats_proxy_addresses` and the metrics port
   only from `clanstats_monitoring_addresses`. Docker publishes ports past the
-  usual input rules, so these two are filtered on the forward path;
+  usual input rules, so these two are filtered on the forward path. The
+  firewall is its own table with its own unit (`clanstats-firewall`), so
+  restarting it never touches Docker's rules;
 - the deploy user, the directories, `compose.yaml`, the router configuration,
   the deployment agent with its settings and its systemd timer. The timer
   starts once `clanstats.env` and the agent's token exist.
