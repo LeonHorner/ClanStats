@@ -1,0 +1,80 @@
+---
+- name: Create the deploy user
+  ansible.builtin.user:
+    name: "{{ clanstats_deploy_user }}"
+    system: true
+    groups: [docker]
+    append: true
+    shell: /usr/sbin/nologin
+    create_home: true
+
+- name: Create the directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ clanstats_deploy_user }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "{{ clanstats_base_dir }}", owner: root, mode: "0755" }
+    - { path: "{{ clanstats_base_dir }}/environment", owner: "{{ clanstats_deploy_user }}", mode: "0750" }
+    - { path: "{{ clanstats_base_dir }}/environment/router", owner: root, mode: "0755" }
+    - { path: "{{ clanstats_base_dir }}/environment/legal", owner: "{{ clanstats_deploy_user }}", mode: "0755" }
+    - { path: "{{ clanstats_base_dir }}/backups", owner: "{{ clanstats_deploy_user }}", mode: "0700" }
+    - { path: "{{ clanstats_agent_dir }}", owner: root, mode: "0755" }
+    - { path: "{{ clanstats_config_dir }}", owner: root, mode: "0750" }
+
+- name: Install the Compose stack and the agent
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { src: compose.yaml, dest: "{{ clanstats_base_dir }}/environment/compose.yaml" }
+    - { src: router/nginx.conf, dest: "{{ clanstats_base_dir }}/environment/router/nginx.conf" }
+    - { src: agent/clanstats_deploy.py, dest: "{{ clanstats_agent_dir }}/clanstats_deploy.py" }
+
+- name: Configure the agent
+  ansible.builtin.template:
+    src: deploy.env.j2
+    dest: "{{ clanstats_config_dir }}/deploy.env"
+    owner: root
+    group: "{{ clanstats_deploy_user }}"
+    mode: "0640"
+
+- name: Store the agent's GitHub token
+  when: clanstats_github_token | length > 0
+  ansible.builtin.copy:
+    content: "{{ clanstats_github_token }}\n"
+    dest: "{{ clanstats_config_dir }}/github-token"
+    owner: "{{ clanstats_deploy_user }}"
+    group: "{{ clanstats_deploy_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Install the systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop: [clanstats-deploy.service, clanstats-deploy.timer]
+  notify: Reload systemd
+
+- name: Apply systemd changes before starting the timer
+  ansible.builtin.meta: flush_handlers
+
+- name: Find the settings and the token
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - "{{ clanstats_base_dir }}/environment/clanstats.env"
+    - "{{ clanstats_config_dir }}/github-token"
+  register: clanstats_agent_files
+
+- name: Start looking for deployments once the settings and the token exist
+  ansible.builtin.systemd_service:
+    name: clanstats-deploy.timer
+    enabled: "{{ clanstats_agent_files.results | map(attribute='stat.exists') | min }}"
+    state: "{{ 'started' if clanstats_agent_files.results | map(attribute='stat.exists') | min else 'stopped' }}"

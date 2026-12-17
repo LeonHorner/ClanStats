@@ -1,0 +1,90 @@
+---
+- name: Check the installation inputs
+  ansible.builtin.assert:
+    that:
+      - clanstats_environment in ['staging', 'production']
+      - clanstats_repository is match('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
+      - clanstats_image_prefix is match('^[a-z0-9.-]+(:[0-9]+)?/[a-z0-9._/-]+-$')
+      - clanstats_environment_url is match('^https?://')
+      - clanstats_ssh_allowed_from | length > 0
+      - clanstats_proxy_addresses | length > 0
+    fail_msg: >-
+      Set clanstats_environment, clanstats_repository, clanstats_image_prefix,
+      clanstats_environment_url, clanstats_ssh_allowed_from and clanstats_proxy_addresses
+      in the inventory.
+    quiet: true
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: [ca-certificates, curl, nftables, openssh-server, python3, unattended-upgrades]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install security updates automatically
+  ansible.builtin.template:
+    src: 52clanstats-upgrades.j2
+    dest: /etc/apt/apt.conf.d/52clanstats-upgrades
+    mode: "0644"
+
+- name: Run the update timers
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+    mode: "0644"
+
+- name: Install Docker
+  ansible.builtin.import_tasks: docker.yml
+
+- name: Harden SSH
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-clanstats.conf
+    content: |
+      # Managed by the ClanStats provisioning.
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+    mode: "0644"
+  notify: Restart ssh
+
+- name: Create the privilege separation directory that the SSH check needs
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    mode: "0755"
+
+- name: Check the SSH configuration before restarting SSH
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+
+# Ubuntu's nftables.service flushes the whole ruleset when it stops, which would also remove
+# Docker's rules. The firewall therefore has a unit of its own that only loads and removes its
+# own table.
+- name: Configure the firewall
+  ansible.builtin.template:
+    src: firewall.nft.j2
+    dest: /etc/clanstats-firewall.nft
+    mode: "0644"
+    validate: /usr/sbin/nft -c -f %s
+  notify: Reload firewall
+
+- name: Install the firewall unit
+  ansible.builtin.template:
+    src: clanstats-firewall.service.j2
+    dest: /etc/systemd/system/clanstats-firewall.service
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Apply systemd changes before starting the firewall
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable the firewall
+  ansible.builtin.systemd_service:
+    name: clanstats-firewall
+    enabled: true
+    state: started
+
+- name: Set up the deployment agent
+  ansible.builtin.import_tasks: agent.yml

@@ -1,0 +1,17 @@
+# Example inventory. The real one belongs to the installation's private configuration, with its
+# own host names and addresses; the token is passed at runtime, never stored here.
+clanstats:
+  hosts:
+    staging.example.internal:
+      clanstats_environment: staging
+      clanstats_environment_url: https://staging.example.org
+    production.example.internal:
+      clanstats_environment: production
+      clanstats_environment_url: https://example.org
+  vars:
+    ansible_user: admin
+    clanstats_repository: example/ClanStats
+    clanstats_image_prefix: ghcr.io/example/clanstats-
+    clanstats_ssh_allowed_from: [192.0.2.0/24]
+    clanstats_proxy_addresses: [198.51.100.10]
+    clanstats_monitoring_addresses: [198.51.100.20]
