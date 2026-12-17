@@ -175,8 +175,11 @@ player needs its own request.
   clan tags are unique natural keys and the only identifiers exposed through
   the API.
 - Large time-series tables (snapshots, player history) are partitioned by time.
-- Backups use continuous WAL archiving plus scheduled base backups to off-site
-  storage, allowing point-in-time recovery. Restores are tested regularly.
+- Backups use continuous WAL archiving plus daily base backups, copied
+  encrypted to off-site storage with restic, allowing point-in-time recovery.
+  A logical dump is taken before every deployment. CI tests the restore of a
+  lost host from the off-site copy on every change (see
+  [operations](operations.md#backups)).
 
 ## Database schema
 
@@ -749,3 +752,10 @@ promotes exactly the images tested on staging to production.
   whole ruleset on restart and would remove Docker's rules with it. CI
   provisions its disposable runner and tests the firewall from a separate
   network namespace.
+- **Decision (2026-12-17): WAL archiving with restic instead of pgBackRest.**
+  pgBackRest must run inside the PostgreSQL container, so it would need an own
+  database image that CI builds, publishes and deploys with every release.
+  The official image already archives WAL with `archive_command` and takes base
+  backups with `pg_basebackup`; restic, installed on the host, copies both
+  encrypted and deduplicated to any off-site storage and applies the
+  retention. The restore replays the archived WAL with `restore_command`.

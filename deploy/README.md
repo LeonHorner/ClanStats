@@ -13,6 +13,7 @@ and [operations](../docs/operations.md#deploying).
 | [clanstats.env.example](clanstats.env.example) | Settings and runtime secrets of an environment |
 | [agent/](agent) | Pull-based deployment agent with its unit tests and end-to-end test |
 | [provisioning/](provisioning/README.md) | Ansible playbook that sets up a host |
+| [backup/](backup/clanstats-backup) | Backups (WAL archive, base backups, off-site copy with restic), restore and a backup on demand; see [operations](../docs/operations.md#backups) |
 | [monitoring/](monitoring/README.md) | Prometheus alert rules and a Grafana dashboard |
 
 ## Setting up a host

@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Off-site copy of the archived ClanStats WAL
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile={{ clanstats_config_dir }}/backup.env
+ExecStart=/usr/local/bin/clanstats-backup sync
+TimeoutStartSec=6h
+Nice=10
+IOSchedulingClass=idle

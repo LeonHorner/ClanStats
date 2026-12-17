@@ -24,6 +24,16 @@ ok "SSH accepts keys only and no root login"
 ok "security updates are installed automatically"
 docker compose version >/dev/null || fail "Docker with Compose is installed"
 ok "Docker with Compose is installed"
+[ -x /usr/local/bin/clanstats-backup ] || fail "the backup script is installed"
+[ "$(stat -c '%U %a' /etc/clanstats/backup.env)" = "root 600" ] || fail "only root reads the backup settings"
+grep -qx 'RESTIC_REPOSITORY=/var/tmp/clanstats-offsite' /etc/clanstats/backup.env || fail "the backup settings name the repository"
+[ "$(stat -c '%u %a' /srv/clanstats/backups/wal)" = "70 700" ] || fail "only PostgreSQL writes the WAL archive"
+for timer in clanstats-backup.timer clanstats-backup-sync.timer; do
+  systemctl is-active --quiet "$timer" || fail "$timer runs"
+done
+ok "backups are configured and scheduled; only PostgreSQL writes the WAL archive"
+systemctl is-active --quiet prometheus-node-exporter || fail "the node exporter runs"
+ok "the node exporter runs"
 
 if [ "$stage" = without-settings ]; then
   ! systemctl is-active --quiet clanstats-deploy.timer || fail "the agent waits for its settings"
@@ -72,3 +82,7 @@ ssh_reach() { ip netns exec clanstats-client nc -z -w 3 -s "$1" 10.200.0.1 22; }
 ! ssh_reach 10.200.0.2 || fail "other hosts do not reach SSH"
 ssh_reach 10.200.0.4 || fail "the administration network reaches SSH"
 ok "only the administration network reaches SSH"
+node_exporter_reach() { ip netns exec clanstats-client curl -s -o /dev/null --max-time 3 --interface "$1" http://10.200.0.1:9100/metrics; }
+node_exporter_reach 10.200.0.4 || fail "the monitoring reaches the node exporter"
+! node_exporter_reach 10.200.0.2 || fail "other hosts do not reach the node exporter"
+ok "only the monitoring reaches the node exporter"

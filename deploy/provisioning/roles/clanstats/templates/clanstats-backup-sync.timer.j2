@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Hourly off-site copy of the archived ClanStats WAL
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

@@ -32,6 +32,9 @@ table inet clanstats {
         iif lo accept
         meta l4proto { icmp, ipv6-icmp } accept
         tcp dport 22 ip saddr @ssh_clients accept
+{% if clanstats_monitoring_addresses | length > 0 %}
+        tcp dport {{ clanstats_node_exporter_port }} ip saddr @monitoring accept
+{% endif %}
 {% for rule in clanstats_firewall_extra_input_rules %}
         {{ rule }}
 {% endfor %}

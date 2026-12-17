@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Base backup of the ClanStats database, copied off-site
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile={{ clanstats_config_dir }}/backup.env
+ExecStart=/usr/local/bin/clanstats-backup base
+TimeoutStartSec=6h
+Nice=10
+IOSchedulingClass=idle

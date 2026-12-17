@@ -18,6 +18,10 @@ It installs and configures:
   usual input rules, so these two are filtered on the forward path. The
   firewall is its own table with its own unit (`clanstats-firewall`), so
   restarting it never touches Docker's rules;
+- backups: restic, the backup script, its settings and the daily and hourly
+  timers, which start once `clanstats_backup_password` has been passed (see
+  [operations](../../docs/operations.md#backups)); the node exporter for host
+  metrics and the backup metric, reachable only from the monitoring;
 - the deploy user, the directories, `compose.yaml`, the router configuration,
   the deployment agent with its settings and its systemd timer. The timer
   starts once `clanstats.env` and the agent's token exist.
@@ -34,7 +38,8 @@ configuration, and the agent's token is passed at runtime. See
 cd deploy/provisioning
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/ansible-playbook -i <inventory> playbook.yml \
-  -e @<file with clanstats_github_token, from the password manager>
+  -e @<file with clanstats_github_token, clanstats_backup_password and
+      clanstats_backup_environment, from the password manager>
 ```
 
 Run it from a checkout of the release the hosts should run, so that

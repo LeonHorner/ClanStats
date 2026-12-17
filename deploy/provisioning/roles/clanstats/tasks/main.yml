@@ -88,3 +88,6 @@
 
 - name: Set up the deployment agent
   ansible.builtin.import_tasks: agent.yml
+
+- name: Set up the backups
+  ansible.builtin.import_tasks: backup.yml

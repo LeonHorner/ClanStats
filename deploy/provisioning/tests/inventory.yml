@@ -11,3 +11,4 @@ clanstats:
     clanstats_ssh_allowed_from: [10.200.0.4/32]
     clanstats_proxy_addresses: [10.200.0.3]
     clanstats_monitoring_addresses: [10.200.0.4]
+    clanstats_backup_repository: /var/tmp/clanstats-offsite

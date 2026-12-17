@@ -35,8 +35,8 @@ the installation's private configuration.
 | Roll back production | Actions → Deploy → `production` with an earlier version; it must have run on staging |
 | See what runs where | Repository → Environments, or the deployments of a commit |
 | Verify an environment | The deployment status (the agent's smoke test), the monitoring dashboard and its alerts (`deploy/monitoring/`) |
-| Back up | Every deployment writes `pg_dump` to the backup directory first; scheduled off-site backups are configured per installation |
-| Restore a backup | Stop the backend (`docker compose stop backend`), restore with `pg_restore --clean --if-exists` inside the postgres container, start the backend; migrations are forward-compatible, so restoring needs the version that wrote the backup or a newer one |
+| Back up | Automatic: WAL archive, daily base backup and hourly off-site copy (`clanstats-backup`), plus a dump before every deployment; on demand: `deploy/backup/pull-backup.sh` |
+| Restore a backup | `clanstats-backup restore [snapshot]` on the host ([operations](../../../docs/operations.md#restoring)); the restored database needs the application version that wrote it or a newer one |
 | Set up or change a host | Run the [provisioning playbook](../../../deploy/provisioning/README.md) with the installation's inventory; it can be run again at any time |
 | Remove a player's data | [operations docs](../../../docs/operations.md#removing-a-players-data) |
 

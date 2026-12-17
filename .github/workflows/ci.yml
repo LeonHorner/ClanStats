@@ -189,6 +189,20 @@ jobs:
       - name: Unit tests
         run: python3 -m unittest discover -s deploy/agent -v
 
+  backups:
+    # Backs up a database run by deploy/compose.yaml, loses the host and restores it from the
+    # off-site copy, including the WAL written after the last base backup.
+    name: Backup and restore
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install restic
+        run: sudo apt-get install --yes --no-install-recommends restic
+      - name: Back up and restore
+        run: sudo deploy/backup/tests/run.sh
+
   provisioning:
     # Provisions the disposable runner itself with the playbook and checks the result, including
     # the firewall, then checks that a second run changes nothing.
@@ -399,6 +413,7 @@ jobs:
       - publish-images
       - secrets
       - deploy-agent
+      - backups
       - provisioning
       - monitoring
       - agent-skills

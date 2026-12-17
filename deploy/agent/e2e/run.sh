@@ -40,7 +40,9 @@ backend_ref=$(digest "$backend" backend)
 frontend_ref=$(digest "$frontend" frontend)
 
 # The environment directory as an operator sets it up.
-mkdir -p "$work/env/router" "$work/env/legal" "$work/backups"
+mkdir -p "$work/env/router" "$work/env/legal" "$work/backups/wal"
+# Writable for the postgres user of the image, without root (the provisioning makes it its owner).
+chmod 0777 "$work/backups/wal"
 cp "$deploy/compose.yaml" "$work/env/"
 cp "$deploy/router/nginx.conf" "$work/env/router/"
 cat > "$work/env/clanstats.env" <<ENV
@@ -49,6 +51,7 @@ CLANSTATS_DB_PASSWORD=e2e-password
 CLANSTATS_PUBLIC_HOST=staging.example.test
 CLANSTATS_HTTP_BIND=127.0.0.1:18090
 CLANSTATS_METRICS_BIND=127.0.0.1:18091
+CLANSTATS_WAL_ARCHIVE=$work/backups/wal
 ENV
 echo "e2e-token" > "$work/token"
 
