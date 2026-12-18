@@ -759,3 +759,12 @@ promotes exactly the images tested on staging to production.
   backups with `pg_basebackup`; restic, installed on the host, copies both
   encrypted and deduplicated to any off-site storage and applies the
   retention. The restore replays the archived WAL with `restore_command`.
+- **Decision (2026-12-18): Node.js 26 and no dependency install scripts.**
+  Node.js 26 has been the active LTS line since October 2026, and Angular 22
+  supports it, so CI, the frontend image and the release tooling move from 24
+  to 26. `@types/node` follows the runtime major version. npm 11 asks which
+  packages may run install scripts; none needs one, because esbuild, lmdb,
+  msgpackr-extract and @parcel/watcher ship prebuilt binaries as optional
+  dependencies. `allowScripts` in `frontend/package.json` therefore denies
+  them all, which also keeps a compromised release of one of them from running
+  code during `npm ci`.

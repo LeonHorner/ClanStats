@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Java 25 (the Gradle wrapper is included)
-- Node.js 24 and npm
+- Node.js 26 and npm
 - Docker with Compose (local database and Testcontainers)
 
 ## Backend
@@ -314,3 +314,9 @@ tooling updates. Framework major versions (Spring Boot, Angular and its
 tooling), TypeScript minor and major versions, and `@types/node` beyond the
 Node.js runtime major version are excluded: they are upgraded deliberately in a
 dedicated pull request, for Angular with `ng update`.
+
+npm runs no install scripts of frontend dependencies: `allowScripts` in
+`frontend/package.json` lists each package that has one as denied. When
+`npm ci` warns about a new package with an install script, check whether it
+works without it (most ship prebuilt binaries) and add it to the list; allow a
+script only if the package cannot work otherwise.
