@@ -9,6 +9,7 @@ import { formatMonth, formatMonthKey } from '../../core/dates';
 import { Bar, BarChart } from '../../ui/bar-chart';
 import { Duration } from '../../ui/duration';
 import { HistoryChart } from '../../ui/history-chart';
+import { warResultSeries } from '../../core/war-results';
 import { Icon } from '../../ui/icon';
 import { LateJoinHint } from '../../ui/late-join-hint';
 import { Pill } from '../../ui/pill';
@@ -162,24 +163,13 @@ export class Overview {
     const months = this.wars.hasValue() ? warResultsByMonth(this.wars.value().items) : [];
     return {
       labels: months.map((month) => formatMonthKey(month.month, this.locale)),
-      series: [
-        {
-          name: $localize`:@@family.wins:Victories`,
-          values: months.map((month) => month.wins),
-          kind: 'bar' as const,
-        },
-        {
-          name: $localize`:@@overview.losses:Defeats`,
-          values: months.map((month) => month.losses),
-          kind: 'line' as const,
-        },
-      ],
+      series: warResultSeries(months),
     };
   });
 
   protected readonly chartCaption = $localize`:@@clanGames.chartCaption:Clan points per day`;
   protected readonly clanGamesHistoryCaption = $localize`:@@overview.clanGamesHistoryCaption:Clan points of each Clan Games event`;
-  protected readonly warHistoryCaption = $localize`:@@overview.warHistoryCaption:Victories and defeats of ended wars per month`;
+  protected readonly warHistoryCaption = $localize`:@@overview.warHistoryCaption:Victories, draws and defeats of ended wars per month`;
 
   protected playerLink(tag: string): string {
     return playerLink(tag);

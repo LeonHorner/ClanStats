@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { HistoryChart } from './history-chart';
+import { HistoryChart, chartOption } from './history-chart';
 
 describe('HistoryChart', () => {
   it('repeats the values in a table for screen readers', async () => {
@@ -21,5 +21,37 @@ describe('HistoryChart', () => {
     expect(text('thead th')).toEqual(['Points', 'Target']);
     expect(text('tbody th')).toEqual(['Nov 2026', 'Dec 2026']);
     expect(text('tbody td')).toEqual(['4,000', '1,000', '–', '1,000']);
+  });
+
+  it('counts in whole numbers on the value axis', () => {
+    const option = chartOption(
+      ['Nov 2026'],
+      [{ name: 'Victories', values: [2], kind: 'bar' }],
+      (token) => token,
+      String,
+    );
+
+    expect(option.yAxis.minInterval).toBe(1);
+  });
+
+  it('stacks results in the colours of their tone', () => {
+    const option = chartOption(
+      ['Nov 2026'],
+      [
+        { name: 'Victories', values: [2], kind: 'bar', stack: 'results', tone: 'good' },
+        { name: 'Draws', values: [0], kind: 'bar', stack: 'results', tone: 'neutral' },
+        { name: 'Defeats', values: [1], kind: 'bar', stack: 'results', tone: 'bad' },
+        { name: 'Points', values: [4000], kind: 'bar' },
+      ],
+      (token) => token,
+      String,
+    );
+
+    expect(option.series.map((series) => [series.stack, series.color])).toEqual([
+      ['results', '--ok'],
+      ['results', '--muted'],
+      ['results', '--bad'],
+      [undefined, '--gold'],
+    ]);
   });
 });

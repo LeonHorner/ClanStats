@@ -19,6 +19,10 @@ export interface HistorySeries {
   readonly values: readonly (number | null)[];
   /** Bars in gold for amounts, a line in the accent color for counts over time. */
   readonly kind: 'bar' | 'line';
+  /** Series with the same stack are drawn on top of each other. */
+  readonly stack?: string;
+  /** Colours a result: green for good, red for bad, grey for neutral. */
+  readonly tone?: 'good' | 'bad' | 'neutral';
 }
 
 type ECharts = import('echarts/core').ECharts;
@@ -124,34 +128,55 @@ export class HistoryChart {
     const color = (name: string) => style.getPropertyValue(name).trim();
     this.chart ??= echarts.init(element);
     this.chart.setOption(
+      chartOption(option.labels, option.series, color, (value) => this.number(value)),
       {
-        animation: false,
-        textStyle: { fontFamily: color('--font-body'), color: color('--muted') },
-        grid: { left: 8, right: 8, top: 32, bottom: 8, containLabel: true },
-        legend: { top: 0, textStyle: { color: color('--text') } },
-        tooltip: { trigger: 'axis', valueFormatter: (value: unknown) => this.number(value) },
-        xAxis: {
-          type: 'category',
-          data: option.labels,
-          axisLabel: { color: color('--muted') },
-          axisLine: { lineStyle: { color: color('--border') } },
-        },
-        yAxis: {
-          type: 'value',
-          axisLabel: { color: color('--muted'), formatter: (value: number) => this.number(value) },
-          splitLine: { lineStyle: { color: color('--track') } },
-        },
-        series: option.series.map((series) => ({
-          name: series.name,
-          type: series.kind,
-          data: series.values,
-          color: series.kind === 'bar' ? color('--gold') : color('--accent'),
-          barMaxWidth: 28,
-          itemStyle: series.kind === 'bar' ? { borderRadius: [6, 6, 2, 2] } : undefined,
-        })),
+        notMerge: true,
       },
-      { notMerge: true },
     );
     echarts.observeSize(element, this.chart);
   }
+}
+
+const TONES = { good: '--ok', bad: '--bad', neutral: '--muted' } as const;
+
+/**
+ * The ECharts option of a history chart. `color` reads a design token such as `--gold`; `format`
+ * writes a number in the visitor's language.
+ */
+export function chartOption(
+  labels: readonly string[],
+  series: readonly HistorySeries[],
+  color: (token: string) => string,
+  format: (value: unknown) => string,
+) {
+  return {
+    animation: false,
+    textStyle: { fontFamily: color('--font-body'), color: color('--muted') },
+    grid: { left: 8, right: 8, top: 32, bottom: 8, containLabel: true },
+    legend: { top: 0, textStyle: { color: color('--text') } },
+    tooltip: { trigger: 'axis', valueFormatter: format },
+    xAxis: {
+      type: 'category',
+      data: [...labels],
+      axisLabel: { color: color('--muted') },
+      axisLine: { lineStyle: { color: color('--border') } },
+    },
+    yAxis: {
+      type: 'value',
+      // Counts such as wars have no halves.
+      minInterval: 1,
+      axisLabel: { color: color('--muted'), formatter: (value: number) => format(value) },
+      splitLine: { lineStyle: { color: color('--track') } },
+    },
+    series: series.map((entry) => ({
+      name: entry.name,
+      type: entry.kind,
+      data: [...entry.values],
+      stack: entry.stack,
+      color: color(entry.tone ? TONES[entry.tone] : entry.kind === 'bar' ? '--gold' : '--accent'),
+      barMaxWidth: 28,
+      // Only a bar that stands alone gets the rounded top.
+      itemStyle: entry.kind === 'bar' && !entry.stack ? { borderRadius: [6, 6, 2, 2] } : undefined,
+    })),
+  };
 }

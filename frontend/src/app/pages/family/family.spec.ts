@@ -49,7 +49,12 @@ describe('Family page', () => {
       'December 2026',
     ]);
     expect(page.texts('[aria-labelledby="family-members"] tbody td')).toEqual(['80', '84']);
-    expect(page.texts('[aria-labelledby="family-wars"] tbody td')).toEqual(['6', '4']);
+    expect(page.texts('[aria-labelledby="family-wars"] thead th')).toEqual([
+      'Victories',
+      'Draws',
+      'Defeats',
+    ]);
+    expect(page.texts('[aria-labelledby="family-wars"] tbody td')).toEqual(['4', '0', '2']);
     page.verify();
   });
 
