@@ -1,4 +1,4 @@
-import { clanApi, clanLink, playerApi, playerLink } from './api-paths';
+import { clanApi, clanLink, playerApi, playerLink, withoutTrailingSlashes } from './api-paths';
 
 describe('api paths', () => {
   it('builds API paths without the hash of the tag', () => {
@@ -16,5 +16,18 @@ describe('api paths', () => {
     expect(clanLink('#2PQ0LY')).toBe('/clans/2PQ0LY');
     expect(clanLink('#2PQ0LY', '/wars')).toBe('/clans/2PQ0LY/wars');
     expect(playerLink('#8YQ2PL')).toBe('/players/8YQ2PL');
+  });
+
+  it('removes trailing slashes and keeps the others', () => {
+    expect(withoutTrailingSlashes('http://backend:8080///')).toBe('http://backend:8080');
+    expect(withoutTrailingSlashes('/clans/2PQ0LY/')).toBe('/clans/2PQ0LY');
+    expect(withoutTrailingSlashes('/')).toBe('');
+    expect(withoutTrailingSlashes('/clans')).toBe('/clans');
+  });
+
+  it('handles a long run of slashes inside a path', () => {
+    const path = '/'.repeat(100_000) + 'clans';
+
+    expect(withoutTrailingSlashes(path)).toBe(path);
   });
 });

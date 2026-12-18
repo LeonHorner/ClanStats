@@ -1,4 +1,5 @@
 import { tagPath } from '../core/clan-tag';
+import { withoutTrailingSlashes } from '../core/api-paths';
 import type { IconName } from '../ui/icon';
 
 /** A destination in the main navigation. */
@@ -86,7 +87,7 @@ export function clanNavigation(clanTag: string, familyId: string | null = null):
 
 /** Whether a navigation item is the current page for a router URL. */
 export function isCurrent(item: NavItem, url: string): boolean {
-  const path = url.split(/[?#]/)[0].replace(/\/+$/, '');
+  const path = withoutTrailingSlashes(url.split(/[?#]/)[0]);
   return [item.path, ...item.alsoFor].some(
     (candidate) => path === candidate || (!item.exact && path.startsWith(candidate + '/')),
   );

@@ -19,6 +19,23 @@ java {
     }
 }
 
+// Every resolved dependency, transitive ones included, is pinned in gradle.lockfile, which
+// Dependabot updates with the build file. After changing dependencies, run
+// ./gradlew resolveAndLockAll --write-locks and commit the lockfile.
+dependencyLocking {
+    lockAllConfigurations()
+}
+
+tasks.register("resolveAndLockAll") {
+    notCompatibleWithConfigurationCache("Resolves all configurations to write the lockfile")
+    doFirst {
+        require(gradle.startParameter.isWriteDependencyLocks) { "Run with --write-locks" }
+    }
+    doLast {
+        configurations.filter { it.isCanBeResolved }.forEach { it.resolve() }
+    }
+}
+
 repositories {
     mavenCentral()
 }

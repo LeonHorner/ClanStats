@@ -778,6 +778,15 @@ promotes exactly the images tested on staging to production.
   it is skipped, which `ci` accepts, and their changes are checked on `main`.
   Backend and frontend form one project, and new code is everything since the
   latest release tag.
+- **Decision (2026-12-18): Resolve all SonarQube Cloud findings and pin Gradle
+  dependencies.** The first analysis of `main` found 28 issues. Real ones are
+  fixed in the code, among them regular expressions that backtrack over runs
+  of slashes (a slow request path for the server-side rendering). Findings that
+  do not apply are marked where they are: `# NOSONAR` with a reason on file
+  modes of configuration without secrets, and
+  `sonar.issue.ignore.multicriteria` with a reason for rules that misread the
+  code. Gradle dependency locking pins transitive backend dependencies in
+  `gradle.lockfile`; Dependabot updates it.
 - **Decision (2026-12-18): Minimum test coverage in CI, raised and never
   lowered.** The free plan of SonarQube Cloud cannot change its quality gate,
   whose coverage condition applies to new code only. CI therefore enforces a

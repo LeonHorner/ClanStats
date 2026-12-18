@@ -304,8 +304,10 @@ Without them, CI and releases work as before and nothing waits for a host.
 | Dependabot alerts | continuously | no; alerts are triaged and fixed through Dependabot pull requests |
 
 Dependency review covers npm dependencies through their lock files. Gradle
-dependencies are resolved at build time, so their vulnerabilities are reported
-by Dependabot alerts after merging.
+dependencies are pinned in `backend/gradle.lockfile`, transitive ones included;
+their vulnerabilities are reported by Dependabot alerts after merging. After
+changing a backend dependency, run `./gradlew resolveAndLockAll --write-locks`
+in `backend/` and commit the lockfile; Dependabot updates it itself.
 
 ## Test coverage
 

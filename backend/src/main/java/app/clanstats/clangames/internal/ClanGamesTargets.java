@@ -9,9 +9,9 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
@@ -70,12 +70,17 @@ final class ClanGamesTargets {
 
     /** The target for the clan's members in the event starting at {@code eventStart}, if any. */
     Optional<Target> applicable(Tag clan, Instant eventStart) {
-        return latest(clan, eventStart).or(() -> latest(null, eventStart));
+        return latest(target -> clan.equals(target.clan()), eventStart).or(() -> latestDefault(eventStart));
     }
 
-    private Optional<Target> latest(@Nullable Tag clan, Instant eventStart) {
+    /** The latest target for clans without a target of their own. */
+    private Optional<Target> latestDefault(Instant eventStart) {
+        return latest(target -> target.clan() == null, eventStart);
+    }
+
+    private Optional<Target> latest(Predicate<Target> forClan, Instant eventStart) {
         return targets.stream()
-                .filter(target -> Objects.equals(target.clan(), clan))
+                .filter(forClan)
                 .filter(target -> !target.validFrom().isAfter(eventStart))
                 .max(Comparator.comparing(Target::validFrom));
     }
@@ -100,7 +105,7 @@ final class ClanGamesTargets {
         for (Event event : events) {
             for (Optional<Tag> scope : scopes) {
                 scope.map(clan -> applicable(clan, event.start()))
-                        .orElseGet(() -> latest(null, event.start()))
+                        .orElseGet(() -> latestDefault(event.start()))
                         .filter(target -> target.maxPoints() > event.pointsCap())
                         .map(target -> describe(target, event))
                         .filter(description -> !violations.contains(description))
