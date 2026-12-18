@@ -1,22 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { PAGES } from './pages';
 
 // Automated WCAG 2.2 AA checks of every page, in the light and the dark design.
-const PAGES = [
-  '/de/',
-  '/de/clans/2PQ0LY',
-  '/de/clans/2PQ0LY/clan-games',
-  '/de/clans/2PQ0LY/wars',
-  '/de/clans/2PQ0LY/war-league',
-  '/de/clans/2PQ0LY/raid-weekends',
-  '/de/clans/2PQ0LY/donations',
-  '/de/clans/2PQ0LY/members',
-  '/de/players/90LJQP',
-  '/de/families/example',
-  '/de/legal/imprint',
-  '/en/clans/2PQ0LY/clan-games',
-  '/de/clans/QQQQQQ',
-];
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`${colorScheme} design`, () => {

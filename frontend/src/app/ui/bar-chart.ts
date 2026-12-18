@@ -85,21 +85,23 @@ export interface Bar {
           </div>
         }
       </div>
-      <table class="visually-hidden">
-        <caption>
-          {{
-            caption()
-          }}
-        </caption>
-        <tbody>
-          @for (bar of shown(); track bar.label) {
-            <tr>
-              <th scope="row">{{ bar.label }}</th>
-              <td>{{ bar.value === null ? notYet : bar.text }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <div class="visually-hidden">
+        <table>
+          <caption>
+            {{
+              caption()
+            }}
+          </caption>
+          <tbody>
+            @for (bar of shown(); track bar.label) {
+              <tr>
+                <th scope="row">{{ bar.label }}</th>
+                <td>{{ bar.value === null ? notYet : bar.text }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </figure>
   `,
 })

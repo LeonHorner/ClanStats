@@ -21,6 +21,9 @@ import { Skeleton } from '../../ui/skeleton';
   imports: [ErrorState, Missing, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
+    .legal {
+      hyphens: auto;
+    }
     .legal :is(h2, h3) {
       margin-top: var(--space-4);
       font-family: var(--font-display);
