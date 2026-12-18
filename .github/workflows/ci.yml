@@ -33,6 +33,7 @@ jobs:
         run: ./gradlew spotlessCheck test --no-daemon
 
   backend-integration:
+    # Integration tests, and the minimum coverage of unit and integration tests together.
     name: Backend integration tests
     runs-on: ubuntu-24.04
     defaults:
@@ -47,8 +48,8 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - name: Run integration tests
-        run: ./gradlew integrationTest --no-daemon
+      - name: Run unit and integration tests and check their coverage
+        run: ./gradlew test integrationTest jacocoTestCoverageVerification --no-daemon
 
   backend-mutation:
     # Mutation testing of the unit tests. Reported only; no threshold yet.
@@ -91,7 +92,7 @@ jobs:
           node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Check generated API types
         run: npm run api:check
       - run: npm run lint
@@ -116,10 +117,11 @@ jobs:
           node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run build
       - name: Install the browser
-        run: npx playwright install --with-deps chromium
+        # The Playwright of package-lock.json, not one that npx would download.
+        run: ./node_modules/.bin/playwright install --with-deps chromium
       - name: Run end-to-end tests
         env:
           CI: 'true'
@@ -148,7 +150,7 @@ jobs:
           node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Run mutation tests
         run: npm run test:mutation
       - name: Upload mutation report
@@ -173,7 +175,7 @@ jobs:
       - name: Install gitleaks
         run: |
           archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          curl --proto '=https' --tlsv1.2 -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
           echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check
           tar -xzf "${archive}" gitleaks
       - name: Scan the full history
@@ -240,7 +242,7 @@ jobs:
       - name: Install promtool
         run: |
           archive="prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz"
-          curl -fsSLO "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/${archive}"
+          curl --proto '=https' --tlsv1.2 -fsSLO "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/${archive}"
           echo "${PROMETHEUS_SHA256}  ${archive}" | sha256sum --check
           tar -xzf "${archive}" --strip-components=1 "prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool"
       - name: Check and test the alert rules
@@ -386,7 +388,7 @@ jobs:
       - name: Install oasdiff
         run: |
           archive="oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
-          curl -fsSLO "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/${archive}"
+          curl --proto '=https' --tlsv1.2 -fsSLO "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/${archive}"
           echo "${OASDIFF_SHA256}  ${archive}" | sha256sum --check
           tar -xzf "${archive}" oasdiff
       - name: Check for breaking changes
@@ -397,6 +399,61 @@ jobs:
           fi
           git show "origin/${BASE_REF}:api/openapi.json" > "${RUNNER_TEMP}/base-openapi.json"
           ./oasdiff breaking "${RUNNER_TEMP}/base-openapi.json" api/openapi.json --fail-on ERR
+
+  sonarqube:
+    # Static analysis and test coverage with SonarQube Cloud; fails when the quality gate on new code
+    # fails. The token is a repository secret, and pull requests from forks and from Dependabot get
+    # no secrets, so the job runs only on pushes to main and on pull requests from branches of this
+    # repository; other changes are analysed once they are merged. Skipped until the variables
+    # SONAR_ORGANIZATION and SONAR_PROJECT_KEY are set (docs/development.md, "Static analysis").
+    name: SonarQube Cloud
+    if: >-
+      vars.SONAR_ORGANIZATION != '' && vars.SONAR_PROJECT_KEY != '' &&
+      (github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'))
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The full history lets SonarQube Cloud tell new code from old and find the release tags.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Test the backend with coverage
+        working-directory: backend
+        run: ./gradlew jacocoTestReport sonarLibraries --no-daemon
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Test the frontend with coverage
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts
+          npm run test:ci
+          # The report names files relative to frontend/; the analysis runs from the repository root.
+          sed -i 's#^SF:src/#SF:frontend/src/#' coverage/frontend/lcov.info
+      - name: Name the version
+        # New code is everything since the latest release ("Previous version" in SonarQube Cloud).
+        run: |
+          version="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo v0.0.0)"
+          echo "SONAR_PROJECT_VERSION=${version#v}" >> "$GITHUB_ENV"
+      - name: Analyse
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >-
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.projectVersion=${{ env.SONAR_PROJECT_VERSION }}
+            -Dsonar.qualitygate.wait=true
 
   ci:
     # Single required check that summarizes all CI jobs.
@@ -419,6 +476,7 @@ jobs:
       - agent-skills
       - dependency-review
       - api-contract
+      - sonarqube
     runs-on: ubuntu-24.04
     steps:
       - name: Require all jobs to succeed

@@ -21,3 +21,15 @@ export function clanLink(clanTag: string, path = ''): string {
 export function playerLink(playerTag: string): string {
   return `/players/${tagPath(playerTag)}`;
 }
+
+/**
+ * The value without slashes at its end. A loop instead of `/\/+$/`: that expression backtracks
+ * over every run of slashes, so a URL with thousands of them would keep the server busy.
+ */
+export function withoutTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') {
+    end--;
+  }
+  return value.slice(0, end);
+}

@@ -304,8 +304,54 @@ Without them, CI and releases work as before and nothing waits for a host.
 | Dependabot alerts | continuously | no; alerts are triaged and fixed through Dependabot pull requests |
 
 Dependency review covers npm dependencies through their lock files. Gradle
-dependencies are resolved at build time, so their vulnerabilities are reported
-by Dependabot alerts after merging.
+dependencies are pinned in `backend/gradle.lockfile`, transitive ones included;
+their vulnerabilities are reported by Dependabot alerts after merging. After
+changing a backend dependency, run `./gradlew resolveAndLockAll --write-locks`
+in `backend/` and commit the lockfile; Dependabot updates it itself.
+
+## Test coverage
+
+CI fails when test coverage drops below a minimum:
+
+| Part | Measured by | Minimum |
+|---|---|---|
+| Backend | unit and integration tests together, without generated jOOQ code (`./gradlew test integrationTest jacocoTestCoverageVerification`) | 96 % of lines, 91 % of branches |
+| Frontend | unit tests (`npm run test:ci`, `coverageThresholds` in `angular.json`) | 94 % of lines, 93 % of statements, 91 % of functions, 87 % of branches |
+
+The minimums sit just below the coverage reached. They are raised when
+coverage rises and never lowered; a change that lowers coverage adds tests.
+SonarQube Cloud additionally requires 80 % coverage of new code.
+
+## Static analysis
+
+SonarQube Cloud analyses the whole repository, with the test coverage of
+backend and frontend (job `sonarqube` in `.github/workflows/ci.yml`, settings
+in `sonar-project.properties`). Its quality gate, "Sonar way", applies to new
+code: ratings A for security, reliability and maintainability (no new bugs or
+vulnerabilities), every security hotspot reviewed, at least 80 % coverage and
+at most 3 % duplication. New code is everything since the latest release. The
+free plan cannot change the gate.
+
+The job waits for the gate and fails with it, so a red gate makes the required
+`ci` check fail and blocks merging. Pull requests from forks and from
+Dependabot get no secrets: the job is skipped for them and they are analysed
+after merging, on `main`. The result also appears as a check and a comment on
+pull requests.
+
+Setting it up once, as the repository owner:
+
+1. Sign in to SonarQube Cloud with GitHub, import your account as an
+   organization on the free plan and install the SonarQube Cloud app for this
+   repository only.
+2. Import the repository as a single project (not as a monorepo). Choose
+   "Previous version" as the new code definition.
+3. Under *Administration → Analysis Method*, turn off automatic analysis: the
+   workflow analyses, because only it can report test coverage.
+4. Create a token and add it as the repository secret `SONAR_TOKEN`. Add the
+   organization key and the project key as the repository variables
+   `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY`.
+
+Until the variables exist, the workflow skips the analysis.
 
 ## Dependency updates
 
@@ -315,8 +361,10 @@ tooling), TypeScript minor and major versions, and `@types/node` beyond the
 Node.js runtime major version are excluded: they are upgraded deliberately in a
 dedicated pull request, for Angular with `ng update`.
 
-npm runs no install scripts of frontend dependencies: `allowScripts` in
-`frontend/package.json` lists each package that has one as denied. When
+npm runs no install scripts of dependencies: CI, the release workflow and the
+frontend image install with `npm ci --ignore-scripts`, and `allowScripts` in
+`frontend/package.json` lists each package that has one as denied, so local
+installs skip them too. When
 `npm ci` warns about a new package with an install script, check whether it
 works without it (most ship prebuilt binaries) and add it to the list; allow a
 script only if the package cannot work otherwise.

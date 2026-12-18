@@ -25,7 +25,7 @@
   ansible.builtin.template:
     src: 52clanstats-upgrades.j2
     dest: /etc/apt/apt.conf.d/52clanstats-upgrades
-    mode: "0644"
+    mode: "0644"  # NOSONAR: apt settings without secrets; services and admins must read them
 
 - name: Run the update timers
   ansible.builtin.copy:
@@ -33,7 +33,7 @@
     content: |
       APT::Periodic::Update-Package-Lists "1";
       APT::Periodic::Unattended-Upgrade "1";
-    mode: "0644"
+    mode: "0644"  # NOSONAR: apt settings without secrets; services and admins must read them
 
 - name: Install Docker
   ansible.builtin.import_tasks: docker.yml
@@ -46,14 +46,14 @@
       PasswordAuthentication no
       KbdInteractiveAuthentication no
       PermitRootLogin no
-    mode: "0644"
+    mode: "0644"  # NOSONAR: sshd settings without secrets; services and admins must read them
   notify: Restart ssh
 
 - name: Create the privilege separation directory that the SSH check needs
   ansible.builtin.file:
     path: /run/sshd
     state: directory
-    mode: "0755"
+    mode: "0755"  # NOSONAR: sshd runtime directory without secrets; services and admins must read them
 
 - name: Check the SSH configuration before restarting SSH
   ansible.builtin.command: /usr/sbin/sshd -t
@@ -66,7 +66,7 @@
   ansible.builtin.template:
     src: firewall.nft.j2
     dest: /etc/clanstats-firewall.nft
-    mode: "0644"
+    mode: "0600"  # Lists the addresses that may connect; only root loads it.
     validate: /usr/sbin/nft -c -f %s
   notify: Reload firewall
 
@@ -74,7 +74,7 @@
   ansible.builtin.template:
     src: clanstats-firewall.service.j2
     dest: /etc/systemd/system/clanstats-firewall.service
-    mode: "0644"
+    mode: "0644"  # NOSONAR: systemd unit without secrets; services and admins must read them
   notify: Reload systemd
 
 - name: Apply systemd changes before starting the firewall

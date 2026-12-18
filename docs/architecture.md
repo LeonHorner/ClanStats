@@ -768,3 +768,29 @@ promotes exactly the images tested on staging to production.
   dependencies. `allowScripts` in `frontend/package.json` therefore denies
   them all, which also keeps a compromised release of one of them from running
   code during `npm ci`.
+- **Decision (2026-12-18): SonarQube Cloud analyses in CI, not automatically.**
+  Automatic analysis needs no token but cannot import test coverage, so a
+  workflow runs the tests and the scanner. Its token is a repository secret;
+  pull requests from forks and Dependabot get no secrets, so the analysis runs
+  on pushes to `main` and on pull requests from branches of this repository,
+  and `pull_request_target` stays forbidden. The job is part of `ci` and fails
+  with the quality gate, so a red gate blocks merging; for forks and Dependabot
+  it is skipped, which `ci` accepts, and their changes are checked on `main`.
+  Backend and frontend form one project, and new code is everything since the
+  latest release tag.
+- **Decision (2026-12-18): Resolve all SonarQube Cloud findings and pin Gradle
+  dependencies.** The first analysis of `main` found 28 issues. Real ones are
+  fixed in the code, among them regular expressions that backtrack over runs
+  of slashes (a slow request path for the server-side rendering). Findings that
+  do not apply are marked where they are: `# NOSONAR` with a reason on file
+  modes of configuration without secrets, and
+  `sonar.issue.ignore.multicriteria` with a reason for rules that misread the
+  code. Gradle dependency locking pins transitive backend dependencies in
+  `gradle.lockfile`; Dependabot updates it.
+- **Decision (2026-12-18): Minimum test coverage in CI, raised and never
+  lowered.** The free plan of SonarQube Cloud cannot change its quality gate,
+  whose coverage condition applies to new code only. CI therefore enforces a
+  minimum for the whole backend (JaCoCo, unit and integration tests, without
+  generated jOOQ code) and the whole frontend (Vitest), just below the
+  coverage reached. It applies to every pull request, from forks and
+  Dependabot too.

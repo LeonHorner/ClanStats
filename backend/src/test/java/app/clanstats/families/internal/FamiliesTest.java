@@ -57,11 +57,20 @@ class FamiliesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Main", "main family", "-main", "main-", "main--family", ""})
+    @ValueSource(strings = {"Main", "main family", "-main", "main-", "main--family", "", "a`", "a{", "a/", "a:", "a_b"})
     void idThatIsNotLowerCaseWithHyphens_isRejected(String id) {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> Families.of(List.of(family(id, "Main", "#2PQ0LY"))))
                 .withMessageContaining("must consist of lower-case letters, digits and hyphens");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"a", "z", "0", "9", "main", "main-family-2", "a-z-0-9"})
+    void lowerCaseIdWithSingleHyphens_isAccepted(String id) {
+        assertThat(Families.of(List.of(family(id, "Main", "#2PQ0LY"))).all())
+                .singleElement()
+                .extracting(FamilyView::id)
+                .isEqualTo(id);
     }
 
     @Test
