@@ -42,31 +42,33 @@ type ECharts = import('echarts/core').ECharts;
   template: `
     <figure>
       <div #canvas class="canvas" aria-hidden="true"></div>
-      <table class="visually-hidden">
-        <caption>
-          {{
-            caption()
-          }}
-        </caption>
-        <thead>
-          <tr>
-            <td></td>
-            @for (series of series(); track series.name) {
-              <th scope="col">{{ series.name }}</th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.label) {
+      <div class="visually-hidden">
+        <table>
+          <caption>
+            {{
+              caption()
+            }}
+          </caption>
+          <thead>
             <tr>
-              <th scope="row">{{ row.label }}</th>
-              @for (cell of row.cells; track $index) {
-                <td>{{ cell }}</td>
+              <td></td>
+              @for (series of series(); track series.name) {
+                <th scope="col">{{ series.name }}</th>
               }
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.label) {
+              <tr>
+                <th scope="row">{{ row.label }}</th>
+                @for (cell of row.cells; track $index) {
+                  <td>{{ cell }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </figure>
   `,
 })

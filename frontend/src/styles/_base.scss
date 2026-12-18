@@ -16,6 +16,12 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-md);
   line-height: 1.45;
+  // Long German compounds must not push the page wider than a 320 px screen (WCAG 1.4.10).
+  overflow-wrap: break-word;
+}
+
+:is(h1, h2, h3) {
+  hyphens: auto;
 }
 
 :where(h1, h2, h3, p) {
