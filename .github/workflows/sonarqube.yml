@@ -51,7 +51,7 @@ jobs:
       - name: Test the frontend with coverage
         working-directory: frontend
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm run test:ci
           # The report names files relative to frontend/; the analysis runs from the repository root.
           sed -i 's#^SF:src/#SF:frontend/src/#' coverage/frontend/lcov.info

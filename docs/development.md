@@ -341,8 +341,10 @@ tooling), TypeScript minor and major versions, and `@types/node` beyond the
 Node.js runtime major version are excluded: they are upgraded deliberately in a
 dedicated pull request, for Angular with `ng update`.
 
-npm runs no install scripts of frontend dependencies: `allowScripts` in
-`frontend/package.json` lists each package that has one as denied. When
+npm runs no install scripts of dependencies: CI, the release workflow and the
+frontend image install with `npm ci --ignore-scripts`, and `allowScripts` in
+`frontend/package.json` lists each package that has one as denied, so local
+installs skip them too. When
 `npm ci` warns about a new package with an install script, check whether it
 works without it (most ship prebuilt binaries) and add it to the list; allow a
 script only if the package cannot work otherwise.
