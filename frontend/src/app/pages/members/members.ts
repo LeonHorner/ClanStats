@@ -16,7 +16,7 @@ import { ErrorState } from '../../ui/error-state';
 import { Skeleton } from '../../ui/skeleton';
 import { ClanHead } from '../clan/clan-head';
 import { ClanPage } from '../clan/clan-page';
-import { memberRows } from './members.logic';
+import { DEFAULT_SORT, MemberSortKey, memberRows, nextSort } from './members.logic';
 
 /** The clan's current members, searchable by name and tag. */
 @Component({
@@ -47,9 +47,34 @@ export class Members {
           : [],
       ),
   );
+  protected readonly sort = signal(DEFAULT_SORT);
   protected readonly rows = computed(() =>
-    this.members.hasValue() ? memberRows(this.members.value(), this.query()) : [],
+    this.members.hasValue()
+      ? memberRows(this.members.value(), this.query(), this.sort(), this.donated())
+      : [],
   );
+
+  protected sortBy(key: MemberSortKey): void {
+    this.sort.update((current) => nextSort(current, key));
+  }
+
+  /** Arrow after the sorted column's name. */
+  protected sortMark(key: MemberSortKey): string {
+    const sort = this.sort();
+    if (sort.key !== key) {
+      return '';
+    }
+    return sort.descending ? '↓' : '↑';
+  }
+
+  /** `aria-sort` of a column header: only the sorted column has one. */
+  protected ariaSort(key: MemberSortKey): string | null {
+    const sort = this.sort();
+    if (sort.key !== key) {
+      return null;
+    }
+    return sort.descending ? 'descending' : 'ascending';
+  }
 
   protected role(role: string): string {
     switch (role) {

@@ -1413,6 +1413,12 @@
         <target>ClanStats hat keinen Krieg dieses Clans, der zu dieser Zeit begann. Wähle einen anderen Krieg.</target>
       </segment>
     </unit>
+    <unit id="war.attackTarget">
+      <segment>
+        <source>against position <ph id="0" equiv="INTERPOLATION" disp="{{ position }}"/></source>
+        <target>gegen Position <ph id="0" equiv="INTERPOLATION" disp="{{ position }}"/></target>
+      </segment>
+    </unit>
     <unit id="war.attackOpen">
       <segment>
         <source>open</source>
