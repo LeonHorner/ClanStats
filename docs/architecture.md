@@ -796,8 +796,16 @@ promotes exactly the images tested on staging to production.
   Dependabot too.
 - **Decision (2026-12-18): Imprint and terms of use as templates, like the
   privacy policy.** Every installation needs all three legal pages, and only
-  the operator's details differ. The templates follow German law, as the
-  privacy policy does. The terms allow personal and non-commercial use of the
+  the operator's details differ. The terms allow personal and non-commercial use of the
   website and the API, also automated, as long as it does not impair the
   operation; the AGPL, not the terms, governs the source code. The imprint
   does not repeat the Fan Content Policy notice, which every page shows.
+- **Decision (2026-12-18): Legal templates follow Austrian law.** The
+  installation the templates are written for is operated from Austria. As a
+  non-commercial website whose statistics are not suited to influence public
+  opinion, it needs only the small disclosure of § 25(5) of the Media Act
+  (name and place of residence, no street address); the information duties of
+  the E-Commerce Act apply to commercial services. The privacy policy names
+  the Austrian Data Protection Authority and § 165(3) of the Telecommunications
+  Act 2021 for browser storage, the terms name Austrian law. The German texts
+  address the reader formally, as legal texts usually do.
