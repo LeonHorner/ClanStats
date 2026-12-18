@@ -54,4 +54,25 @@ describe('Members page', () => {
     await page.settle();
     expect(page.text('.empty')).toBe('Nobody found. Check the spelling or search for the tag.');
   });
+
+  it('sorts the table by a column', async () => {
+    const page = await open();
+    const header = () => page.find('th[aria-sort]');
+    expect(header().textContent.trim()).toContain('Role');
+    expect(header().getAttribute('aria-sort')).toBe('ascending');
+
+    const donated = Array.from(page.element.querySelectorAll<HTMLButtonElement>('th button')).find(
+      (button) => button.textContent.includes('Donated'),
+    );
+    donated?.click();
+    await page.settle();
+    expect(header().textContent.trim()).toContain('Donated this season');
+    expect(header().getAttribute('aria-sort')).toBe('descending');
+    expect(page.texts('.table tbody a')).toEqual(['Aurora', 'Kiesel']);
+
+    donated?.click();
+    await page.settle();
+    expect(header().getAttribute('aria-sort')).toBe('ascending');
+    expect(page.texts('.table tbody a')).toEqual(['Kiesel', 'Aurora']);
+  });
 });

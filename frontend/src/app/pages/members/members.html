@@ -53,11 +53,36 @@
         <table class="table">
           <thead>
             <tr>
-              <th scope="col" i18n="@@table.player">Player</th>
-              <th scope="col" i18n="@@members.role">Role</th>
-              <th scope="col" i18n="@@members.townHall">Town Hall</th>
-              <th scope="col" i18n="@@members.since">In the clan since</th>
-              <th scope="col" class="end" i18n="@@members.donated">Donated this season</th>
+              <th scope="col" [attr.aria-sort]="ariaSort('name')">
+                <button type="button" class="sort" (click)="sortBy('name')">
+                  <span i18n="@@table.player">Player</span>
+                  <span class="sort-mark" aria-hidden="true">{{ sortMark('name') }}</span>
+                </button>
+              </th>
+              <th scope="col" [attr.aria-sort]="ariaSort('role')">
+                <button type="button" class="sort" (click)="sortBy('role')">
+                  <span i18n="@@members.role">Role</span>
+                  <span class="sort-mark" aria-hidden="true">{{ sortMark('role') }}</span>
+                </button>
+              </th>
+              <th scope="col" [attr.aria-sort]="ariaSort('townHall')">
+                <button type="button" class="sort" (click)="sortBy('townHall')">
+                  <span i18n="@@members.townHall">Town Hall</span>
+                  <span class="sort-mark" aria-hidden="true">{{ sortMark('townHall') }}</span>
+                </button>
+              </th>
+              <th scope="col" [attr.aria-sort]="ariaSort('joined')">
+                <button type="button" class="sort" (click)="sortBy('joined')">
+                  <span i18n="@@members.since">In the clan since</span>
+                  <span class="sort-mark" aria-hidden="true">{{ sortMark('joined') }}</span>
+                </button>
+              </th>
+              <th scope="col" class="end" [attr.aria-sort]="ariaSort('donated')">
+                <button type="button" class="sort" (click)="sortBy('donated')">
+                  <span i18n="@@members.donated">Donated this season</span>
+                  <span class="sort-mark" aria-hidden="true">{{ sortMark('donated') }}</span>
+                </button>
+              </th>
               <th scope="col" i18n="@@members.tag">Tag</th>
             </tr>
           </thead>

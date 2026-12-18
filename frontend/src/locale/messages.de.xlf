@@ -1371,12 +1371,6 @@
         <target><ph id="0" equiv="INTERPOLATION" disp="{{ a.used }}"/> von <ph id="1" equiv="INTERPOLATION_1" disp="{{ a.total }}"/></target>
       </segment>
     </unit>
-    <unit id="war.result">
-      <segment>
-        <source>Result</source>
-        <target>Ergebnis</target>
-      </segment>
-    </unit>
     <unit id="war.attacksHeading">
       <segment>
         <source>Attacks</source>
@@ -1435,6 +1429,12 @@
       <segment>
         <source>ClanStats has no war of this clan that started at this time. Pick another war.</source>
         <target>ClanStats hat keinen Krieg dieses Clans, der zu dieser Zeit begann. Wähle einen anderen Krieg.</target>
+      </segment>
+    </unit>
+    <unit id="war.attackTarget">
+      <segment>
+        <source>against position <ph id="0" equiv="INTERPOLATION" disp="{{ position }}"/></source>
+        <target>gegen Position <ph id="0" equiv="INTERPOLATION" disp="{{ position }}"/></target>
       </segment>
     </unit>
     <unit id="war.attackOpen">

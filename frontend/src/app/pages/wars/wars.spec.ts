@@ -62,7 +62,7 @@ describe('Wars page', () => {
     expect(page.text('app-period-switcher .meta')).toBe('Battle day · ends in 11 h 12 min');
     expect(page.texts('.score-number')).toEqual(['4', '3']);
     expect(page.texts('.strip .kpi .number')).toEqual(['78.4% : 70.1%', '1 of 4']);
-    expect(page.text('app-war-result')).toBe('running');
+    expect(page.text('.score app-war-result')).toBe('running');
     page.verify();
   });
 
@@ -76,6 +76,7 @@ describe('Wars page', () => {
       Array.from(rows[1].querySelectorAll('app-attack-slot')).map((slot) => slot.textContent),
     ).toEqual(['open', 'open']);
     expect(rows[0].querySelector('app-attack-slot')?.textContent).toContain('100%');
+    expect(rows[0].querySelector('app-attack-slot .target')?.textContent.trim()).toBe('→ 1');
   });
 
   it('shows an earlier war with its result and missed attacks', async () => {

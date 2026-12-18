@@ -7,6 +7,8 @@ export interface Attack {
   readonly kind: 'used' | 'open' | 'missed';
   readonly stars: number;
   readonly destruction: number;
+  /** Map position of the attacked base, when known. */
+  readonly defenderPosition?: number | null;
 }
 
 /**
@@ -31,6 +33,10 @@ export interface Attack {
       font-weight: 700;
       white-space: nowrap;
     }
+    .target {
+      color: var(--muted);
+      font-weight: 600;
+    }
     :host(.is-open) {
       border: 1px dashed var(--field-border);
       background: transparent;
@@ -45,6 +51,13 @@ export interface Attack {
   template: `
     @switch (attack().kind) {
       @case ('used') {
+        @if (attack().defenderPosition; as position) {
+          <span class="target" aria-hidden="true">→ {{ position }}</span
+          >&ngsp;
+          <span class="visually-hidden" i18n="@@war.attackTarget"
+            >against position {{ position }}</span
+          >&ngsp;
+        }
         <app-stars [count]="attack().stars" />&ngsp;<span>{{
           attack().destruction / 100 | percent: '1.0-1'
         }}</span>
