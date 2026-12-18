@@ -53,7 +53,12 @@
                 ><app-icon name="star" class="star" />{{ war.clan.stars }}</span
               >
             </div>
-            <span class="h2 versus" i18n="@@war.versus">vs</span>
+            <div class="score-middle">
+              <span class="h2 versus" i18n="@@war.versus">vs</span>
+              @if (war.state !== 'preparation') {
+                <app-war-result [result]="war.state === 'ended' ? war.result : null" />
+              }
+            </div>
             <div class="score-side end">
               <span class="meta">{{ war.opponent.name }}</span>
               <span class="score-number"
@@ -72,12 +77,6 @@
             <div class="kpi">
               <span class="kpi-label" i18n="@@war.attacksUsed">Attacks used</span>
               <span class="number" i18n="@@war.attacksOf">{{ a.used }} of {{ a.total }}</span>
-            </div>
-          }
-          @if (war.state !== 'preparation') {
-            <div class="kpi">
-              <span class="kpi-label" i18n="@@war.result">Result</span>
-              <app-war-result [result]="war.state === 'ended' ? war.result : null" />
             </div>
           }
         </div>

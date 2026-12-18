@@ -199,7 +199,12 @@ a.chip {
   text-decoration: none;
 }
 
-a.row:hover .row-name {
+// Names that open a player or clan are coloured like links, so people discover the details.
+a.row .row-name {
+  color: var(--accent);
+}
+
+a.row:is(:hover, :focus-visible) .row-name {
   text-decoration: underline;
 }
 
@@ -291,6 +296,34 @@ a.row:hover .row-name {
     padding: 10px 12px;
     border-bottom: 1px solid var(--track);
     vertical-align: middle;
+  }
+
+  // A sortable column: the whole header is the button, the arrow marks the sorted one.
+  .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+
+  [aria-sort] .sort {
+    color: var(--text);
+  }
+
+  .sort-mark {
+    min-width: 1ch;
   }
 
   tr:last-child td {
@@ -397,11 +430,12 @@ a.row:hover .row-name {
 }
 
 .player-link {
-  color: inherit;
+  color: var(--accent);
   font-weight: 600;
   text-decoration: none;
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     text-decoration: underline;
   }
 }
@@ -460,6 +494,14 @@ a.row:hover .row-name {
   font-family: var(--font-display);
   font-size: 30px;
   line-height: 1;
+}
+
+// "vs" with the result of the war below it, between the two scores.
+.score-middle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .versus {
