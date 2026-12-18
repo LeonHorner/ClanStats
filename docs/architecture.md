@@ -787,3 +787,10 @@ promotes exactly the images tested on staging to production.
   `sonar.issue.ignore.multicriteria` with a reason for rules that misread the
   code. Gradle dependency locking pins transitive backend dependencies in
   `gradle.lockfile`; Dependabot updates it.
+- **Decision (2026-12-18): Minimum test coverage in CI, raised and never
+  lowered.** The free plan of SonarQube Cloud cannot change its quality gate,
+  whose coverage condition applies to new code only. CI therefore enforces a
+  minimum for the whole backend (JaCoCo, unit and integration tests, without
+  generated jOOQ code) and the whole frontend (Vitest), just below the
+  coverage reached. It applies to every pull request, from forks and
+  Dependabot too.

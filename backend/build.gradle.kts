@@ -189,9 +189,35 @@ tasks.withType<JavaCompile>().configureEach {
     }
 }
 
+// Coverage of the unit and integration tests, without the generated jOOQ classes.
+val coveredClasses = sourceSets.main.get().output.asFileTree.matching {
+    exclude("app/clanstats/jooq/**", "app/clanstats/ClanStatsApplication.class")
+}
+
+// Minimum coverage; CI fails below it. Raised when coverage rises, never lowered
+// (docs/development.md, "Test coverage").
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.test, tasks.named("integrationTest"))
+    executionData.setFrom(fileTree(layout.buildDirectory).include("jacoco/*.exec"))
+    classDirectories.setFrom(coveredClasses)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                minimum = "0.96".toBigDecimal()
+            }
+            limit {
+                counter = "BRANCH"
+                minimum = "0.91".toBigDecimal()
+            }
+        }
+    }
+}
+
 tasks.jacocoTestReport {
     dependsOn(tasks.test, tasks.named("integrationTest"))
     executionData.setFrom(fileTree(layout.buildDirectory).include("jacoco/*.exec"))
+    classDirectories.setFrom(coveredClasses)
     reports {
         xml.required = true
         html.required = true
