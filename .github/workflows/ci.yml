@@ -33,6 +33,7 @@ jobs:
         run: ./gradlew spotlessCheck test --no-daemon
 
   backend-integration:
+    # Integration tests, and the minimum coverage of unit and integration tests together.
     name: Backend integration tests
     runs-on: ubuntu-24.04
     defaults:
@@ -47,8 +48,8 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - name: Run integration tests
-        run: ./gradlew integrationTest --no-daemon
+      - name: Run unit and integration tests and check their coverage
+        run: ./gradlew test integrationTest jacocoTestCoverageVerification --no-daemon
 
   backend-mutation:
     # Mutation testing of the unit tests. Reported only; no threshold yet.

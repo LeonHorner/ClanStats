@@ -101,6 +101,12 @@
           "options": {
             "runnerConfig": "vitest-base.config.mts",
             "coverageReporters": ["text-summary", "lcov"],
+            "coverageThresholds": {
+              "statements": 93,
+              "branches": 87,
+              "functions": 91,
+              "lines": 94
+            },
             "polyfills": ["@angular/localize/init"]
           }
         },

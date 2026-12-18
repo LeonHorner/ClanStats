@@ -307,6 +307,19 @@ Dependency review covers npm dependencies through their lock files. Gradle
 dependencies are resolved at build time, so their vulnerabilities are reported
 by Dependabot alerts after merging.
 
+## Test coverage
+
+CI fails when test coverage drops below a minimum:
+
+| Part | Measured by | Minimum |
+|---|---|---|
+| Backend | unit and integration tests together, without generated jOOQ code (`./gradlew test integrationTest jacocoTestCoverageVerification`) | 96 % of lines, 91 % of branches |
+| Frontend | unit tests (`npm run test:ci`, `coverageThresholds` in `angular.json`) | 94 % of lines, 93 % of statements, 91 % of functions, 87 % of branches |
+
+The minimums sit just below the coverage reached. They are raised when
+coverage rises and never lowered; a change that lowers coverage adds tests.
+SonarQube Cloud additionally requires 80 % coverage of new code.
+
 ## Static analysis
 
 SonarQube Cloud analyses the whole repository, with the test coverage of
