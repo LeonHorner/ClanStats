@@ -181,6 +181,13 @@ tasks.jacocoTestReport {
     }
 }
 
+// Libraries of the main code for the SonarQube Cloud analysis (job `sonarqube` in .github/workflows/ci.yml):
+// rules that need types resolve them from these jars.
+tasks.register<Sync>("sonarLibraries") {
+    from(configurations.compileClasspath)
+    into(layout.buildDirectory.dir("sonar-libraries"))
+}
+
 // Mutation testing: checks that unit tests detect injected faults, not just execute code.
 pitest {
     pitestVersion = "1.30.2"

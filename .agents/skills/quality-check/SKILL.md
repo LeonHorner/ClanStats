@@ -1,6 +1,6 @@
 ---
 name: quality-check
-description: Run the same checks as CI locally and fix their findings before committing or opening a pull request in ClanStats. Use before every commit that is handed over, when CI fails, or when formatting, lint, static-analysis (Error Prone, NullAway, ArchUnit) or secret-scan findings need to be resolved.
+description: Run the same checks as CI locally and fix their findings before committing or opening a pull request in ClanStats. Use before every commit that is handed over, when CI fails, or when formatting, lint, static-analysis (Error Prone, NullAway, ArchUnit, SonarQube Cloud) or secret-scan findings need to be resolved.
 ---
 
 # Quality check
@@ -60,6 +60,28 @@ affected by the change, and everything before marking a pull request ready.
   without maintainer approval.
 - **CodeQL** alerts appear on the pull request. Fix the code; dismissing an
   alert as a false positive needs a reason in the pull request.
+
+## SonarQube Cloud
+
+The CI job "SonarQube Cloud" fails when the quality gate on new code fails,
+which blocks merging; the comment on the pull request links to the findings.
+It does not run on pull requests from forks or Dependabot, so their findings
+appear on `main` after merging and are fixed first, like any red CI on `main`.
+Settings are in `sonar-project.properties`.
+
+- **Bugs, vulnerabilities and code smells:** each finding names a rule and
+  explains it. Fix the code. Mark a finding as a false positive or "accept"
+  only with a reason in the pull request, and only for a rule that is wrong
+  about this code.
+- **Security hotspots:** code that needs a human look, not necessarily a
+  problem. Check it, then mark it "safe" with the reason or fix it. The gate
+  fails while a hotspot on new code is unreviewed.
+- **Coverage on new code** below 80 %: add tests for the new lines following
+  the [testing skill](../testing/SKILL.md). Coverage counts backend unit and
+  integration tests and frontend unit tests, not end-to-end tests. Do not add
+  coverage exclusions to pass the gate.
+- **Duplication** above 3 %: extract the shared code, unless the copies are
+  meant to change independently; then say so in the pull request.
 
 ## Secrets
 
