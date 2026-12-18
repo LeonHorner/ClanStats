@@ -30,7 +30,7 @@
     dest: "{{ item.dest }}"
     owner: root
     group: root
-    mode: "0644"
+    mode: "0644"  # NOSONAR: Compose file and agent code without secrets; services and admins must read them
   loop:
     - { src: compose.yaml, dest: "{{ clanstats_base_dir }}/environment/compose.yaml" }
     - { src: router/nginx.conf, dest: "{{ clanstats_base_dir }}/environment/router/nginx.conf" }
@@ -58,7 +58,7 @@
   ansible.builtin.template:
     src: "{{ item }}.j2"
     dest: "/etc/systemd/system/{{ item }}"
-    mode: "0644"
+    mode: "0644"  # NOSONAR: systemd units without secrets; services and admins must read them
   loop: [clanstats-deploy.service, clanstats-deploy.timer]
   notify: Reload systemd
 
