@@ -2,6 +2,7 @@ package app.clanstats.raids.internal;
 
 import static app.clanstats.jooq.Tables.CAPITAL_RAID_WEEKENDS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import app.clanstats.Fixtures;
 import app.clanstats.IntegrationTestConfiguration;
@@ -9,6 +10,7 @@ import app.clanstats.MutableClock;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.CapitalRaidsSnapshotStored;
 import app.clanstats.collector.ClanSnapshotStored;
+import app.clanstats.collector.IncompleteSnapshotsException;
 import app.clanstats.collector.cocapi.ApiResponse;
 import app.clanstats.collector.snapshots.SnapshotPartitions;
 import app.clanstats.collector.snapshots.SnapshotStore;
@@ -193,6 +195,16 @@ class RaidWeekendsIT {
 
         processor.recompute(CLAN);
 
+        assertThat(queries.clanWeekends(CLAN, 10, null)).isEqualTo(processed).hasSize(2);
+    }
+
+    @Test
+    void recompute_ofWeekendsWithoutStoredSnapshots_refusesAndKeepsThem() {
+        observeClan();
+        observeRaids(FETCHED, Fixtures.read("capitalraidseasons.json"));
+        List<WeekendView> processed = queries.clanWeekends(CLAN, 10, null);
+
+        assertThatThrownBy(() -> processor.recompute(CLAN)).isInstanceOf(IncompleteSnapshotsException.class);
         assertThat(queries.clanWeekends(CLAN, 10, null)).isEqualTo(processed).hasSize(2);
     }
 }

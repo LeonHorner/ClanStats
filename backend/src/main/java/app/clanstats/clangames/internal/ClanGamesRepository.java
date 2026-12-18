@@ -5,6 +5,7 @@ import static app.clanstats.jooq.Tables.CLAN_GAMES_OBSERVATIONS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGET_TOWN_HALLS;
+import static org.jooq.impl.DSL.min;
 
 import app.clanstats.clangames.internal.ClanGamesRules.Event;
 import app.clanstats.clangames.internal.ClanGamesRules.Observation;
@@ -199,6 +200,15 @@ class ClanGamesRepository {
                 .set(CLAN_GAMES_OBSERVATIONS.VALUE, observation.value())
                 .onConflictDoNothing()
                 .execute();
+    }
+
+    /** When the oldest baseline of the event's results was observed, if it has results. */
+    Optional<Instant> earliestBaseline(long eventId) {
+        return Optional.ofNullable(dsl.select(min(CLAN_GAMES_RESULTS.BASELINE_OBSERVED_AT))
+                        .from(CLAN_GAMES_RESULTS)
+                        .where(CLAN_GAMES_RESULTS.EVENT_ID.eq(eventId))
+                        .fetchOne(0, OffsetDateTime.class))
+                .map(OffsetDateTime::toInstant);
     }
 
     /** Deletes the results and observations of an event. */

@@ -3,6 +3,7 @@ package app.clanstats.raids.internal;
 import static app.clanstats.jooq.Tables.CAPITAL_RAID_MEMBERS;
 import static app.clanstats.jooq.Tables.CAPITAL_RAID_WEEKENDS;
 import static org.jooq.impl.DSL.excluded;
+import static org.jooq.impl.DSL.min;
 
 import app.clanstats.coc.Tag;
 import java.time.Instant;
@@ -76,6 +77,15 @@ class RaidRepository {
                     .onConflictDoNothing()
                     .execute();
         }
+    }
+
+    /** When the clan's least recently updated weekend was updated, if it has one. */
+    Optional<Instant> earliestUpdate(long clanId) {
+        return Optional.ofNullable(dsl.select(min(CAPITAL_RAID_WEEKENDS.UPDATED_AT))
+                        .from(CAPITAL_RAID_WEEKENDS)
+                        .where(CAPITAL_RAID_WEEKENDS.CLAN_ID.eq(clanId))
+                        .fetchOne(0, OffsetDateTime.class))
+                .map(OffsetDateTime::toInstant);
     }
 
     /** Deletes the clan's weekends with their members and returns how many weekends were deleted. */

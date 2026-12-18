@@ -13,6 +13,7 @@ import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.clans.ClanDirectory;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.CollectionCalendar;
+import app.clanstats.collector.IncompleteSnapshotsException;
 import app.clanstats.collector.PlayerSnapshotStored;
 import app.clanstats.collector.TimeWindow;
 import app.clanstats.collector.cocapi.ApiResponse;
@@ -330,5 +331,23 @@ class ClanGamesIT {
         assertThat(calendar.intensiveWindows(hours(START, -1), hours(START, 1)))
                 .containsExactly(new TimeWindow(START, END));
         assertThat(calendar.intensiveWindows(hours(END, 1), hours(END, 2))).isEmpty();
+    }
+
+    @Test
+    void recompute_withoutTheBaselineSnapshot_refusesAndKeepsTheResults() {
+        partitions.ensure(START);
+        processor.process(snapshot(hours(START, -1), playerWith(1_000)));
+        String later = playerWith(2_200);
+        snapshots.store("player", PLAYER, new ApiResponse.Success(200, later, hours(START, 10), null));
+        processor.process(snapshot(hours(START, 10), later));
+        var processed = results();
+        long eventId = dsl.select(CLAN_GAMES_EVENTS.ID)
+                .from(CLAN_GAMES_EVENTS)
+                .where(CLAN_GAMES_EVENTS.STARTS_AT.eq(START.atOffset(ZoneOffset.UTC)))
+                .fetchSingle()
+                .value1();
+
+        assertThatThrownBy(() -> processor.recompute(eventId)).isInstanceOf(IncompleteSnapshotsException.class);
+        assertThat(results()).isEqualTo(processed).hasSize(1);
     }
 }

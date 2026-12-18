@@ -9,6 +9,7 @@ import app.clanstats.collector.cocapi.ApiResponse;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.YearMonth;
+import java.util.Optional;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
 import org.junit.jupiter.api.Test;
@@ -83,5 +84,22 @@ class SnapshotsIT {
         var row = dsl.selectFrom(API_SNAPSHOTS).where(API_SNAPSHOTS.ID.eq(id)).fetchSingle();
         assertThat(row.getStatusCode()).isEqualTo(404);
         assertThat(row.getPayload()).isNull();
+    }
+
+    @Test
+    void oldestFetchedAt_isTheEarliestStoredResponseOfAnyKind() {
+        partitions.ensure(NOW.minus(Duration.ofDays(40)));
+        store.store("clan", TAG, new ApiResponse.Success(200, "{}", NOW, null));
+        store.store("player", TAG, new ApiResponse.NotFound(NOW.minus(Duration.ofDays(40))));
+        store.store("player", TAG, new ApiResponse.Success(200, "{}", NOW.minus(Duration.ofDays(3)), null));
+
+        assertThat(store.oldestFetchedAt()).contains(NOW.minus(Duration.ofDays(40)));
+    }
+
+    @Test
+    void oldestFetchedAt_withoutSnapshots_isEmpty() {
+        partitions.ensure(NOW);
+
+        assertThat(store.oldestFetchedAt()).isEqualTo(Optional.empty());
     }
 }

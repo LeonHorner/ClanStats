@@ -101,7 +101,10 @@ player needs its own request.
   processors, so a processing bug can be fixed and the affected statistics
   recomputed instead of being lost. Snapshots are kept for 12 months
   (configurable) in monthly partitions; expired partitions are dropped as a
-  whole. Derived statistics are kept indefinitely.
+  whole. Derived statistics are kept indefinitely. A recompute is refused,
+  before anything is deleted, if a statistic it would replace was derived
+  from a snapshot older than the oldest one stored, or never from a stored
+  one.
 - **Cumulative counters.** Clan Games points are derived from the difference
   between lifetime achievement values. Because the counter only grows during
   Clan Games, an observation up to one day before an event starts is an exact
@@ -809,3 +812,15 @@ promotes exactly the images tested on staging to production.
   the Austrian Data Protection Authority and § 165(3) of the Telecommunications
   Act 2021 for browser storage, the terms name Austrian law. The German texts
   address the reader formally, as legal texts usually do.
+- **Decision (2026-12-18): A recompute never deletes what it cannot derive
+  again.** Recomputing deletes derived statistics and derives them again from
+  raw snapshots, which are kept for 12 months while statistics are kept
+  indefinitely. Each recompute therefore first looks up the oldest observation
+  behind what it would delete (the baselines of a Clan Games event, the last
+  updates of the wars in a period, the observations behind a clan's donations,
+  the last updates of its Raid Weekends) and refuses with
+  `IncompleteSnapshotsException` if it is older than the oldest stored
+  snapshot. The check uses the data, not a fixed period, so that a period that
+  starts before the first snapshot can still be recomputed when nothing in it
+  is older. It also protects statistics that were never derived from stored
+  snapshots, such as imported history.

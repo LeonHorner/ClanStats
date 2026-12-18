@@ -8,6 +8,7 @@ import static app.clanstats.jooq.Tables.CLAN_WAR_LEAGUE_ROUNDS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_PARTICIPANTS;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.excluded;
+import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.select;
 
 import app.clanstats.coc.Tag;
@@ -189,6 +190,16 @@ class WarRepository {
                 .and(CLAN_WARS.PREPARATION_START_TIME.lt(utc(preparationStartTime)))
                 .and(CLAN_WARS.STATE.ne("ended"))
                 .execute();
+    }
+
+    /** When the least recently updated war prepared in {@code [from, to)} was updated, if there is one. */
+    Optional<Instant> earliestUpdate(Instant from, Instant to) {
+        return Optional.ofNullable(dsl.select(min(CLAN_WARS.UPDATED_AT))
+                        .from(CLAN_WARS)
+                        .where(CLAN_WARS.PREPARATION_START_TIME.ge(utc(from)))
+                        .and(CLAN_WARS.PREPARATION_START_TIME.lt(utc(to)))
+                        .fetchOne(0, OffsetDateTime.class))
+                .map(OffsetDateTime::toInstant);
     }
 
     /** Deletes the wars prepared in {@code [from, to)} with their participants and attacks. */

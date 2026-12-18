@@ -3,6 +3,7 @@ package app.clanstats.donations.internal;
 import app.clanstats.clans.ClanDirectory;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.ClanSnapshotStored;
+import app.clanstats.collector.IncompleteSnapshotsException;
 import app.clanstats.collector.SnapshotHistory;
 import app.clanstats.donations.internal.DonationRules.Counters;
 import app.clanstats.donations.internal.DonationRules.Gain;
@@ -98,10 +99,17 @@ class DonationProcessor {
         }
     }
 
-    /** Deletes the clan's donation data and derives it again from the stored raw snapshots. */
+    /**
+     * Deletes the clan's donation data and derives it again from the stored raw snapshots.
+     *
+     * @throws IncompleteSnapshotsException if the data was derived from a snapshot that is no longer
+     *     stored, or never was; nothing is deleted then
+     */
     @Transactional
     public void recompute(Tag clanTag) {
-        directory.knownClanId(clanTag).ifPresent(repository::deleteClan);
+        Optional<Long> clanId = directory.knownClanId(clanTag);
+        clanId.flatMap(repository::earliestObservation).ifPresent(history::requireSnapshotsSince);
+        clanId.ifPresent(repository::deleteClan);
         history.forEachClanSnapshot(clanTag, Instant.EPOCH, clock.instant(), this::process);
         log.info("Recomputed the donations of clan {}", clanTag);
     }

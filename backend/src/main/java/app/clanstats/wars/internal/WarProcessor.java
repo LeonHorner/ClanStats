@@ -3,6 +3,7 @@ package app.clanstats.wars.internal;
 import app.clanstats.clans.ClanDirectory;
 import app.clanstats.coc.WarState;
 import app.clanstats.collector.CurrentWarSnapshotStored;
+import app.clanstats.collector.IncompleteSnapshotsException;
 import app.clanstats.collector.LeagueGroupSnapshotStored;
 import app.clanstats.collector.LeagueWarSnapshotStored;
 import app.clanstats.collector.SnapshotHistory;
@@ -129,9 +130,13 @@ class WarProcessor {
     /**
      * Deletes the wars prepared in {@code [from, to)} and derives them again from raw snapshots:
      * league groups first, so that league wars find their round.
+     *
+     * @throws IncompleteSnapshotsException if a war was derived from a snapshot that is no longer
+     *     stored, or never was; nothing is deleted then
      */
     @Transactional
     public void recompute(Instant from, Instant to) {
+        repository.earliestUpdate(from, to).ifPresent(history::requireSnapshotsSince);
         int deleted = repository.deleteWars(from, to);
         Instant until = to.plus(WAR_SNAPSHOT_SPAN);
         history.forEachLeagueGroupSnapshot(from.minus(LEAGUE_SPAN), until, this::process);

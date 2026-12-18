@@ -4,12 +4,14 @@ import static app.clanstats.jooq.Tables.CLAN_WARS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_ATTACKS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_PARTICIPANTS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import app.clanstats.Fixtures;
 import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.CurrentWarSnapshotStored;
+import app.clanstats.collector.IncompleteSnapshotsException;
 import app.clanstats.collector.cocapi.ApiResponse;
 import app.clanstats.collector.snapshots.SnapshotPartitions;
 import app.clanstats.collector.snapshots.SnapshotStore;
@@ -198,5 +200,17 @@ class WarProcessingIT {
         processor.recompute(PREPARATION.minusSeconds(3600 * 24), ENDED);
 
         assertThat(List.of(wars(), attacks())).isEqualTo(processed);
+    }
+
+    @Test
+    void recompute_ofWarsWithoutStoredSnapshots_refusesAndKeepsThem() {
+        observe(PREPARATION, preparationOfTheWar());
+        observe(ENDED, Fixtures.read("currentwar-ended.json"));
+        var processed = List.of(wars(), attacks());
+
+        assertThatThrownBy(() -> processor.recompute(PREPARATION.minusSeconds(3600 * 24), ENDED))
+                .isInstanceOf(IncompleteSnapshotsException.class);
+        assertThat(List.of(wars(), attacks())).isEqualTo(processed);
+        assertThat(wars()).hasSize(1);
     }
 }
