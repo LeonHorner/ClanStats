@@ -63,10 +63,11 @@ affected by the change, and everything before marking a pull request ready.
 
 ## SonarQube Cloud
 
-The SonarQube Cloud check on a pull request reports the quality gate on new
-code; its comment links to the findings. It does not run on pull requests from
-forks or Dependabot, so their findings appear on `main` after merging and are
-fixed in a follow-up pull request. Settings are in `sonar-project.properties`.
+The CI job "SonarQube Cloud" fails when the quality gate on new code fails,
+which blocks merging; the comment on the pull request links to the findings.
+It does not run on pull requests from forks or Dependabot, so their findings
+appear on `main` after merging and are fixed first, like any red CI on `main`.
+Settings are in `sonar-project.properties`.
 
 - **Bugs, vulnerabilities and code smells:** each finding names a rule and
   explains it. Fix the code. Mark a finding as a false positive or "accept"

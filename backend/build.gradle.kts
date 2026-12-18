@@ -181,7 +181,7 @@ tasks.jacocoTestReport {
     }
 }
 
-// Libraries of the main code for the SonarQube Cloud analysis (.github/workflows/sonarqube.yml):
+// Libraries of the main code for the SonarQube Cloud analysis (job `sonarqube` in .github/workflows/ci.yml):
 // rules that need types resolve them from these jars.
 tasks.register<Sync>("sonarLibraries") {
     from(configurations.compileClasspath)

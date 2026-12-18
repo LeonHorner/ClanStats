@@ -310,13 +310,18 @@ by Dependabot alerts after merging.
 ## Static analysis
 
 SonarQube Cloud analyses the whole repository, with the test coverage of
-backend and frontend (`.github/workflows/sonarqube.yml`, settings in
-`sonar-project.properties`). Its quality gate, "Sonar way", applies to new
-code: no new bugs or vulnerabilities, every security hotspot reviewed, at least
-80 % coverage and at most 3 % duplication. New code is everything since the
-latest release. The result appears as a check and a comment on pull requests;
-it does not block merging, because pull requests from forks and from Dependabot
-get no secrets and are analysed only after merging.
+backend and frontend (job `sonarqube` in `.github/workflows/ci.yml`, settings
+in `sonar-project.properties`). Its quality gate, "Sonar way", applies to new
+code: ratings A for security, reliability and maintainability (no new bugs or
+vulnerabilities), every security hotspot reviewed, at least 80 % coverage and
+at most 3 % duplication. New code is everything since the latest release. The
+free plan cannot change the gate.
+
+The job waits for the gate and fails with it, so a red gate makes the required
+`ci` check fail and blocks merging. Pull requests from forks and from
+Dependabot get no secrets: the job is skipped for them and they are analysed
+after merging, on `main`. The result also appears as a check and a comment on
+pull requests.
 
 Setting it up once, as the repository owner:
 

@@ -773,6 +773,8 @@ promotes exactly the images tested on staging to production.
   workflow runs the tests and the scanner. Its token is a repository secret;
   pull requests from forks and Dependabot get no secrets, so the analysis runs
   on pushes to `main` and on pull requests from branches of this repository,
-  and `pull_request_target` stays forbidden. The quality gate is therefore not
-  a required check. Backend and frontend form one project, and new code is
-  everything since the latest release tag.
+  and `pull_request_target` stays forbidden. The job is part of `ci` and fails
+  with the quality gate, so a red gate blocks merging; for forks and Dependabot
+  it is skipped, which `ci` accepts, and their changes are checked on `main`.
+  Backend and frontend form one project, and new code is everything since the
+  latest release tag.
