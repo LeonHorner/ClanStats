@@ -2,11 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   resource,
 } from '@angular/core';
 import { LegalSource } from '../../core/legal';
+import { DEFAULT_DESCRIPTION, PageMeta } from '../../core/page-meta';
 import { isLegalDocument } from '../../core/legal-documents';
 import { ErrorState } from '../../ui/error-state';
 import { Missing } from '../../ui/missing';
@@ -82,4 +84,16 @@ export class Legal {
 
   protected readonly missingTitle = $localize`:@@notFound.title:Page not found`;
   protected readonly missingText = $localize`:@@notFound.text:This address does not exist. Check the link or start over.`;
+
+  constructor() {
+    // Names the document in the browser tab; an unknown document is named by the missing page.
+    const meta = inject(PageMeta);
+    effect(() => {
+      meta.navigation();
+      const heading = this.title();
+      if (heading !== null) {
+        meta.set({ title: `${heading} · ClanStats`, description: DEFAULT_DESCRIPTION });
+      }
+    });
+  }
 }

@@ -1,9 +1,18 @@
-import { ChangeDetectionStrategy, Component, RESPONSE_INIT, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  RESPONSE_INIT,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PageMeta } from '../core/page-meta';
 
 /**
  * Takes the place of a page whose subject does not exist, such as an unknown clan or a period
- * without data. Rendered on the server with status 404.
+ * without data. Names what is missing in the page's title, and is rendered on the server with
+ * status 404.
  */
 @Component({
   selector: 'app-missing',
@@ -26,5 +35,10 @@ export class Missing {
     if (response) {
       response.status = 404;
     }
+    const meta = inject(PageMeta);
+    effect(() => {
+      meta.navigation();
+      meta.set({ title: `${this.title()} · ClanStats`, description: this.text() });
+    });
   }
 }

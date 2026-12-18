@@ -21,6 +21,15 @@ describe('Missing', () => {
     expect(response.status).toBe(404);
   });
 
+  it('names what is missing in the title of the page', async () => {
+    await render();
+
+    expect(document.title).toBe('Clan not found · ClanStats');
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
+      'Check the tag.',
+    );
+  });
+
   it('explains what is missing and leads back to the start page', async () => {
     const element = await render();
 
