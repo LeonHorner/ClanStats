@@ -4,6 +4,7 @@ import static app.clanstats.jooq.Tables.DONATION_COUNTERS;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.jooq.impl.DSL.max;
+import static org.jooq.impl.DSL.min;
 
 import app.clanstats.coc.Tag;
 import app.clanstats.donations.internal.DonationRules.Counters;
@@ -11,8 +12,11 @@ import app.clanstats.donations.internal.DonationRules.Gain;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
@@ -71,6 +75,24 @@ class DonationRepository {
                 .set(DONATION_GAINS.RECEIVED, gain.received())
                 .onConflictDoNothing()
                 .execute();
+    }
+
+    /** The oldest observation behind the clan's stored gains and counters, if there is any. */
+    Optional<Instant> earliestObservation(long clanId) {
+        var row = dsl.select(
+                        dsl.select(min(DONATION_GAINS.OBSERVED_FROM))
+                                .from(DONATION_GAINS)
+                                .where(DONATION_GAINS.CLAN_ID.eq(clanId))
+                                .asField(),
+                        dsl.select(min(DONATION_COUNTERS.OBSERVED_AT))
+                                .from(DONATION_COUNTERS)
+                                .where(DONATION_COUNTERS.CLAN_ID.eq(clanId))
+                                .asField())
+                .fetchSingle();
+        return Stream.of(row.get(0, OffsetDateTime.class), row.get(1, OffsetDateTime.class))
+                .filter(Objects::nonNull)
+                .map(OffsetDateTime::toInstant)
+                .min(Comparator.naturalOrder());
     }
 
     /** Deletes everything derived for the clan. */

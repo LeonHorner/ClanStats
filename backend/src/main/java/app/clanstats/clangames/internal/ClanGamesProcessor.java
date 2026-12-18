@@ -4,6 +4,7 @@ import app.clanstats.clangames.internal.ClanGamesRules.Assignment;
 import app.clanstats.clangames.internal.ClanGamesRules.Event;
 import app.clanstats.clangames.internal.ClanGamesRules.Observation;
 import app.clanstats.clans.ClanDirectory;
+import app.clanstats.collector.IncompleteSnapshotsException;
 import app.clanstats.collector.PlayerSnapshotStored;
 import app.clanstats.collector.SnapshotHistory;
 import java.util.List;
@@ -52,10 +53,16 @@ class ClanGamesProcessor {
         process(snapshot, repository.events());
     }
 
-    /** Deletes the results of an event and derives them again from the stored raw snapshots. */
+    /**
+     * Deletes the results of an event and derives them again from the stored raw snapshots.
+     *
+     * @throws IncompleteSnapshotsException if a result was derived from a snapshot that is no longer
+     *     stored, or never was; nothing is deleted then
+     */
     @Transactional
     public void recompute(long eventId) {
         Event event = repository.event(eventId).orElseThrow(() -> new IllegalArgumentException("No event " + eventId));
+        repository.earliestBaseline(eventId).ifPresent(history::requireSnapshotsSince);
         int deleted = repository.deleteResults(eventId);
         history.forEachPlayerSnapshot(
                 event.start().minus(properties.baselineWindow()),

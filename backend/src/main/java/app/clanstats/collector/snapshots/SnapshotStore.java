@@ -2,6 +2,7 @@ package app.clanstats.collector.snapshots;
 
 import static app.clanstats.jooq.Tables.API_SNAPSHOTS;
 import static org.jooq.impl.DSL.max;
+import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.noCondition;
 
 import app.clanstats.coc.Tag;
@@ -15,10 +16,12 @@ import app.clanstats.collector.SnapshotHistory;
 import app.clanstats.collector.cocapi.ApiResponse;
 import app.clanstats.jooq.tables.records.ApiSnapshotsRecord;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -85,6 +88,14 @@ public class SnapshotStore implements SnapshotHistory {
                         new Tag(row.getResourceTag()),
                         row.getFetchedAt().toInstant(),
                         payload(row))));
+    }
+
+    @Override
+    public Optional<Instant> oldestFetchedAt() {
+        return Optional.ofNullable(dsl.select(min(API_SNAPSHOTS.FETCHED_AT))
+                        .from(API_SNAPSHOTS)
+                        .fetchOne(0, OffsetDateTime.class))
+                .map(OffsetDateTime::toInstant);
     }
 
     @Override

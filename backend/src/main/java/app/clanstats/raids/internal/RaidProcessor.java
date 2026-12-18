@@ -3,6 +3,7 @@ package app.clanstats.raids.internal;
 import app.clanstats.clans.ClanDirectory;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.CapitalRaidsSnapshotStored;
+import app.clanstats.collector.IncompleteSnapshotsException;
 import app.clanstats.collector.SnapshotHistory;
 import java.time.Clock;
 import java.time.Instant;
@@ -63,13 +64,19 @@ class RaidProcessor {
         }
     }
 
-    /** Deletes the clan's weekends and derives them again from raw snapshots. */
+    /**
+     * Deletes the clan's weekends and derives them again from raw snapshots.
+     *
+     * @throws IncompleteSnapshotsException if a weekend was derived from a snapshot that is no longer
+     *     stored, or never was; nothing is deleted then
+     */
     @Transactional
     public void recompute(Tag clanTag) {
         Optional<Long> clanId = directory.knownClanId(clanTag);
         if (clanId.isEmpty()) {
             return;
         }
+        repository.earliestUpdate(clanId.get()).ifPresent(history::requireSnapshotsSince);
         int deleted = repository.deleteWeekends(clanId.get());
         history.forEachCapitalRaidsSnapshot(clanTag, Instant.EPOCH, clock.instant(), this::process);
         log.info("Recomputed the Raid Weekends of {} (replaced {})", clanTag, deleted);

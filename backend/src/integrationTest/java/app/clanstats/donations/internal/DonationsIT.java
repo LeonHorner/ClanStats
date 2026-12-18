@@ -3,11 +3,13 @@ package app.clanstats.donations.internal;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import app.clanstats.IntegrationTestConfiguration;
 import app.clanstats.coc.Tag;
 import app.clanstats.collector.ClanSnapshotStored;
+import app.clanstats.collector.IncompleteSnapshotsException;
 import app.clanstats.collector.cocapi.ApiResponse;
 import app.clanstats.collector.snapshots.SnapshotPartitions;
 import app.clanstats.collector.snapshots.SnapshotStore;
@@ -164,5 +166,15 @@ class DonationsIT {
         processor.recompute(CLAN);
 
         assertThat(gains()).isEqualTo(incremental).hasSize(1);
+    }
+
+    @Test
+    void recompute_ofGainsWithoutStoredSnapshots_refusesAndKeepsThem() {
+        observe(T0, member(LEADER, 500, 100));
+        observe(minutes(5), member(LEADER, 560, 120));
+        var processed = gains();
+
+        assertThatThrownBy(() -> processor.recompute(CLAN)).isInstanceOf(IncompleteSnapshotsException.class);
+        assertThat(gains()).isEqualTo(processed).hasSize(1);
     }
 }
