@@ -30,7 +30,6 @@ import json
 import os
 import re
 import subprocess
-import sys
 import time
 import urllib.error
 import urllib.parse
@@ -318,7 +317,7 @@ def config_from_environment(env: os._Environ) -> Config:
     )
 
 
-def main() -> int:
+def main() -> None:
     config = config_from_environment(os.environ)
     token = Path(os.environ["CLANSTATS_GITHUB_TOKEN_FILE"]).read_text().strip()
     api_url = os.environ.get("CLANSTATS_GITHUB_API_URL", "https://api.github.com")
@@ -327,10 +326,9 @@ def main() -> int:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             log("Another deployment is running")
-            return 0
+            return
         run(config, GitHub(api_url, config.repository, token), Host(config))
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
