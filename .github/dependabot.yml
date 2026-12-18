@@ -35,9 +35,9 @@ updates:
       # Angular supports exactly one TypeScript minor version; TypeScript moves with Angular.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      # Node.js type definitions follow the Node.js runtime major version (24).
+      # Node.js type definitions follow the Node.js runtime major version (26).
       - dependency-name: "@types/node"
-        versions: [">=25"]
+        versions: [">=27"]
     groups:
       angular:
         patterns: ["@angular/*", "@angular-devkit/*", "angular-eslint", "typescript"]
