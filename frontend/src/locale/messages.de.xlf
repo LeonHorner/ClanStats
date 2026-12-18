@@ -1371,12 +1371,6 @@
         <target><ph id="0" equiv="INTERPOLATION" disp="{{ a.used }}"/> von <ph id="1" equiv="INTERPOLATION_1" disp="{{ a.total }}"/></target>
       </segment>
     </unit>
-    <unit id="war.result">
-      <segment>
-        <source>Result</source>
-        <target>Ergebnis</target>
-      </segment>
-    </unit>
     <unit id="war.attacksHeading">
       <segment>
         <source>Attacks</source>

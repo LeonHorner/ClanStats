@@ -35,7 +35,7 @@ test.describe('on a laptop', () => {
       const clipped = await page.evaluate(() =>
         Array.from(document.querySelectorAll('.table-wrap'))
           .filter((wrap) => wrap.scrollWidth > wrap.clientWidth)
-          .map((wrap) => wrap.closest('section')?.querySelector('h2')?.textContent?.trim()),
+          .map((wrap) => wrap.closest('section')?.querySelector('h2')?.textContent.trim()),
       );
 
       expect(clipped).toEqual([]);
