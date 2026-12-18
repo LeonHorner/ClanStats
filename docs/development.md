@@ -307,6 +307,32 @@ Dependency review covers npm dependencies through their lock files. Gradle
 dependencies are resolved at build time, so their vulnerabilities are reported
 by Dependabot alerts after merging.
 
+## Static analysis
+
+SonarQube Cloud analyses the whole repository, with the test coverage of
+backend and frontend (`.github/workflows/sonarqube.yml`, settings in
+`sonar-project.properties`). Its quality gate, "Sonar way", applies to new
+code: no new bugs or vulnerabilities, every security hotspot reviewed, at least
+80 % coverage and at most 3 % duplication. New code is everything since the
+latest release. The result appears as a check and a comment on pull requests;
+it does not block merging, because pull requests from forks and from Dependabot
+get no secrets and are analysed only after merging.
+
+Setting it up once, as the repository owner:
+
+1. Sign in to SonarQube Cloud with GitHub, import your account as an
+   organization on the free plan and install the SonarQube Cloud app for this
+   repository only.
+2. Import the repository as a single project (not as a monorepo). Choose
+   "Previous version" as the new code definition.
+3. Under *Administration → Analysis Method*, turn off automatic analysis: the
+   workflow analyses, because only it can report test coverage.
+4. Create a token and add it as the repository secret `SONAR_TOKEN`. Add the
+   organization key and the project key as the repository variables
+   `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY`.
+
+Until the variables exist, the workflow skips the analysis.
+
 ## Dependency updates
 
 Dependabot proposes weekly grouped minor and patch updates and monthly release
