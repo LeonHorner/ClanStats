@@ -21,8 +21,12 @@ this repository.
 | [terms.de.html](terms.de.html) | Terms of use in German |
 | [terms.en.html](terms.en.html) | Terms of use in English |
 
-The templates follow German law (imprint according to § 5 DDG, GDPR). An
-installation elsewhere needs documents for its own jurisdiction.
+The templates follow Austrian law and the GDPR. The imprint is the disclosure
+of a small website according to § 25(5) of the Austrian Media Act: name and
+place of residence of the media owner, no street address. An operator who
+offers ClanStats commercially also needs the details of § 5 of the Austrian
+E-Commerce Act, such as the full address. An installation in another country
+needs documents for its own jurisdiction.
 
 Update the templates when the data processing or the offer changes, for
 example a new kind of collected data, a different retention, new browser
