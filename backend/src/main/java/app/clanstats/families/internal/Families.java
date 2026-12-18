@@ -9,12 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /** The configured clan families, validated: unique ids, at least one clan each, every clan in one family at most. */
 final class Families {
-
-    private static final Pattern ID = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
 
     private final List<FamilyView> families;
 
@@ -30,7 +27,7 @@ final class Families {
         Map<Tag, String> familyOfClan = new HashMap<>();
         for (var family : configured) {
             String id = family.id() == null ? "" : family.id();
-            if (!ID.matcher(id).matches()) {
+            if (!isValidId(id)) {
                 problems.add("Family id '" + id + "' must consist of lower-case letters, digits and hyphens");
             } else if (!ids.add(id)) {
                 problems.add("Family id '" + id + "' is used twice");
@@ -71,5 +68,16 @@ final class Families {
 
     Optional<FamilyView> byId(String id) {
         return families.stream().filter(family -> family.id().equals(id)).findFirst();
+    }
+
+    /**
+     * Lower-case letters, digits and single hyphens between them. Checked without a regular
+     * expression, whose repeated group would recurse once per hyphen.
+     */
+    private static boolean isValidId(String id) {
+        if (id.isEmpty() || id.startsWith("-") || id.endsWith("-") || id.contains("--")) {
+            return false;
+        }
+        return id.chars().allMatch(c -> (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-');
     }
 }

@@ -29,15 +29,12 @@ class CocApiClientTest {
     private final ApiKey key = new ApiKey(1, "test-key");
 
     private CocApiClient client(int burst) {
+        return client(burst, "https://api.example.test/v1");
+    }
+
+    private CocApiClient client(int burst, String baseUrl) {
         var keys = new ApiKeyPool(List.of(key), burst, 10.0, clock);
-        return new CocApiClient(
-                URI.create("https://api.example.test/v1"),
-                keys,
-                transport,
-                sleeps::add,
-                clock,
-                Duration.ofSeconds(30),
-                JSON);
+        return new CocApiClient(URI.create(baseUrl), keys, transport, sleeps::add, clock, Duration.ofSeconds(30), JSON);
     }
 
     @Test
@@ -52,6 +49,17 @@ class CocApiClientTest {
                     .containsEntry("Authorization", "Bearer test-key")
                     .containsEntry("Accept", "application/json");
         });
+    }
+
+    @Test
+    void baseUrlWithTrailingSlashes_requestsWithoutEmptySegments() throws Exception {
+        transport.respond(200, "{}");
+
+        client(10, "https://api.example.test/v1///").player(TAG);
+
+        assertThat(transport.requests())
+                .extracting(request -> request.uri().getRawPath())
+                .containsExactly("/v1/players/%232PQ0LY");
     }
 
     @Test

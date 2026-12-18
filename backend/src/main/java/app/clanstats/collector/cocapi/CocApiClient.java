@@ -39,7 +39,7 @@ public final class CocApiClient implements CocApi {
             Clock clock,
             Duration throttleBackoff,
             JsonMapper json) {
-        this.baseUrl = baseUrl.toString().replaceAll("/+$", "");
+        this.baseUrl = withoutTrailingSlashes(baseUrl.toString());
         this.keys = keys;
         this.transport = transport;
         this.sleeper = sleeper;
@@ -157,5 +157,14 @@ public final class CocApiClient implements CocApi {
         } catch (JacksonException e) {
             return new ErrorBody("", "");
         }
+    }
+
+    /** A loop instead of the expression {@code /+$}, which backtracks over every run of slashes. */
+    private static String withoutTrailingSlashes(String url) {
+        int end = url.length();
+        while (end > 0 && url.charAt(end - 1) == '/') {
+            end--;
+        }
+        return url.substring(0, end);
     }
 }

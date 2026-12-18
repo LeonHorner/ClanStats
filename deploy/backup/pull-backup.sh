@@ -14,7 +14,7 @@ umask 077
 # shellcheck disable=SC2029 # the command is meant to be expanded here, it contains no variables
 ssh "$destination" "sudo systemd-run --quiet --pipe --wait --collect \
   -p EnvironmentFile=/etc/clanstats/backup.env /usr/local/bin/clanstats-backup dump" > "$file.partial"
-if [ ! -s "$file.partial" ]; then
+if [[ ! -s "$file.partial" ]]; then
   rm -f "$file.partial"
   echo "The dump is empty; nothing was saved." >&2
   exit 1

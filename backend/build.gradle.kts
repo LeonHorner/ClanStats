@@ -19,6 +19,23 @@ java {
     }
 }
 
+// Every resolved dependency, transitive ones included, is pinned in gradle.lockfile, which
+// Dependabot updates with the build file. After changing dependencies, run
+// ./gradlew resolveAndLockAll --write-locks and commit the lockfile.
+dependencyLocking {
+    lockAllConfigurations()
+}
+
+tasks.register("resolveAndLockAll") {
+    notCompatibleWithConfigurationCache("Resolves all configurations to write the lockfile")
+    doFirst {
+        require(gradle.startParameter.isWriteDependencyLocks) { "Run with --write-locks" }
+    }
+    doLast {
+        configurations.filter { it.isCanBeResolved }.forEach { it.resolve() }
+    }
+}
+
 repositories {
     mavenCentral()
 }
@@ -172,13 +189,46 @@ tasks.withType<JavaCompile>().configureEach {
     }
 }
 
+// Coverage of the unit and integration tests, without the generated jOOQ classes.
+val coveredClasses = sourceSets.main.get().output.asFileTree.matching {
+    exclude("app/clanstats/jooq/**", "app/clanstats/ClanStatsApplication.class")
+}
+
+// Minimum coverage; CI fails below it. Raised when coverage rises, never lowered
+// (docs/development.md, "Test coverage").
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.test, tasks.named("integrationTest"))
+    executionData.setFrom(fileTree(layout.buildDirectory).include("jacoco/*.exec"))
+    classDirectories.setFrom(coveredClasses)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                minimum = "0.96".toBigDecimal()
+            }
+            limit {
+                counter = "BRANCH"
+                minimum = "0.91".toBigDecimal()
+            }
+        }
+    }
+}
+
 tasks.jacocoTestReport {
     dependsOn(tasks.test, tasks.named("integrationTest"))
     executionData.setFrom(fileTree(layout.buildDirectory).include("jacoco/*.exec"))
+    classDirectories.setFrom(coveredClasses)
     reports {
         xml.required = true
         html.required = true
     }
+}
+
+// Libraries of the main code for the SonarQube Cloud analysis (job `sonarqube` in .github/workflows/ci.yml):
+// rules that need types resolve them from these jars.
+tasks.register<Sync>("sonarLibraries") {
+    from(configurations.compileClasspath)
+    into(layout.buildDirectory.dir("sonar-libraries"))
 }
 
 // Mutation testing: checks that unit tests detect injected faults, not just execute code.

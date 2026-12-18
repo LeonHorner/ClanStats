@@ -21,7 +21,7 @@ function readFrontmatter(file) {
   if (!match) throw new Error(`${file}: missing frontmatter`);
   const fields = {};
   for (const line of match[1].split('\n')) {
-    const field = /^([a-z-]+):\s*(.*)$/.exec(line);
+    const field = /^([a-z-]+):(.*)$/.exec(line);
     if (field) fields[field[1]] = field[2].trim();
   }
   for (const key of ['name', 'description']) {

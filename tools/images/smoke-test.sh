@@ -16,11 +16,11 @@ trap cleanup EXIT
 wait_healthy() {
   local name=$1
   for _ in $(seq 1 60); do
-    if [ "$(docker inspect --format '{{.State.Health.Status}}' "$name")" = healthy ]; then
+    if [[ "$(docker inspect --format '{{.State.Health.Status}}' "$name")" == healthy ]]; then
       echo "$name is healthy"
       return 0
     fi
-    if [ "$(docker inspect --format '{{.State.Running}}' "$name")" != true ]; then
+    if [[ "$(docker inspect --format '{{.State.Running}}' "$name")" != true ]]; then
       break
     fi
     sleep 3
