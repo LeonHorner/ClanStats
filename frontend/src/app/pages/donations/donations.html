@@ -37,7 +37,11 @@
           @if (history.error()) {
             <app-error-state (retry)="history.reload()" />
           } @else if (history.hasValue()) {
-            <app-bar-chart [bars]="bars()" [caption]="chartCaption" />
+            <!-- A single week has nothing to compare with; the totals above say it all. -->
+            @if (bars().length >= 2) {
+              <h3 id="donation-weeks-heading" class="kpi-label">{{ chartCaption }}</h3>
+              <app-bar-chart [bars]="bars()" [caption]="chartCaption" />
+            }
           } @else {
             <app-skeleton />
           }

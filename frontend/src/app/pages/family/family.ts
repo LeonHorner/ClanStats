@@ -17,6 +17,7 @@ import { formatMonth, formatMonthKey } from '../../core/dates';
 import { isNotFound } from '../../core/http';
 import { ErrorState } from '../../ui/error-state';
 import { HistoryChart } from '../../ui/history-chart';
+import { warResultSeries } from '../../core/war-results';
 import { Missing } from '../../ui/missing';
 import { Skeleton } from '../../ui/skeleton';
 
@@ -71,24 +72,13 @@ export class Family {
     const months = this.history.hasValue() ? [...this.history.value().wars].reverse() : [];
     return {
       labels: months.map((month) => formatMonthKey(month.month, this.locale)),
-      series: [
-        {
-          name: $localize`:@@family.wars:Wars`,
-          values: months.map((month) => month.wars),
-          kind: 'bar' as const,
-        },
-        {
-          name: $localize`:@@family.wins:Victories`,
-          values: months.map((month) => month.wins),
-          kind: 'line' as const,
-        },
-      ],
+      series: warResultSeries(months),
     };
   });
 
   protected readonly clanGamesCaption = $localize`:@@family.clanGamesCaption:Clan Games points of all clans per event`;
   protected readonly membersCaption = $localize`:@@family.membersCaption:Members of all clans at the end of each month`;
-  protected readonly warsCaption = $localize`:@@family.warsCaption:Ended wars and victories per month`;
+  protected readonly warsCaption = $localize`:@@family.warsCaption:Victories, draws and defeats of ended wars per month`;
   protected readonly missingTitle = $localize`:@@family.missingTitle:Clan family not found`;
   protected readonly missingText = $localize`:@@family.missingText:This clan family does not exist. Check the link or pick a clan on the start page.`;
 

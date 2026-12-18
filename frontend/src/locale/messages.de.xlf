@@ -145,6 +145,24 @@
         <target>Clanspiele, Kriege und Spenden von Clash-of-Clans-Clans, mit dem Verlauf jedes Mitglieds.</target>
       </segment>
     </unit>
+    <unit id="family.wins">
+      <segment>
+        <source>Victories</source>
+        <target>Siege</target>
+      </segment>
+    </unit>
+    <unit id="warResults.ties">
+      <segment>
+        <source>Draws</source>
+        <target>Unentschieden</target>
+      </segment>
+    </unit>
+    <unit id="overview.losses">
+      <segment>
+        <source>Defeats</source>
+        <target>Niederlagen</target>
+      </segment>
+    </unit>
     <unit id="nav.overview">
       <segment>
         <source>Overview</source>
@@ -559,12 +577,6 @@
         <target>Clanspiele-Punkte</target>
       </segment>
     </unit>
-    <unit id="family.wins">
-      <segment>
-        <source>Victories</source>
-        <target>Siege</target>
-      </segment>
-    </unit>
     <unit id="family.clanGamesCaption">
       <segment>
         <source>Clan Games points of all clans per event</source>
@@ -579,8 +591,8 @@
     </unit>
     <unit id="family.warsCaption">
       <segment>
-        <source>Ended wars and victories per month</source>
-        <target>Beendete Kriege und Siege pro Monat</target>
+        <source>Victories, draws and defeats of ended wars per month</source>
+        <target>Siege, Unentschieden und Niederlagen beendeter Kriege pro Monat</target>
       </segment>
     </unit>
     <unit id="family.missingTitle">
@@ -915,12 +927,6 @@
         <target>Punkte des Clans</target>
       </segment>
     </unit>
-    <unit id="overview.losses">
-      <segment>
-        <source>Defeats</source>
-        <target>Niederlagen</target>
-      </segment>
-    </unit>
     <unit id="overview.clanGamesHistoryCaption">
       <segment>
         <source>Clan points of each Clan Games event</source>
@@ -929,8 +935,8 @@
     </unit>
     <unit id="overview.warHistoryCaption">
       <segment>
-        <source>Victories and defeats of ended wars per month</source>
-        <target>Siege und Niederlagen beendeter Kriege pro Monat</target>
+        <source>Victories, draws and defeats of ended wars per month</source>
+        <target>Siege, Unentschieden und Niederlagen beendeter Kriege pro Monat</target>
       </segment>
     </unit>
     <unit id="player.townHall">
