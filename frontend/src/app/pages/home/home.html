@@ -27,26 +27,43 @@
       } @else if (!clans.hasValue()) {
         <app-skeleton [count]="4" />
       } @else {
-        <ul class="list">
-          @for (clan of matches(); track clan.tag) {
-            <li>
-              <a class="row" [routerLink]="clanLink(clan.tag)">
-                <span class="row-main">
-                  <span class="row-name">{{ clan.name }}</span>
-                  <span class="row-sub">{{ clan.tag }}</span>
-                </span>
-                <span class="meta" i18n="@@family.memberCount"
-                  >{{ clan.memberCount | number }} members</span
-                >
-                <app-icon name="forward" />
-              </a>
-            </li>
-          } @empty {
-            <li class="empty" i18n="@@home.noClan">
-              No clan found. ClanStats shows only the clans it follows; check the name or tag.
-            </li>
+        <p id="search-status" class="visually-hidden" role="status">
+          @if (searching()) {
+            @if (searchingMembers()) {
+              <ng-container i18n="@@home.searchingMembers">Searching members …</ng-container>
+            } @else if (matchCount() === 0) {
+              <ng-container i18n="@@home.noMatch">No clan or member found.</ng-container>
+            } @else {
+              <ng-container i18n="@@home.matchCount">{matchCount(), plural,
+                =1 {1 match}
+                other {{{ matchCount() }} matches}
+              }</ng-container>
+            }
           }
-        </ul>
+        </p>
+        @if (matches().length > 0) {
+          <ul class="list">
+            @for (clan of matches(); track clan.tag) {
+              <li>
+                <a class="row" [routerLink]="clanLink(clan.tag)">
+                  <span class="row-main">
+                    <span class="row-name">{{ clan.name }}</span>
+                    <span class="row-sub">{{ clan.tag }}</span>
+                  </span>
+                  <span class="meta" i18n="@@family.memberCount"
+                    >{{ clan.memberCount | number }} members</span
+                  >
+                  <app-icon name="forward" />
+                </a>
+              </li>
+            }
+          </ul>
+        } @else if (memberMatches().length === 0 && !searchingMembers()) {
+          <p class="empty" i18n="@@home.noClan">
+            No clan or member found. ClanStats shows only the clans it follows; check the name or
+            tag.
+          </p>
+        }
         @if (memberMatches().length > 0) {
           <h3 class="kpi-label" id="home-members" i18n="@@home.membersHeading">Members</h3>
           <ul class="list" aria-labelledby="home-members">
@@ -62,6 +79,13 @@
               </li>
             }
           </ul>
+        }
+        @if (searchingMembers()) {
+          <p class="search-note meta" i18n="@@home.searchingMembers">Searching members …</p>
+        } @else if (membersIncomplete()) {
+          <p class="search-note meta" i18n="@@home.membersIncomplete">
+            The members of some clans could not be searched.
+          </p>
         }
       }
     </section>
@@ -86,7 +110,7 @@
             />
           </div>
           @if (playerTagInvalid()) {
-            <p id="player-tag-error" class="field-error" i18n="@@home.playerInvalid">
+            <p id="player-tag-error" class="field-error" role="alert" i18n="@@home.playerInvalid">
               This is not a player tag. Tags start with # and use the characters 0289PYLQGRJCUV.
             </p>
           }

@@ -84,4 +84,74 @@ describe('Home page', () => {
     ).toBe('/players/90LJQP');
     page.verify();
   });
+
+  it('searches the members of the clans that loaded when one clan fails', async () => {
+    const page = await open();
+
+    await type(page, '#clan-search', 'moos');
+    await page.fail('/api/v1/clans/9QGRJC/members', 500);
+    await page.respond('/api/v1/clans/2PQ0LY/members', [moosbart]);
+
+    expect(page.texts('[aria-labelledby="home-members"] .row-name')).toEqual(['Moosbart']);
+    expect(page.text('.search-note')).toBe('The members of some clans could not be searched.');
+    page.verify();
+  });
+
+  it('says that members are searched while they load', async () => {
+    const page = await open();
+
+    await type(page, '#clan-search', 'moos');
+
+    expect(page.text('.search-note')).toBe('Searching members …');
+    expect(page.text('#search-status')).toBe('Searching members …');
+  });
+
+  it('says when neither a clan nor a member matches', async () => {
+    const page = await open();
+
+    await type(page, '#clan-search', 'zzz');
+    await page.respondAll({
+      '/api/v1/clans/9QGRJC/members': [],
+      '/api/v1/clans/2PQ0LY/members': [moosbart],
+    });
+
+    expect(page.text('.empty')).toBe(
+      'No clan or member found. ClanStats shows only the clans it follows; check the name or tag.',
+    );
+    expect(page.text('#search-status')).toBe('No clan or member found.');
+  });
+
+  it('announces the number of matches to screen readers', async () => {
+    const page = await open();
+    const status = page.find('#search-status');
+    expect(status.getAttribute('role')).toBe('status');
+    expect(status.textContent.trim()).toBe('');
+
+    await type(page, '#clan-search', 'example');
+    await page.respondAll({
+      '/api/v1/clans/9QGRJC/members': [],
+      '/api/v1/clans/2PQ0LY/members': [moosbart],
+    });
+
+    expect(page.find('#search-status')).toBe(status);
+    expect(page.text('#search-status')).toBe('1 match');
+  });
+
+  it('announces an invalid tag as an error', async () => {
+    const page = await open();
+
+    await type(page, '#player-tag', 'Moosbart');
+    page.element.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await page.settle();
+
+    expect(page.find('#player-tag-error').getAttribute('role')).toBe('alert');
+  });
 });
+
+const moosbart = {
+  name: 'Moosbart',
+  tag: '#90LJQP',
+  role: 'member',
+  townHallLevel: 12,
+  joinedAt: '2026-12-24T12:00:00Z',
+};

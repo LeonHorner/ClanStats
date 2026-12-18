@@ -11,6 +11,7 @@ describe('Legal page', () => {
     await page.settle();
 
     expect(page.text('h1')).toBe('Imprint');
+    expect(document.title).toBe('Imprint · ClanStats');
     expect(page.text('article h2')).toBe('Operator');
     expect(page.element.querySelector('article script')).toBeNull();
   });
@@ -24,6 +25,7 @@ describe('Legal page', () => {
     ]);
 
     expect(page.text('h1')).toBe('Privacy policy');
+    expect(document.title).toBe('Privacy policy · ClanStats');
     expect(page.text('article')).toBe('Server copy');
     page.verify();
   });
@@ -41,6 +43,7 @@ describe('Legal page', () => {
     const page = await PageHarness.open('/legal/cookies', '2026-12-25T10:00:00Z');
 
     expect(page.text('h1')).toBe('Page not found');
+    expect(document.title).toBe('Page not found · ClanStats');
     page.verify();
   });
 });
