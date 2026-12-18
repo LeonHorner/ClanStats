@@ -625,16 +625,40 @@
         <target>Name oder Tag</target>
       </segment>
     </unit>
+    <unit id="home.searchingMembers">
+      <segment>
+        <source>Searching members …</source>
+        <target>Mitglieder werden gesucht …</target>
+      </segment>
+    </unit>
+    <unit id="home.noMatch">
+      <segment>
+        <source>No clan or member found.</source>
+        <target>Kein Clan oder Mitglied gefunden.</target>
+      </segment>
+    </unit>
+    <unit id="home.matchCount">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 match} other {<ph id="0" equiv="INTERPOLATION"/> matches}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Treffer} other {<ph id="0" equiv="INTERPOLATION"/> Treffer}}</target>
+      </segment>
+    </unit>
     <unit id="home.noClan">
       <segment>
-        <source> No clan found. ClanStats shows only the clans it follows; check the name or tag. </source>
-        <target>Kein Clan gefunden. ClanStats zeigt nur die Clans, denen es folgt; prüfe Name oder Tag.</target>
+        <source> No clan or member found. ClanStats shows only the clans it follows; check the name or tag. </source>
+        <target>Kein Clan oder Mitglied gefunden. ClanStats zeigt nur die Clans, denen es folgt; prüfe Name oder Tag.</target>
       </segment>
     </unit>
     <unit id="home.membersHeading">
       <segment>
         <source>Members</source>
         <target>Mitglieder</target>
+      </segment>
+    </unit>
+    <unit id="home.membersIncomplete">
+      <segment>
+        <source> The members of some clans could not be searched. </source>
+        <target>Die Mitglieder einiger Clans konnten nicht durchsucht werden.</target>
       </segment>
     </unit>
     <unit id="home.playerHeading">

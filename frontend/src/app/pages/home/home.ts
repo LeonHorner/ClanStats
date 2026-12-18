@@ -34,22 +34,38 @@ export class Home {
   protected readonly matches = computed(() =>
     this.clans.hasValue() ? matchClans(this.clans.value(), this.query()) : [],
   );
-  /** The members of every clan, loaded once someone searches. */
+  /**
+   * The members of every clan, loaded once someone searches. A clan whose members fail to load is
+   * left out, so the others can still be searched.
+   */
   private readonly rosters = resource({
     params: () =>
       this.query().trim().length >= 2 && this.clans.hasValue() ? this.clans.value() : undefined,
-    loader: ({ params }) =>
-      Promise.all(
+    loader: async ({ params }) => {
+      const results = await Promise.allSettled(
         params.map(async (clan) => ({
           clan,
           members: await firstValueFrom(
             this.http.get<ApiType<'ClanMemberResponse'>[]>(clanApi(clan.tag, '/members')),
           ),
         })),
-      ),
+      );
+      return {
+        loaded: results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : [])),
+        failed: results.some((result) => result.status === 'rejected'),
+      };
+    },
   });
   protected readonly memberMatches = computed(() =>
-    this.rosters.hasValue() ? matchMembers(this.rosters.value(), this.query()) : [],
+    this.rosters.hasValue() ? matchMembers(this.rosters.value().loaded, this.query()) : [],
+  );
+  protected readonly searchingMembers = computed(() => this.rosters.isLoading());
+  protected readonly membersIncomplete = computed(
+    () => this.rosters.hasValue() && this.rosters.value().failed,
+  );
+  protected readonly searching = computed(() => this.query().trim() !== '');
+  protected readonly matchCount = computed(
+    () => this.matches().length + this.memberMatches().length,
   );
   protected readonly playerTagInvalid = signal(false);
 
