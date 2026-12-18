@@ -271,8 +271,8 @@ owning module's public interface or events.
   reads `imprint.html`, `privacy.html` and `terms.html` from
   `CLANSTATS_LEGAL_DIR`, preferring a file in the page's language
   (`privacy.de.html`), and the page shows them without scripts or styles.
-  Templates of the privacy policy that match the actual processing are in
-  `docs/legal/`.
+  Templates of the imprint, the privacy policy and the terms of use that match
+  what ClanStats actually offers and processes are in `docs/legal/`.
 - Every page shows the Fan Content Policy notice of Supercell and links the
   source code (AGPL) and the license texts of the third-party code the build
   ships (`/third-party-licenses.txt`, written by the production build).
@@ -794,3 +794,10 @@ promotes exactly the images tested on staging to production.
   generated jOOQ code) and the whole frontend (Vitest), just below the
   coverage reached. It applies to every pull request, from forks and
   Dependabot too.
+- **Decision (2026-12-18): Imprint and terms of use as templates, like the
+  privacy policy.** Every installation needs all three legal pages, and only
+  the operator's details differ. The templates follow German law, as the
+  privacy policy does. The terms allow personal and non-commercial use of the
+  website and the API, also automated, as long as it does not impair the
+  operation; the AGPL, not the terms, governs the source code. The imprint
+  does not repeat the Fan Content Policy notice, which every page shows.

@@ -14,8 +14,16 @@ this repository.
 
 | Template | Content |
 |---|---|
+| [imprint.de.html](imprint.de.html) | Imprint in German |
+| [imprint.en.html](imprint.en.html) | Imprint in English |
 | [privacy.de.html](privacy.de.html) | Privacy policy in German |
 | [privacy.en.html](privacy.en.html) | Privacy policy in English |
+| [terms.de.html](terms.de.html) | Terms of use in German |
+| [terms.en.html](terms.en.html) | Terms of use in English |
 
-Update the templates when the data processing changes, for example a new
-kind of collected data, a different retention or new browser storage.
+The templates follow German law (imprint according to § 5 DDG, GDPR). An
+installation elsewhere needs documents for its own jurisdiction.
+
+Update the templates when the data processing or the offer changes, for
+example a new kind of collected data, a different retention, new browser
+storage, user accounts or a changed API.
