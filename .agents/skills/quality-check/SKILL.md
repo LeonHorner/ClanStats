@@ -53,6 +53,12 @@ affected by the change, and everything before marking a pull request ready.
 |---|---|---|
 | Claude Code skill pointers | `node tools/sync-claude-skills.mjs --check` | `node tools/sync-claude-skills.mjs` |
 
+## Release tools (`tools/release/`)
+
+| Step | Command | Fix |
+|---|---|---|
+| Release approval and beta numbering | `npm test --prefix tools/release` | – |
+
 ## Security findings
 
 - **Dependency review** fails when a pull request adds a dependency with a high

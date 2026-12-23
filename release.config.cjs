@@ -9,7 +9,8 @@ module.exports = {
   tagFormat: 'v${version}',
   plugins: [
     [tool('@semantic-release/commit-analyzer'), conventional],
-    [tool('@semantic-release/release-notes-generator'), conventional],
+    // Approval of minor and major releases, betas and the release notes.
+    [`${__dirname}/tools/release/release-plugin.mjs`, conventional],
     [tool('@semantic-release/github'), { successComment: false, failComment: false, releasedLabels: false }],
   ],
 };

@@ -5,7 +5,8 @@
   "description": "Pinned semantic-release toolchain for ClanStats.",
   "license": "AGPL-3.0-only",
   "scripts": {
-    "release": "cd ../.. && semantic-release"
+    "release": "cd ../.. && semantic-release",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=26"

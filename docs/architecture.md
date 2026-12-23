@@ -293,7 +293,7 @@ promotes exactly the images tested on staging to production.
   Container Registry as `clanstats-backend` and `clanstats-frontend`, tagged
   `sha-<commit>`; `preview` points to the newest of them. A release adds the
   version tag (`1.2.3`) and `latest` to the same images without rebuilding
-  them. `preview` and `latest` are conveniences for trying ClanStats out;
+  them; a beta adds only its version (`1.2.3-beta.1`). `preview` and `latest` are conveniences for trying ClanStats out;
   deployments always reference a version or a digest, never a moving tag. Production runs exactly the image that was tested on staging.
 - Images run as non-root users on minimal Alpine-based runtimes and define
   health checks (backend readiness on the management port, frontend
@@ -315,7 +315,7 @@ promotes exactly the images tested on staging to production.
   that succeeded on staging), backs up the database, starts the images with
   Docker Compose, waits for the health checks, runs a smoke test and reports
   the result to the deployment. A failed deployment restores the previous
-  images. Only the repository owner deploys to production; a release deploys
+  images. Only the repository owner deploys to production; a stable release deploys
   it without a further approval.
 - Everything specific to a particular installation (host addresses, network
   access, credentials, monitoring and backup locations) is configured through
@@ -824,3 +824,11 @@ promotes exactly the images tested on staging to production.
   starts before the first snapshot can still be recomputed when nothing in it
   is older. It also protects statistics that were never derived from stored
   snapshots, such as imported history.
+- **Decision (2026-12-23): Releases approve their size, betas stay off
+  production.** The version follows from the commit titles, so a mistyped title
+  could publish an unintended major version that immutable tags make permanent.
+  The Release workflow therefore refuses a major release unless it is switched
+  on, and a minor one if it is switched off. Betas are GitHub pre-releases of
+  `main` commits, numbered by the workflow instead of a semantic-release
+  pre-release branch, because there is only `main`. They are not deployed:
+  staging already runs every `main` commit, and production runs stable versions.
