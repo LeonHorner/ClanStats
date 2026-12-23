@@ -32,8 +32,9 @@ function releaseVersion({ nextRelease, env, cwd }) {
   if (env.CHANNEL !== 'beta') {
     return nextRelease.version;
   }
+  // The absolute path (of the GitHub runner) keeps another git on PATH from running instead.
   const tags = (...filter) =>
-    execFileSync('git', ['tag', '--list', ...filter, 'v*'], { cwd, encoding: 'utf8' }).split('\n');
+    execFileSync('/usr/bin/git', ['tag', '--list', ...filter, 'v*'], { cwd, encoding: 'utf8' }).split('\n');
   return betaVersion(nextRelease.version, tags(), tags('--points-at', 'HEAD'));
 }
 
