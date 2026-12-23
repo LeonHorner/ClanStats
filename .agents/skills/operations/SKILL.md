@@ -31,7 +31,7 @@ the installation's private configuration.
 | Task | How |
 |---|---|
 | Deploy the newest `main` commit to staging | Happens after CI on `main` (with `CLANSTATS_STAGING_DEPLOYMENTS=true`); by hand: Actions → Deploy → `staging`, version empty |
-| Release to production | Actions → Release (creates the version and deploys it to production with `CLANSTATS_PRODUCTION_DEPLOYMENTS=true`) |
+| Release to production | Actions → Release with channel `stable` (creates the version and deploys it to production with `CLANSTATS_PRODUCTION_DEPLOYMENTS=true`) |
 | Roll back production | Actions → Deploy → `production` with an earlier version; it must have run on staging |
 | See what runs where | Repository → Environments, or the deployments of a commit |
 | Verify an environment | The deployment status (the agent's smoke test), the monitoring dashboard and its alerts (`deploy/monitoring/`) |

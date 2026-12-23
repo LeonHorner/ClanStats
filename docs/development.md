@@ -220,7 +220,7 @@ published while it is missing; see the [templates](legal/README.md)).
 
 CI publishes the images of every `main` commit to the GitHub Container
 Registry (`ghcr.io/<owner>/clanstats-backend:sha-<commit>`, and `preview` for the
-newest commit); a release adds the version tag and `latest`. Deployments use a
+newest commit); a release adds the version tag and, unless it is a beta, `latest`. Deployments use a
 version or digest, never a moving tag. See [releasing](releasing.md).
 
 ## Database migrations
@@ -238,7 +238,7 @@ backend. See the [db-migration skill](../.agents/skills/db-migration/SKILL.md).
 See [contributing](../CONTRIBUTING.md). CI runs backend unit tests with static
 analysis, backend integration tests, backend mutation tests (report only), the frontend API type check, lint, format, test and build, frontend mutation tests (report only)
 steps, a secret scan of the full history, a check of the generated Claude Code
-skill pointers and, for pull requests, a dependency review and an API contract
+skill pointers, the tests of the release tools and, for pull requests, a dependency review and an API contract
 compatibility check; the single `ci` check summarizes them.
 
 ## Repository settings
@@ -289,7 +289,7 @@ Automatic deployments start once the hosts exist, with two repository variables
 | Variable | Value | Effect |
 |---|---|---|
 | `CLANSTATS_STAGING_DEPLOYMENTS` | `true` | Every `main` commit is deployed to staging after CI published its images |
-| `CLANSTATS_PRODUCTION_DEPLOYMENTS` | `true` | Every release is deployed to production |
+| `CLANSTATS_PRODUCTION_DEPLOYMENTS` | `true` | Every stable release is deployed to production |
 
 Without them, CI and releases work as before and nothing waits for a host.
 

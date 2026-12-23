@@ -265,6 +265,20 @@ jobs:
       - name: Check Claude Code skill pointers
         run: node tools/sync-claude-skills.mjs --check
 
+  release-tools:
+    # Approval of minor and major releases and beta numbering (release.yml).
+    name: Release tools
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: Run the tests
+        run: npm test --prefix tools/release
+
   dependency-review:
     # Blocks new vulnerable or AGPL-incompatible dependencies. Pull requests only.
     name: Dependency review
@@ -440,9 +454,9 @@ jobs:
           # The report names files relative to frontend/; the analysis runs from the repository root.
           sed -i 's#^SF:src/#SF:frontend/src/#' coverage/frontend/lcov.info
       - name: Name the version
-        # New code is everything since the latest release ("Previous version" in SonarQube Cloud).
+        # New code is everything since the latest stable release ("Previous version" in SonarQube Cloud).
         run: |
-          version="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo v0.0.0)"
+          version="$(git describe --tags --abbrev=0 --match 'v*' --exclude 'v*-*' 2>/dev/null || echo v0.0.0)"
           echo "SONAR_PROJECT_VERSION=${version#v}" >> "$GITHUB_ENV"
       - name: Analyse
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
@@ -474,6 +488,7 @@ jobs:
       - provisioning
       - monitoring
       - agent-skills
+      - release-tools
       - dependency-review
       - api-contract
       - sonarqube
