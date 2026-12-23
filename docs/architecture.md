@@ -832,3 +832,12 @@ promotes exactly the images tested on staging to production.
   `main` commits, numbered by the workflow instead of a semantic-release
   pre-release branch, because there is only `main`. They are not deployed:
   staging already runs every `main` commit, and production runs stable versions.
+- **Decision (2026-12-23): Coolify as an alternative to a host of its own.** An
+  installation may share a server that is already managed with Coolify. The
+  deployment rules stay in one agent; for Coolify only the steps on the host
+  differ and go through its API, so the agent needs no access to Docker.
+  Coolify's own deployment on push was rejected because it does not check that
+  production runs only images tested on staging and makes no backup first. The
+  database is a Coolify resource, because Coolify only backs up databases it
+  manages. Its proxy replaces the internal router. The price is a short
+  interruption per deployment and backups without a WAL archive.

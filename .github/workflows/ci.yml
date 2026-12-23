@@ -190,6 +190,11 @@ jobs:
           persist-credentials: false
       - name: Unit tests
         run: python3 -m unittest discover -s deploy/agent -v
+      - name: Build the image for Coolify and run the tests in it
+        run: |
+          docker build -t clanstats-agent:ci deploy/agent
+          docker run --rm -v "${PWD}/deploy/agent:/tests:ro" clanstats-agent:ci \
+            sh -c 'cd /app && python3 -c "import clanstats_deploy_coolify" && python3 -m unittest discover -s /tests'
 
   backups:
     # Backs up a database run by deploy/compose.yaml, loses the host and restores it from the

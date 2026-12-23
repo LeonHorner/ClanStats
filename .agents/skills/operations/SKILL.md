@@ -37,7 +37,7 @@ the installation's private configuration.
 | Verify an environment | The deployment status (the agent's smoke test), the monitoring dashboard and its alerts (`deploy/monitoring/`) |
 | Back up | Automatic: WAL archive, daily base backup and hourly off-site copy (`clanstats-backup`), plus a dump before every deployment; on demand: `deploy/backup/pull-backup.sh` |
 | Restore a backup | `clanstats-backup restore [snapshot]` on the host ([operations](../../../docs/operations.md#restoring)); the restored database needs the application version that wrote it or a newer one |
-| Set up or change a host | Run the [provisioning playbook](../../../deploy/provisioning/README.md) with the installation's inventory; it can be run again at any time |
+| Set up or change a host | Run the [provisioning playbook](../../../deploy/provisioning/README.md) with the installation's inventory; it can be run again at any time. Never on a server managed with Coolify: see [deploy/coolify](../../../deploy/coolify/README.md) |
 | Remove a player's data | [operations docs](../../../docs/operations.md#removing-a-players-data) |
 
 ## Rules

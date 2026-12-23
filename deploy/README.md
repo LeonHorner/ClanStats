@@ -12,6 +12,7 @@ and [operations](../docs/operations.md#deploying).
 | [router/nginx.conf](router/nginx.conf) | Routes `/api/` to the backend and everything else to the frontend |
 | [clanstats.env.example](clanstats.env.example) | Settings and runtime secrets of an environment |
 | [agent/](agent) | Pull-based deployment agent with its unit tests and end-to-end test |
+| [coolify/](coolify/README.md) | The same environment on a server managed with Coolify, without a host of its own |
 | [provisioning/](provisioning/README.md) | Ansible playbook that sets up a host |
 | [backup/](backup/clanstats-backup) | Backups (WAL archive, base backups, off-site copy with restic), restore and a backup on demand; see [operations](../docs/operations.md#backups) |
 | [monitoring/](monitoring/README.md) | Prometheus alert rules and a Grafana dashboard |
