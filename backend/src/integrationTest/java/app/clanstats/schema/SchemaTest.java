@@ -2,8 +2,8 @@ package app.clanstats.schema;
 
 import static app.clanstats.jooq.Tables.CLANS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_EVENTS;
-import static app.clanstats.jooq.Tables.CLAN_WARS;
 import static app.clanstats.jooq.Tables.PLAYERS;
+import static app.clanstats.jooq.Tables.WARS;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -61,23 +61,28 @@ abstract class SchemaTest {
                 .getId();
     }
 
-    long war(long clanId) {
-        return dsl.insertInto(CLAN_WARS)
-                .set(CLAN_WARS.CLAN_ID, clanId)
-                .set(CLAN_WARS.OPPONENT_TAG, "#2PQ0LY")
-                .set(CLAN_WARS.OPPONENT_NAME, "Opponent Clan")
-                .set(CLAN_WARS.STATE, "in_war")
-                .set(CLAN_WARS.TEAM_SIZE, 15)
-                .set(CLAN_WARS.ATTACKS_PER_MEMBER, 2)
-                .set(CLAN_WARS.PREPARATION_START_TIME, T0)
-                .set(CLAN_WARS.START_TIME, T0.plusDays(1))
-                .set(CLAN_WARS.END_TIME, T0.plusDays(2))
-                .set(CLAN_WARS.CLAN_STARS, 0)
-                .set(CLAN_WARS.CLAN_DESTRUCTION, BigDecimal.ZERO)
-                .set(CLAN_WARS.OPPONENT_STARS, 0)
-                .set(CLAN_WARS.OPPONENT_DESTRUCTION, BigDecimal.ZERO)
-                .set(CLAN_WARS.UPDATED_AT, T0)
-                .returning(CLAN_WARS.ID)
+    long war() {
+        return war("#2PQ0LY", "#8YJ2Q");
+    }
+
+    long war(String clan1, String clan2) {
+        return dsl.insertInto(WARS)
+                .set(WARS.CLAN_1_TAG, clan1)
+                .set(WARS.CLAN_1_NAME, "Example Clan")
+                .set(WARS.CLAN_2_TAG, clan2)
+                .set(WARS.CLAN_2_NAME, "Opponent Clan")
+                .set(WARS.STATE, "in_war")
+                .set(WARS.TEAM_SIZE, 15)
+                .set(WARS.ATTACKS_PER_MEMBER, 2)
+                .set(WARS.PREPARATION_START_TIME, T0)
+                .set(WARS.START_TIME, T0.plusDays(1))
+                .set(WARS.END_TIME, T0.plusDays(2))
+                .set(WARS.CLAN_1_STARS, 0)
+                .set(WARS.CLAN_1_DESTRUCTION, BigDecimal.ZERO)
+                .set(WARS.CLAN_2_STARS, 0)
+                .set(WARS.CLAN_2_DESTRUCTION, BigDecimal.ZERO)
+                .set(WARS.UPDATED_AT, T0)
+                .returning(WARS.ID)
                 .fetchSingle()
                 .getId();
     }

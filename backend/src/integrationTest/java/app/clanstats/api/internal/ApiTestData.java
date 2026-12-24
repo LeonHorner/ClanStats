@@ -9,13 +9,13 @@ import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGETS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_TARGET_TOWN_HALLS;
 import static app.clanstats.jooq.Tables.CLAN_MEMBERSHIPS;
-import static app.clanstats.jooq.Tables.CLAN_WARS;
-import static app.clanstats.jooq.Tables.CLAN_WAR_ATTACKS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_LEAGUE_GROUPS;
-import static app.clanstats.jooq.Tables.CLAN_WAR_PARTICIPANTS;
 import static app.clanstats.jooq.Tables.DONATION_GAINS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static app.clanstats.jooq.Tables.TRACKED_CLANS;
+import static app.clanstats.jooq.Tables.WARS;
+import static app.clanstats.jooq.Tables.WAR_ATTACKS;
+import static app.clanstats.jooq.Tables.WAR_PARTICIPANTS;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -73,13 +73,13 @@ final class ApiTestData {
         result(december, leader, clan, 4_000);
         result(december, former, clan, 0);
 
-        long ended = war(clan, ENDED_WAR, "ended", "win", 5, "83.500", 4, "60.000");
-        participant(ended, "clan", LEADER, "Leader Example", 16, 1);
-        participant(ended, "clan", CO_LEADER, "Co-Leader Example", 15, 2);
-        participant(ended, "opponent", "#QQ0GG", "Opponent One", 15, 1);
-        attack(ended, "clan", 1, LEADER, "#QQ0GG", 3, "100", 120);
-        attack(ended, "opponent", 2, "#QQ0GG", CO_LEADER, 2, "75", null);
-        war(clan, CURRENT_WAR, "in_war", null, 1, "20.000", 0, "0.000");
+        long ended = war(ENDED_WAR, "ended", "clan_1", 5, "83.500", 4, "60.000");
+        participant(ended, CLAN, LEADER, "Leader Example", 16, 1);
+        participant(ended, CLAN, CO_LEADER, "Co-Leader Example", 15, 2);
+        participant(ended, OTHER_CLAN, "#QQ0GG", "Opponent One", 15, 1);
+        attack(ended, CLAN, 1, LEADER, "#QQ0GG", 3, "100", 120);
+        attack(ended, OTHER_CLAN, 2, "#QQ0GG", CO_LEADER, 2, "75", null);
+        war(CURRENT_WAR, "in_war", null, 1, "20.000", 0, "0.000");
     }
 
     /** Adds a clan that was tracked until its tracking was switched off. */
@@ -269,86 +269,84 @@ final class ApiTestData {
                 .where(CLANS.TAG.eq(CLAN))
                 .fetchSingle()
                 .value1();
-        long group = dsl.insertInto(CLAN_WAR_LEAGUE_GROUPS)
+        dsl.insertInto(CLAN_WAR_LEAGUE_GROUPS)
                 .set(CLAN_WAR_LEAGUE_GROUPS.CLAN_ID, clan)
                 .set(CLAN_WAR_LEAGUE_GROUPS.SEASON, "2026-11")
                 .set(CLAN_WAR_LEAGUE_GROUPS.STATE, "ended")
                 .set(CLAN_WAR_LEAGUE_GROUPS.UPDATED_AT, utc(UPDATED))
-                .returning()
-                .fetchSingle()
-                .getId();
-        long war = war(clan, LEAGUE_WAR, "ended", "win", 3, "50.5", 2, "40");
-        dsl.update(CLAN_WARS)
-                .set(CLAN_WARS.ATTACKS_PER_MEMBER, 1)
-                .set(CLAN_WARS.LEAGUE_GROUP_ID, group)
-                .set(CLAN_WARS.LEAGUE_ROUND, 1)
-                .set(CLAN_WARS.WAR_TAG, "#2Y0JQ8")
-                .where(CLAN_WARS.ID.eq(war))
                 .execute();
-        participant(war, "clan", LEADER, "Leader Example", 16, 1);
-        participant(war, "clan", CO_LEADER, "Co-Leader Example", 15, 2);
-        attack(war, "clan", 1, LEADER, "#QQ0GG", 3, "100", 95);
+        long war = war(LEAGUE_WAR, "ended", "clan_1", 3, "50.5", 2, "40");
+        dsl.update(WARS)
+                .set(WARS.ATTACKS_PER_MEMBER, 1)
+                .set(WARS.LEAGUE_SEASON, "2026-11")
+                .set(WARS.LEAGUE_ROUND, 1)
+                .set(WARS.WAR_TAG, "#2Y0JQ8")
+                .where(WARS.ID.eq(war))
+                .execute();
+        participant(war, CLAN, LEADER, "Leader Example", 16, 1);
+        participant(war, CLAN, CO_LEADER, "Co-Leader Example", 15, 2);
+        attack(war, CLAN, 1, LEADER, "#QQ0GG", 3, "100", 95);
     }
 
     private long war(
-            long clan,
             Instant preparation,
             String state,
-            @Nullable String result,
+            @Nullable String winner,
             int stars,
             String destruction,
             int opponentStars,
             String opponentDestruction) {
-        return dsl.insertInto(CLAN_WARS)
-                .set(CLAN_WARS.CLAN_ID, clan)
-                .set(CLAN_WARS.OPPONENT_TAG, OTHER_CLAN)
-                .set(CLAN_WARS.OPPONENT_NAME, "Other Clan")
-                .set(CLAN_WARS.STATE, state)
-                .set(CLAN_WARS.TEAM_SIZE, 15)
-                .set(CLAN_WARS.ATTACKS_PER_MEMBER, 2)
-                .set(CLAN_WARS.PREPARATION_START_TIME, utc(preparation))
-                .set(CLAN_WARS.START_TIME, utc(preparation.plusSeconds(86_400)))
-                .set(CLAN_WARS.END_TIME, utc(preparation.plusSeconds(2 * 86_400)))
-                .set(CLAN_WARS.CLAN_STARS, stars)
-                .set(CLAN_WARS.CLAN_DESTRUCTION, new BigDecimal(destruction))
-                .set(CLAN_WARS.OPPONENT_STARS, opponentStars)
-                .set(CLAN_WARS.OPPONENT_DESTRUCTION, new BigDecimal(opponentDestruction))
-                .set(CLAN_WARS.RESULT, result)
-                .set(CLAN_WARS.UPDATED_AT, utc(UPDATED))
+        return dsl.insertInto(WARS)
+                .set(WARS.CLAN_1_TAG, CLAN)
+                .set(WARS.CLAN_1_NAME, "Example Clan at the time")
+                .set(WARS.CLAN_2_TAG, OTHER_CLAN)
+                .set(WARS.CLAN_2_NAME, "Other Clan")
+                .set(WARS.STATE, state)
+                .set(WARS.TEAM_SIZE, 15)
+                .set(WARS.ATTACKS_PER_MEMBER, 2)
+                .set(WARS.PREPARATION_START_TIME, utc(preparation))
+                .set(WARS.START_TIME, utc(preparation.plusSeconds(86_400)))
+                .set(WARS.END_TIME, utc(preparation.plusSeconds(2 * 86_400)))
+                .set(WARS.CLAN_1_STARS, stars)
+                .set(WARS.CLAN_1_DESTRUCTION, new BigDecimal(destruction))
+                .set(WARS.CLAN_2_STARS, opponentStars)
+                .set(WARS.CLAN_2_DESTRUCTION, new BigDecimal(opponentDestruction))
+                .set(WARS.WINNER, winner)
+                .set(WARS.UPDATED_AT, utc(UPDATED))
                 .returning()
                 .fetchSingle()
                 .getId();
     }
 
-    private void participant(long war, String side, String tag, String name, int townHall, int position) {
-        dsl.insertInto(CLAN_WAR_PARTICIPANTS)
-                .set(CLAN_WAR_PARTICIPANTS.WAR_ID, war)
-                .set(CLAN_WAR_PARTICIPANTS.SIDE, side)
-                .set(CLAN_WAR_PARTICIPANTS.PLAYER_TAG, tag)
-                .set(CLAN_WAR_PARTICIPANTS.PLAYER_NAME, name)
-                .set(CLAN_WAR_PARTICIPANTS.TOWN_HALL_LEVEL, townHall)
-                .set(CLAN_WAR_PARTICIPANTS.MAP_POSITION, position)
+    private void participant(long war, String clan, String tag, String name, int townHall, int position) {
+        dsl.insertInto(WAR_PARTICIPANTS)
+                .set(WAR_PARTICIPANTS.WAR_ID, war)
+                .set(WAR_PARTICIPANTS.CLAN_TAG, clan)
+                .set(WAR_PARTICIPANTS.PLAYER_TAG, tag)
+                .set(WAR_PARTICIPANTS.PLAYER_NAME, name)
+                .set(WAR_PARTICIPANTS.TOWN_HALL_LEVEL, townHall)
+                .set(WAR_PARTICIPANTS.MAP_POSITION, position)
                 .execute();
     }
 
     private void attack(
             long war,
-            String side,
+            String clan,
             int order,
             String attacker,
             String defender,
             int stars,
             String destruction,
             @Nullable Integer duration) {
-        dsl.insertInto(CLAN_WAR_ATTACKS)
-                .set(CLAN_WAR_ATTACKS.WAR_ID, war)
-                .set(CLAN_WAR_ATTACKS.SIDE, side)
-                .set(CLAN_WAR_ATTACKS.ATTACK_ORDER, order)
-                .set(CLAN_WAR_ATTACKS.ATTACKER_TAG, attacker)
-                .set(CLAN_WAR_ATTACKS.DEFENDER_TAG, defender)
-                .set(CLAN_WAR_ATTACKS.STARS, stars)
-                .set(CLAN_WAR_ATTACKS.DESTRUCTION_PERCENTAGE, new BigDecimal(destruction))
-                .set(CLAN_WAR_ATTACKS.DURATION_SECONDS, duration)
+        dsl.insertInto(WAR_ATTACKS)
+                .set(WAR_ATTACKS.WAR_ID, war)
+                .set(WAR_ATTACKS.CLAN_TAG, clan)
+                .set(WAR_ATTACKS.ATTACK_ORDER, order)
+                .set(WAR_ATTACKS.ATTACKER_TAG, attacker)
+                .set(WAR_ATTACKS.DEFENDER_TAG, defender)
+                .set(WAR_ATTACKS.STARS, stars)
+                .set(WAR_ATTACKS.DESTRUCTION_PERCENTAGE, new BigDecimal(destruction))
+                .set(WAR_ATTACKS.DURATION_SECONDS, duration)
                 .execute();
     }
 

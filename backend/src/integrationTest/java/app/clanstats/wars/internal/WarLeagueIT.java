@@ -1,8 +1,8 @@
 package app.clanstats.wars.internal;
 
-import static app.clanstats.jooq.Tables.CLAN_WARS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_LEAGUE_GROUPS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_LEAGUE_ROUNDS;
+import static app.clanstats.jooq.Tables.WARS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
@@ -111,14 +111,9 @@ class WarLeagueIT {
     }
 
     private List<Record> wars() {
-        return List.copyOf(dsl.select(
-                        CLAN_WARS.LEAGUE_ROUND,
-                        CLAN_WARS.WAR_TAG,
-                        CLAN_WARS.STATE,
-                        CLAN_WARS.RESULT,
-                        CLAN_WARS.ATTACKS_PER_MEMBER)
-                .from(CLAN_WARS)
-                .orderBy(CLAN_WARS.PREPARATION_START_TIME)
+        return List.copyOf(dsl.select(WARS.LEAGUE_ROUND, WARS.WAR_TAG, WARS.STATE, WARS.WINNER, WARS.ATTACKS_PER_MEMBER)
+                .from(WARS)
+                .orderBy(WARS.PREPARATION_START_TIME)
                 .fetch());
     }
 
@@ -132,7 +127,7 @@ class WarLeagueIT {
         observeGroup(preparation(7).plus(Duration.ofDays(2)), group("ended", 7));
 
         assertThat(wars())
-                .extracting(r -> r.get(CLAN_WARS.LEAGUE_ROUND), r -> r.get(CLAN_WARS.WAR_TAG))
+                .extracting(r -> r.get(WARS.LEAGUE_ROUND), r -> r.get(WARS.WAR_TAG))
                 .containsExactly(
                         tuple(1, ownWar(1).value()),
                         tuple(2, ownWar(2).value()),
@@ -142,11 +137,8 @@ class WarLeagueIT {
                         tuple(6, ownWar(6).value()),
                         tuple(7, ownWar(7).value()));
         assertThat(wars())
-                .extracting(
-                        r -> r.get(CLAN_WARS.STATE),
-                        r -> r.get(CLAN_WARS.RESULT),
-                        r -> r.get(CLAN_WARS.ATTACKS_PER_MEMBER))
-                .containsOnly(tuple("ended", "win", 1));
+                .extracting(r -> r.get(WARS.STATE), r -> r.get(WARS.WINNER), r -> r.get(WARS.ATTACKS_PER_MEMBER))
+                .containsOnly(tuple("ended", "clan_1", 1));
         assertThat(queries.leagueSeasons(CLAN))
                 .containsExactly(new LeagueSeasonView(SEASON, "ended", 7, 7, 0, 0, 21, 7, 7));
     }
@@ -204,7 +196,7 @@ class WarLeagueIT {
         observeWar(preparation(1), ownWar(1), war(1, "preparation"));
 
         assertThat(wars())
-                .extracting(r -> r.get(CLAN_WARS.LEAGUE_ROUND), r -> r.get(CLAN_WARS.STATE))
+                .extracting(r -> r.get(WARS.LEAGUE_ROUND), r -> r.get(WARS.STATE))
                 .containsExactly(tuple(1, "preparation"));
         assertThat(queries.leagueSeasons(CLAN))
                 .containsExactly(new LeagueSeasonView(SEASON, "preparation", 1, 0, 0, 0, 3, 1, 0));
@@ -255,7 +247,7 @@ class WarLeagueIT {
                 snapshotIds++, CLAN, preparation(5), Fixtures.read("currentwar-preparation.json")));
 
         assertThat(wars())
-                .extracting(r -> r.get(CLAN_WARS.LEAGUE_ROUND), r -> r.get(CLAN_WARS.STATE))
+                .extracting(r -> r.get(WARS.LEAGUE_ROUND), r -> r.get(WARS.STATE))
                 .containsExactly(tuple(1, "in_war"), tuple(null, "preparation"));
     }
 
@@ -271,13 +263,27 @@ class WarLeagueIT {
             observeWar(at, ownWar(round), war(round, "warEnded"));
         }
         var processed = wars();
-        dsl.update(CLAN_WARS)
-                .set(CLAN_WARS.STATE, "in_war")
-                .setNull(CLAN_WARS.RESULT)
-                .execute();
+        dsl.update(WARS).set(WARS.STATE, "in_war").setNull(WARS.WINNER).execute();
 
         processor.recompute(FIRST_PREPARATION, preparation(3));
 
         assertThat(wars()).isEqualTo(processed).hasSize(2);
+    }
+
+    @Test
+    void leagueWarOfTwoTrackedClans_isStoredOnceAndCountsForBoth() {
+        observeGroup(preparation(1), group("inWar", 1));
+        processor.process(
+                new LeagueGroupSnapshotStored(snapshotIds++, new Tag("#QQ0GG"), preparation(1), group("inWar", 1)));
+
+        observeWar(preparation(3), ownWar(1), war(1, "warEnded"));
+
+        assertThat(wars()).extracting(r -> r.get(WARS.LEAGUE_ROUND)).containsExactly(1);
+        assertThat(queries.leagueSeasons(CLAN))
+                .extracting(LeagueSeasonView::wins, LeagueSeasonView::losses)
+                .containsExactly(tuple(1, 0));
+        assertThat(queries.leagueSeasons(new Tag("#QQ0GG")))
+                .extracting(LeagueSeasonView::wins, LeagueSeasonView::losses)
+                .containsExactly(tuple(0, 1));
     }
 }

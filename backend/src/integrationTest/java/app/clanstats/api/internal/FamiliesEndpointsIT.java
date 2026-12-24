@@ -86,17 +86,18 @@ class FamiliesEndpointsIT {
         history.extractingPath("$.clanGames[1].totalPoints").isEqualTo(12_500);
     }
 
+    /** Both clans of the seeded wars belong to the family, so each war is a win and a loss for it. */
     @Test
-    void history_countsTheEndedWarsPerMonth() {
+    void history_countsTheEndedWarsOfEachClanPerMonth() {
         var history = assertThat(mvc.get().uri("/api/v1/families/{id}/history", "example-family"))
                 .hasStatusOk()
                 .bodyJson();
 
         history.extractingPath("$.wars").asArray().hasSize(12);
         history.extractingPath("$.wars[0]")
-                .isEqualTo(java.util.Map.of("month", "2026-12", "wars", 1, "wins", 1, "losses", 0, "ties", 0));
+                .isEqualTo(java.util.Map.of("month", "2026-12", "wars", 2, "wins", 1, "losses", 1, "ties", 0));
         history.extractingPath("$.wars[1]")
-                .isEqualTo(java.util.Map.of("month", "2026-11", "wars", 1, "wins", 1, "losses", 0, "ties", 0));
+                .isEqualTo(java.util.Map.of("month", "2026-11", "wars", 2, "wins", 1, "losses", 1, "ties", 0));
     }
 
     @Test

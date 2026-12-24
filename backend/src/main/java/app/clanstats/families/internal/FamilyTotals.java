@@ -55,7 +55,10 @@ final class FamilyTotals {
                 .toList();
     }
 
-    /** Ended wars of all clans counted per month of their preparation start, for the given months. */
+    /**
+     * Ended wars of all clans counted per month of their preparation start, for the given months. A war
+     * between two clans of the family counts for each of them, as a win and a loss.
+     */
     static List<WarMonthView> wars(Collection<WarView> wars, List<YearMonth> months) {
         Map<YearMonth, int[]> counts = new LinkedHashMap<>();
         months.forEach(month -> counts.put(month, new int[4]));
