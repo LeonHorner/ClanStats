@@ -104,10 +104,11 @@ skill with the result.
   summary in the war log. Fetch every war after `endTime` and retry until the
   `warEnded` state has been stored.
 - A war is identified by both clan tags and its `preparationStartTime`.
-- Implementation: `wars.internal.WarSnapshot` reads a response from the
-  tracked clan's perspective (sides are swapped if the clan is the
-  `opponent`); `WarResult` compares stars, then destruction. A war whose end
-  was missed is stored as ended with an unknown result.
+- Implementation: `wars.internal.WarSnapshot` reads a response independent of
+  the clan it was fetched for (the smaller tag is clan 1), so each war is
+  stored once; `JooqWarQueries` derives a clan's perspective from its tag.
+  `WarWinner` compares stars, then destruction. A war whose end was missed is
+  stored as ended with an unknown winner.
 
 ## Clan War League
 

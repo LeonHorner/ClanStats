@@ -1,6 +1,7 @@
 package app.clanstats.wars.internal;
 
 import app.clanstats.clans.ClanDirectory;
+import app.clanstats.coc.Tag;
 import app.clanstats.coc.WarState;
 import app.clanstats.collector.CurrentWarSnapshotStored;
 import app.clanstats.collector.IncompleteSnapshotsException;
@@ -50,7 +51,7 @@ class WarProcessor {
     public void process(CurrentWarSnapshotStored snapshot) {
         Optional<JsonNode> body = read(snapshot.snapshotId(), snapshot.payload());
         body.flatMap(war -> WarSnapshot.parse(war, snapshot.clanTag()))
-                .ifPresent(war -> store(war, snapshot.snapshotId(), snapshot.fetchedAt(), null));
+                .ifPresent(war -> store(war, snapshot.clanTag(), snapshot.snapshotId(), snapshot.fetchedAt(), null));
     }
 
     /** Stores a tracked clan's league group with the war tags of its rounds. */
@@ -75,8 +76,8 @@ class WarProcessor {
     }
 
     /**
-     * Stores a league war for each tracked clan whose stored group lists its war tag and that takes
-     * part in it. A war fetched before its group was stored is skipped; its next fetch stores it.
+     * Stores a league war if a tracked clan whose stored group lists its war tag takes part in it. A
+     * war fetched before its group was stored is skipped; its next fetch stores it.
      */
     @Transactional
     public void process(LeagueWarSnapshotStored snapshot) {
@@ -88,42 +89,48 @@ class WarProcessor {
             WarSnapshot.parseLeague(body.get(), round.clanTag())
                     .ifPresent(war -> store(
                             war,
+                            round.clanTag(),
                             snapshot.snapshotId(),
                             snapshot.fetchedAt(),
-                            new WarRepository.LeagueRound(round.groupId(), round.round(), snapshot.warTag())));
+                            new WarRepository.LeagueRound(round.season(), round.round(), snapshot.warTag())));
         }
     }
 
+    /** Stores a war that was observed for the tracked clan {@code observer}. */
     private void store(
-            WarSnapshot war, long snapshotId, Instant fetchedAt, WarRepository.@Nullable LeagueRound league) {
-        long clanId =
-                directory.clanId(war.clan().tag(), war.clan().name(), war.clan().badgeUrl(), fetchedAt);
+            WarSnapshot war,
+            Tag observer,
+            long snapshotId,
+            Instant fetchedAt,
+            WarRepository.@Nullable LeagueRound league) {
+        WarSnapshot.Team clan = war.team(observer);
+        directory.clanId(clan.tag(), clan.name(), clan.badgeUrl(), fetchedAt);
         if (repository
-                .updatedAt(clanId, war.preparationStartTime())
+                .lockAndGetUpdatedAt(war)
                 .filter(stored -> stored.isAfter(fetchedAt))
                 .isPresent()) {
             log.debug("Ignoring war snapshot {} older than the stored war", snapshotId);
             return;
         }
-        WarResult result = war.state() == WarState.ENDED
-                ? WarResult.of(
-                        war.clan().stars(),
-                        war.opponent().stars(),
-                        war.clan().destruction(),
-                        war.opponent().destruction())
+        WarWinner winner = war.state() == WarState.ENDED
+                ? WarWinner.of(
+                        war.clan1().stars(),
+                        war.clan2().stars(),
+                        war.clan1().destruction(),
+                        war.clan2().destruction())
                 : null;
         if (league == null) {
-            int missed = repository.endMissedWars(clanId, war.preparationStartTime());
+            int missed = repository.endMissedWars(observer, war.preparationStartTime());
             if (missed > 0) {
                 log.warn(
                         "The end of {} earlier war(s) of {} was not observed; their result is unknown",
                         missed,
-                        war.clan().tag());
+                        observer);
             }
         }
-        long warId = repository.upsertWar(clanId, war, result, fetchedAt, league);
-        repository.upsertParticipants(warId, Side.CLAN, war.clan());
-        repository.upsertParticipants(warId, Side.OPPONENT, war.opponent());
+        long warId = repository.upsertWar(war, winner, fetchedAt, league);
+        repository.upsertParticipants(warId, war.clan1());
+        repository.upsertParticipants(warId, war.clan2());
         repository.upsertAttacks(warId, war.attacks());
     }
 

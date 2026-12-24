@@ -209,9 +209,10 @@ owning module's public interface or events.
 | `clangames` | `clan_games_target_town_halls` | Target points by Town Hall level |
 | `donations` | `donation_counters` | Latest donation counters of each member of a clan, to compute the next gain |
 | `donations` | `donation_gains` | Troops donated and received by a member between two snapshots of a clan |
-| `wars` | `clan_wars` | Regular wars from the perspective of a tracked clan, with the opponent inline |
-| `wars` | `clan_war_participants` | Members of both sides with town hall level and map position |
-| `wars` | `clan_war_attacks` | Attacks of both sides with stars, destruction, order and duration |
+| `wars` | `wars` | Every war once, with both clans side by side (the smaller tag is clan 1), the winner and, for league wars, season and round |
+| `wars` | `war_participants` | Members of both clans with town hall level and map position |
+| `wars` | `war_attacks` | Attacks of both clans with stars, destruction, order and duration |
+| `wars` | `clan_wars`, `clan_war_participants`, `clan_war_attacks` | Replaced by the tables above and no longer written; kept for the previous version until a later release drops them |
 | – | `event_publication` | Spring Modulith event publication registry |
 
 - Tags use the `coc_tag` domain, which only accepts the normalized form
@@ -431,11 +432,20 @@ promotes exactly the images tested on staging to production.
   queryable with SQL, which helps when recomputing statistics or investigating
   data issues. Player responses, the bulk of the data, are large enough to be
   compressed.
-- **Decision (2026-12-13): Wars are stored per tracked clan.** A war between
-  two tracked clans is stored once for each side. Each row is complete for the
-  clan it belongs to, and the rare duplicate is cheaper than linking both
-  sides. Opponent clans and players are stored inline with tags, because they
-  are usually not tracked.
+- **Decision (2026-12-13, replaced on 2026-12-24): Wars are stored per tracked
+  clan.** A war between two tracked clans is stored once for each side. Each
+  row is complete for the clan it belongs to, and the rare duplicate is
+  cheaper than linking both sides. Opponent clans and players are stored
+  inline with tags, because they are usually not tracked.
+- **Decision (2026-12-24): Wars are stored once, independent of the observing
+  clan.** Storing a war for each tracked clan duplicated wars between two
+  tracked clans, more often the more clans are tracked, and statistics over
+  all clans had to avoid counting them twice. `wars` holds both clans side by
+  side; the smaller tag is clan 1, so that snapshots of either clan update the
+  same row. Members and attacks carry the tag of their clan. The perspective
+  of a clan (own side, opponent, win or loss) is derived from its tag when
+  reading, in one place (`JooqWarQueries`), and the HTTP API is unchanged. A
+  known clan that is not tracked also shows its wars against tracked clans.
 - **Decision (2026-12-13): Enumerations as text with check constraints.**
   Readable in SQL and easier to extend than PostgreSQL enum types: a new value
   only replaces a check constraint.

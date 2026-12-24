@@ -20,7 +20,7 @@ application only works against a schema that Flyway migrations produced.
 
 ## Schema conventions
 
-- `snake_case` names; tables in plural (`players`, `clan_wars`).
+- `snake_case` names; tables in plural (`players`, `wars`).
 - Every table has a primary key. Every foreign key has an index.
 - Name constraints and indexes explicitly and readably:
   `pk_players`, `fk_war_attacks_war`, `uq_players_tag`, `ix_war_attacks_attacker`.

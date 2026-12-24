@@ -1,8 +1,8 @@
 package app.clanstats.schema;
 
-import static app.clanstats.jooq.Tables.CLAN_WARS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_LEAGUE_GROUPS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_LEAGUE_ROUNDS;
+import static app.clanstats.jooq.Tables.WARS;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -30,12 +30,12 @@ class ClanWarLeagueSchemaIT extends SchemaTest {
                 .execute();
     }
 
-    private void league(long war, @Nullable Long groupId, @Nullable Integer round, @Nullable String warTag) {
-        dsl.update(CLAN_WARS)
-                .set(CLAN_WARS.LEAGUE_GROUP_ID, groupId)
-                .set(CLAN_WARS.LEAGUE_ROUND, round)
-                .set(CLAN_WARS.WAR_TAG, warTag)
-                .where(CLAN_WARS.ID.eq(war))
+    private void league(long war, @Nullable String season, @Nullable Integer round, @Nullable String warTag) {
+        dsl.update(WARS)
+                .set(WARS.LEAGUE_SEASON, season)
+                .set(WARS.LEAGUE_ROUND, round)
+                .set(WARS.WAR_TAG, warTag)
+                .where(WARS.ID.eq(war))
                 .execute();
     }
 
@@ -87,27 +87,37 @@ class ClanWarLeagueSchemaIT extends SchemaTest {
     }
 
     @Test
-    void leagueWar_withGroupRoundAndWarTag_isAccepted() {
-        long clan = clan("#2PQ0LY");
-        long group = group(clan, "2026-12", "in_war");
-        long war = war(clan);
+    void leagueWar_withSeasonRoundAndWarTag_isAccepted() {
+        long war = war();
 
-        assertAccepted(() -> league(war, group, 1, "#2Y0JQ8"));
+        assertAccepted(() -> league(war, "2026-12", 1, "#2Y0JQ8"));
     }
 
     @Test
     void leagueWar_withoutWarTag_isRejected() {
-        long clan = clan("#2PQ0LY");
-        long group = group(clan, "2026-12", "in_war");
-        long war = war(clan);
+        long war = war();
 
-        assertRejectedBy("ck_clan_wars_league_fields", () -> league(war, group, 1, null));
+        assertRejectedBy("ck_wars_league_fields", () -> league(war, "2026-12", 1, null));
+    }
+
+    @Test
+    void leagueWar_withoutAMonthAsSeason_isRejected() {
+        long war = war();
+
+        assertRejectedBy("ck_wars_league_season", () -> league(war, "2026-13", 1, "#2Y0JQ8"));
+    }
+
+    @Test
+    void leagueWar_inRoundZero_isRejected() {
+        long war = war();
+
+        assertRejectedBy("ck_wars_league_round", () -> league(war, "2026-12", 0, "#2Y0JQ8"));
     }
 
     @Test
     void regularWar_withARound_isRejected() {
-        long war = war(clan("#2PQ0LY"));
+        long war = war();
 
-        assertRejectedBy("ck_clan_wars_league_fields", () -> league(war, null, 1, null));
+        assertRejectedBy("ck_wars_league_fields", () -> league(war, null, 1, null));
     }
 }

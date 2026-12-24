@@ -6,6 +6,8 @@ import static app.clanstats.jooq.Tables.CLAN_WAR_ATTACKS;
 import static app.clanstats.jooq.Tables.CLAN_WAR_PARTICIPANTS;
 import static app.clanstats.jooq.Tables.DONATION_COUNTERS;
 import static app.clanstats.jooq.Tables.PLAYERS;
+import static app.clanstats.jooq.Tables.WAR_ATTACKS;
+import static app.clanstats.jooq.Tables.WAR_PARTICIPANTS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
@@ -72,13 +74,11 @@ class PlayerExclusionIT {
     void exclusion_deletesTheWarParticipantAndTheirAttacks() {
         publish(new PlayerExcluded(ATTACKER));
 
-        assertThat(dsl.select(CLAN_WAR_PARTICIPANTS.PLAYER_TAG)
-                        .from(CLAN_WAR_PARTICIPANTS)
-                        .fetch(CLAN_WAR_PARTICIPANTS.PLAYER_TAG))
+        assertThat(dsl.select(WAR_PARTICIPANTS.PLAYER_TAG)
+                        .from(WAR_PARTICIPANTS)
+                        .fetch(WAR_PARTICIPANTS.PLAYER_TAG))
                 .containsExactlyInAnyOrder("#9CUV", "#QQ0GG", "#RRJJ");
-        assertThat(dsl.select(CLAN_WAR_ATTACKS.ATTACKER_TAG)
-                        .from(CLAN_WAR_ATTACKS)
-                        .fetch(CLAN_WAR_ATTACKS.ATTACKER_TAG))
+        assertThat(dsl.select(WAR_ATTACKS.ATTACKER_TAG).from(WAR_ATTACKS).fetch(WAR_ATTACKS.ATTACKER_TAG))
                 .containsExactly("#RRJJ");
     }
 
@@ -86,9 +86,9 @@ class PlayerExclusionIT {
     void exclusion_keepsAttacksAgainstThePlayerWithoutNamingThem() {
         publish(new PlayerExcluded(DEFENDER));
 
-        assertThat(dsl.select(CLAN_WAR_ATTACKS.ATTACKER_TAG, CLAN_WAR_ATTACKS.DEFENDER_TAG, CLAN_WAR_ATTACKS.STARS)
-                        .from(CLAN_WAR_ATTACKS)
-                        .orderBy(CLAN_WAR_ATTACKS.ATTACK_ORDER)
+        assertThat(dsl.select(WAR_ATTACKS.ATTACKER_TAG, WAR_ATTACKS.DEFENDER_TAG, WAR_ATTACKS.STARS)
+                        .from(WAR_ATTACKS)
+                        .orderBy(WAR_ATTACKS.ATTACK_ORDER)
                         .fetch()
                         .map(row -> tuple(row.value1(), row.value2(), row.value3())))
                 .containsExactly(tuple("#8YJ2Q", "#QQ0GG", 3), tuple("#RRJJ", Tag.REMOVED_PLAYER.value(), 2));
@@ -108,6 +108,33 @@ class PlayerExclusionIT {
         publish(new PlayerExcluded(ATTACKER));
 
         assertThat(dsl.fetchCount(PLAYERS)).isEqualTo(2);
-        assertThat(dsl.fetchCount(CLAN_WAR_ATTACKS)).isOne();
+        assertThat(dsl.fetchCount(WAR_ATTACKS)).isOne();
+    }
+
+    @Test
+    void exclusion_alsoCleansTheTablesThatTheWarsReplaced() {
+        dsl.execute("""
+                insert into clan_wars (clan_id, opponent_tag, opponent_name, state, team_size, attacks_per_member,
+                                       preparation_start_time, start_time, end_time, clan_stars, clan_destruction,
+                                       opponent_stars, opponent_destruction, updated_at)
+                select id, '#YYLQ2', 'Opponent Clan', 'in_war', 2, 2, now(), now(), now(), 0, 0, 0, 0, now()
+                from clans where tag = '#2PQ0LY'""");
+        dsl.execute("""
+                insert into clan_war_participants (war_id, side, player_tag, player_name, town_hall_level, map_position)
+                select id, 'clan', '#8YJ2Q', 'Leader Example', 16, 1 from clan_wars""");
+        dsl.execute("""
+                insert into clan_war_attacks (war_id, side, attack_order, attacker_tag, defender_tag, stars,
+                                              destruction_percentage)
+                select id, 'clan', 1, '#8YJ2Q', '#QQ0GG', 3, 100 from clan_wars
+                union all select id, 'opponent', 2, '#QQ0GG', '#8YJ2Q', 1, 50 from clan_wars""");
+
+        publish(new PlayerExcluded(ATTACKER));
+
+        assertThat(dsl.fetchCount(CLAN_WAR_PARTICIPANTS)).isZero();
+        assertThat(dsl.select(CLAN_WAR_ATTACKS.ATTACKER_TAG, CLAN_WAR_ATTACKS.DEFENDER_TAG)
+                        .from(CLAN_WAR_ATTACKS)
+                        .fetch()
+                        .map(row -> tuple(row.value1(), row.value2())))
+                .containsExactly(tuple("#QQ0GG", Tag.REMOVED_PLAYER.value()));
     }
 }
