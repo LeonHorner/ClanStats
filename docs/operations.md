@@ -92,14 +92,23 @@ base backup, replays all archived WAL and starts the services that were
 running. On a new host, provision it first and put `clanstats.env` in place;
 then restore and deploy the version that ran (Actions → Deploy).
 
-To roll back the database to a dump taken before a deployment instead, stop
-the backend, restore the dump with `pg_restore --clean --if-exists` inside the
-postgres container and start the backend again.
+To roll back the database to a dump taken before a deployment instead, use
+`rollback` with one of the files in `/srv/clanstats/backups`:
+
+```bash
+sudo systemd-run --pipe --wait -p EnvironmentFile=/etc/clanstats/backup.env \
+  /usr/local/bin/clanstats-backup rollback /srv/clanstats/backups/clanstats-<time>-<label>.dump
+```
+
+It stops the backend, replaces the database in one transaction and starts the
+backend again; if it fails, the database is unchanged. Everything written since
+the dump is lost, so take a dump of the current state first. Do not use
+`pg_restore --clean`: it cannot drop the partitioned tables.
 
 Restoring is tested in CI on every change: `deploy/backup/tests/run.sh`
 backs up, loses the database and every local backup, restores from the
 off-site copy and checks that every row is back, including rows written after
-the last base backup.
+the last base backup. It also rolls back to a dump.
 
 ## Removing a player's data
 

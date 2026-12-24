@@ -10,6 +10,9 @@
 #   clanstats-backup restore [snapshot]
 #                              replaces the database with an off-site snapshot (default latest)
 #                              and replays all WAL it contains
+#   clanstats-backup rollback <dump>
+#                              replaces the database with a logical dump, for example one the
+#                              deployment agent wrote before a deployment
 #
 # Settings come from the environment, usually /etc/clanstats/backup.env:
 #   CLANSTATS_DEPLOY_DIR          directory with compose.yaml and clanstats.env
@@ -152,10 +155,47 @@ restore() {
   return 1
 }
 
+rollback() {
+  local file=${1:-}
+  if [ ! -r "$file" ]; then log "cannot read the dump '$file'"; return 1; fi
+  # Copied into the container, which reads it twice, and checked before anything is stopped.
+  in_postgres 'cat > /tmp/rollback.dump' < "$file"
+  if ! in_postgres 'pg_restore --list /tmp/rollback.dump' >/dev/null; then
+    in_postgres 'rm -f /tmp/rollback.dump'
+    log "$file is not a dump in the custom format"
+    return 1
+  fi
+
+  local running
+  running=$(compose ps --services --status running 2>/dev/null | grep -x backend || true)
+  [ -z "$running" ] || compose stop backend >/dev/null 2>&1
+
+  # pg_restore --clean cannot drop the partitioned tables, so the whole schema is replaced, with
+  # the owner and rights it has in a new database. One transaction: a failure changes nothing.
+  local result=0
+  in_postgres '
+    set -e
+    trap "rm -f /tmp/rollback.dump /tmp/rollback.sql" EXIT
+    {
+      echo "DROP SCHEMA public CASCADE;"
+      echo "CREATE SCHEMA public AUTHORIZATION pg_database_owner;"
+      echo "GRANT USAGE ON SCHEMA public TO PUBLIC;"
+    } > /tmp/rollback.sql
+    pg_restore --no-owner --file=- /tmp/rollback.dump >> /tmp/rollback.sql
+    psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -q -v ON_ERROR_STOP=1 --single-transaction \
+      -f /tmp/rollback.sql >/dev/null
+  ' || result=1
+
+  [ -z "$running" ] || compose up -d --wait backend >/dev/null
+  if [ "$result" -ne 0 ]; then log "the rollback failed; the database is unchanged"; return 1; fi
+  log "database replaced with $file"
+}
+
 case "${1:-}" in
   base) base ;;
   sync) sync ;;
   dump) dump ;;
   restore) restore "${2:-}" ;;
-  *) echo "usage: clanstats-backup base|sync|dump|restore [snapshot]" >&2; exit 2 ;;
+  rollback) rollback "${2:-}" ;;
+  *) echo "usage: clanstats-backup base|sync|dump|restore [snapshot]|rollback <dump>" >&2; exit 2 ;;
 esac

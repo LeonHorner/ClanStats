@@ -82,6 +82,24 @@ expect "the restored database has every row, also those after the last base back
 expect "the restored database accepts writes" "INSERT 0 1" \
   "$(compose exec -T postgres psql -U clanstats -d clanstats -c "insert into rows values (4)" | tr -d '\r')"
 
+# A dump taken before a deployment replaces the database, including partitioned tables, whose
+# constraints pg_restore --clean cannot drop, and objects created since.
+sql "create table parts (id int, at date, primary key (id, at)) partition by range (at)" >/dev/null
+sql "create table parts_2027 partition of parts for values from ('2027-01-01') to ('2028-01-01')" >/dev/null
+sql "insert into parts values (1, '2027-01-22')" >/dev/null
+"$backup" dump > "$work/before.dump"
+sql "insert into parts values (2, '2027-01-23')" >/dev/null
+sql "create table added_later (id int)" >/dev/null
+head -c 2000 "$work/before.dump" > "$work/broken.dump"
+if "$backup" rollback "$work/broken.dump" 2>/dev/null; then echo "FAILED: a broken dump is refused" >&2; exit 1; fi
+expect "a broken dump changes nothing" "2" "$(sql "select count(*) from parts")"
+for attempt in first second; do
+  "$backup" rollback "$work/before.dump"
+  expect "the $attempt rollback brings back the dump" "1|1,2,3,4|f" \
+    "$(sql "select (select count(*) from parts), (select string_agg(id::text, ',' order by id) from rows), to_regclass('added_later') is not null")"
+  "$backup" dump > "$work/before.dump"
+done
+
 # A logical dump, as copied to a maintainer machine, restores into a fresh database.
 docker run -d --name clanstats-restore-target -e POSTGRES_PASSWORD=x \
   postgres:19-alpine@sha256:c11abae8b93955fd349fc6aa13cb13b950b8dd7a9317ed11d48f87446a2e641b >/dev/null
