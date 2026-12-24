@@ -286,23 +286,19 @@ class Host:
                 raise StepFailed(f"{args[0]} failed: " + result.stderr.strip()[-200:])
 
     def smoke_test(self) -> None:
-        smoke_test(self._base_url, {"Host": self._host} if self._host else {})
-
-
-def smoke_test(base_url: str, headers: dict[str, str], attempts: int = 10) -> None:
-    """Waits until every page of the smoke test answers with 200."""
-    for path in SMOKE_TEST_PATHS:
-        for attempt in range(attempts):
-            try:
-                request = urllib.request.Request(base_url + path, headers=headers)
-                with urllib.request.urlopen(request, timeout=10) as response:
-                    if response.status == 200:
-                        break
-            except (urllib.error.URLError, OSError):
-                pass
-            time.sleep(3)
-        else:
-            raise StepFailed(f"smoke test failed: {path} did not answer with 200")
+        for path in SMOKE_TEST_PATHS:
+            url = self._base_url + path
+            for attempt in range(10):
+                try:
+                    request = urllib.request.Request(url, headers={"Host": self._host} if self._host else {})
+                    with urllib.request.urlopen(request, timeout=10) as response:
+                        if response.status == 200:
+                            break
+                except (urllib.error.URLError, OSError):
+                    pass
+                time.sleep(3)
+            else:
+                raise StepFailed(f"smoke test failed: {path} did not answer with 200")
 
 
 def config_from_environment(env: os._Environ) -> Config:

@@ -10,10 +10,7 @@ kept outside this repository.
 Every environment (staging and production) is a host that runs
 [`deploy/compose.yaml`](../deploy/compose.yaml) and the
 [deployment agent](../deploy/agent/clanstats_deploy.py); setting one up is
-described in [deploy/README.md](../deploy/README.md#setting-up-a-host). On a
-server managed with Coolify, the agent uses Coolify's API instead, and backups
-and restores work differently; see
-[deploy/coolify](../deploy/coolify/README.md).
+described in [deploy/README.md](../deploy/README.md#setting-up-a-host).
 
 - **Request:** the **Deploy** workflow (Actions → Deploy) asks GitHub for a
   deployment of the images CI tested for a commit and waits for the result.
