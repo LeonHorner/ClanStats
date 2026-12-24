@@ -655,10 +655,16 @@
         <target>{VAR_PLURAL, plural, =1 {1 Treffer} other {<ph id="0" equiv="INTERPOLATION"/> Treffer}}</target>
       </segment>
     </unit>
+    <unit id="clan.formerlyTracked">
+      <segment>
+        <source>No longer followed</source>
+        <target>Wird nicht mehr verfolgt</target>
+      </segment>
+    </unit>
     <unit id="home.noClan">
       <segment>
-        <source> No clan or member found. ClanStats shows only the clans it follows; check the name or tag. </source>
-        <target>Kein Clan oder Mitglied gefunden. ClanStats zeigt nur die Clans, denen es folgt; prüfe Name oder Tag.</target>
+        <source> No clan or member found. ClanStats shows only clans it follows or followed; check the name or tag. </source>
+        <target>Kein Clan oder Mitglied gefunden. ClanStats zeigt nur Clans, die es verfolgt oder verfolgt hat; prüfe Name oder Tag.</target>
       </segment>
     </unit>
     <unit id="home.membersHeading">
@@ -743,6 +749,12 @@
       <segment>
         <source>Find a member</source>
         <target>Mitglied suchen</target>
+      </segment>
+    </unit>
+    <unit id="members.none">
+      <segment>
+        <source>No current members are known for this clan.</source>
+        <target>Zu diesem Clan sind keine aktuellen Mitglieder bekannt.</target>
       </segment>
     </unit>
     <unit id="members.noMatch">

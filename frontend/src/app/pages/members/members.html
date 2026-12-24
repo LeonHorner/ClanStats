@@ -31,6 +31,8 @@
       <app-error-state (retry)="members.reload()" />
     } @else if (!members.hasValue()) {
       <app-skeleton [count]="8" />
+    } @else if (members.value().length === 0) {
+      <p class="empty" i18n="@@members.none">No current members are known for this clan.</p>
     } @else if (rows().length === 0) {
       <p class="empty" i18n="@@members.noMatch">
         Nobody found. Check the spelling or search for the tag.

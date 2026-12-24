@@ -91,6 +91,15 @@ test('switches to English on the same page', async ({ page }, testInfo) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clan Games');
 });
 
+test('finds a clan that is no longer followed and says so', async ({ page }) => {
+  await page.goto('/de/');
+  await page.getByLabel('Clan oder Mitglied suchen').fill('former');
+  await page.getByRole('link', { name: /Former Clan.*Wird nicht mehr verfolgt/ }).click();
+
+  await expect(page).toHaveURL(/\/de\/clans\/YYLQ2$/);
+  await expect(page.getByText('Wird nicht mehr verfolgt')).toBeVisible();
+});
+
 test('answers unknown clans with 404', async ({ page }) => {
   const response = await page.goto('/de/clans/QQQQQQ');
 

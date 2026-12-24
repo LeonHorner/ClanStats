@@ -12,6 +12,8 @@ const iso = (ms) => new Date(Math.floor(ms / 1000) * 1000).toISOString().replace
 
 const CLAN = { tag: '#2PQ0LY', name: 'Example Clan' };
 const OTHER = { tag: '#9QGRJC', name: 'Example Two' };
+// No longer followed: only its earlier Clan Games are left.
+const FORMER = { tag: '#YYLQ2', name: 'Former Clan' };
 // [name, tag, role, Town Hall, Clan Games points of the running event]
 const MEMBERS = [
   ['Aurora', '#8YQ2PL', 'leader', 16, 4000],
@@ -125,7 +127,12 @@ const weekend = {
 };
 
 const seasonStart = iso(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), 1));
-const clanSummary = (clan, memberCount) => ({ ...clan, memberCount, badgeUrl: null });
+const clanSummary = (clan, memberCount) => ({
+  ...clan,
+  memberCount,
+  badgeUrl: null,
+  tracked: clan !== FORMER,
+});
 const family = {
   id: 'example',
   name: 'Example Family',
@@ -136,8 +143,13 @@ const months = Array.from({ length: 6 }, (_, index) =>
 );
 
 const clanPath = '/api/v1/clans/2PQ0LY';
+const formerPath = '/api/v1/clans/YYLQ2';
 const routes = {
-  '/api/v1/clans': [clanSummary(CLAN, MEMBERS.length), clanSummary(OTHER, 31)],
+  '/api/v1/clans': [
+    clanSummary(CLAN, MEMBERS.length),
+    clanSummary(OTHER, 31),
+    clanSummary(FORMER, 0),
+  ],
   '/api/v1/families': [family],
   '/api/v1/families/example': family,
   '/api/v1/families/example/history': {
@@ -161,6 +173,7 @@ const routes = {
     ...CLAN,
     memberCount: MEMBERS.length,
     tracked: true,
+    formerlyTracked: false,
     updatedAt: iso(now),
     badgeUrl: null,
   },
@@ -250,6 +263,26 @@ const routes = {
     interval: 'week',
     buckets: [{ start: seasonStart, donated: 6200, received: 5100 }],
   },
+  [formerPath]: {
+    ...FORMER,
+    memberCount: 0,
+    tracked: false,
+    formerlyTracked: true,
+    updatedAt: iso(now),
+    badgeUrl: null,
+  },
+  [formerPath + '/members']: [],
+  [formerPath + '/clan-games']: {
+    items: [
+      { ...previousGames, participants: 6, playersAtCap: 1, pointsCap: 4000, totalPoints: 11_450 },
+    ],
+    nextCursor: null,
+  },
+  [`${formerPath}/clan-games/${previousGames.start}`]: gamesResults(false),
+  [`${formerPath}/clan-games/${previousGames.start}/days`]: { days: [], players: [] },
+  [formerPath + '/wars']: { items: [], nextCursor: null },
+  [formerPath + '/raid-weekends']: { items: [], nextCursor: null },
+  [formerPath + '/donations']: { from: seasonStart, to: iso(now), members: [] },
   '/api/v1/players/90LJQP': {
     tag: '#90LJQP',
     name: 'Moosbart',

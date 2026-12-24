@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
 import { PageMeta } from '../../core/page-meta';
+import { Pill } from '../../ui/pill';
 import { ClanPage } from './clan-page';
 
-/** Title of a clan page with the clan's name and tag below it. */
+/** Title of a clan page with the clan's name and tag below it, and whether it is no longer followed. */
 @Component({
   selector: 'app-clan-head',
+  imports: [Pill],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-head' },
   template: `
@@ -15,6 +17,11 @@ import { ClanPage } from './clan-page';
       }
       {{ page.tag() }}
     </p>
+    @if (page.clan.hasValue() && page.clan.value().formerlyTracked) {
+      <div class="pills">
+        <app-pill tone="info" i18n="@@clan.formerlyTracked">No longer followed</app-pill>
+      </div>
+    }
   `,
 })
 export class ClanHead {

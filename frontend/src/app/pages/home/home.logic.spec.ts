@@ -1,6 +1,12 @@
 import { matchClans, matchMembers, parseTag } from './home.logic';
 
-const clan = (name: string, tag: string) => ({ name, tag, memberCount: 40, badgeUrl: null });
+const clan = (name: string, tag: string, tracked = true) => ({
+  name,
+  tag,
+  memberCount: 40,
+  badgeUrl: null,
+  tracked,
+});
 const clans = [
   clan('Rival Clan', '#9QGRJC'),
   clan('Example Clan', '#2PQ0LY'),
@@ -14,6 +20,17 @@ describe('home logic', () => {
       'Example Clan',
       'Rival Clan',
     ]);
+  });
+
+  it('lists clans that are no longer followed after the others', () => {
+    const withFormer = [clan('Aaa Former', '#YYLQ2', false), ...clans];
+    expect(matchClans(withFormer, '').map((c) => c.name)).toEqual([
+      'Abend',
+      'Example Clan',
+      'Rival Clan',
+      'Aaa Former',
+    ]);
+    expect(matchClans(withFormer, 'former').map((c) => c.name)).toEqual(['Aaa Former']);
   });
 
   it('finds clans by part of the name or the tag', () => {
