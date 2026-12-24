@@ -41,14 +41,25 @@ public interface ClanGamesQueries {
      */
     record TargetView(int points, TargetStatus status) {}
 
+    /**
+     * A player's result in one event.
+     *
+     * @param pointsInAllEvents the player's points in every recorded event, in any clan
+     */
     record PlayerResultView(
             Tag playerTag,
             String playerName,
             int points,
             boolean reachedCap,
+            long pointsInAllEvents,
             @Nullable TargetView target,
             @Nullable LateJoinView lateJoin) {}
 
+    /**
+     * A player's result in one event.
+     *
+     * @param pointsPerDay empty if only the total is known, as in imported history
+     */
     record PlayerSeasonView(
             EventView event,
             Tag clanTag,
@@ -64,7 +75,10 @@ public interface ClanGamesQueries {
 
     record PlayerDaysView(Tag playerTag, String playerName, List<Integer> pointsPerDay) {}
 
-    /** A clan's points per event day, in total and per player by points. */
+    /**
+     * A clan's points per event day, in total and per player by points; both lists are empty if only the
+     * totals are known, as in imported history.
+     */
     record ClanDaysView(List<DayView> days, List<PlayerDaysView> players) {}
 
     List<EventView> events();

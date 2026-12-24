@@ -23,6 +23,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import org.assertj.core.groups.Tuple;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,6 +55,7 @@ class ClanGamesIT {
     private static final Instant START = Instant.parse("2026-12-22T08:00:00Z");
     private static final Instant END = Instant.parse("2026-12-28T08:00:00Z");
     private static final Instant NEXT_START = Instant.parse("2027-01-22T08:00:00Z");
+    private static final Instant SCHEDULED_START = Instant.parse("2027-02-22T08:00:00Z");
     private static final Tag PLAYER = new Tag("#8YJ2Q");
 
     @Autowired
@@ -125,14 +127,46 @@ class ClanGamesIT {
                 .fetch());
     }
 
+    private List<Tuple> storedEvents() {
+        return dsl
+                .select(CLAN_GAMES_EVENTS.STARTS_AT, CLAN_GAMES_EVENTS.POINTS_CAP)
+                .from(CLAN_GAMES_EVENTS)
+                .orderBy(CLAN_GAMES_EVENTS.STARTS_AT)
+                .fetch()
+                .stream()
+                .map(r -> tuple(r.value1().toInstant(), r.value2()))
+                .toList();
+    }
+
     @Test
-    void configuredEvents_areStored() {
-        assertThat(dsl.select(CLAN_GAMES_EVENTS.STARTS_AT, CLAN_GAMES_EVENTS.POINTS_CAP)
-                        .from(CLAN_GAMES_EVENTS)
-                        .orderBy(CLAN_GAMES_EVENTS.STARTS_AT)
-                        .fetch())
-                .extracting(r -> r.value1().toInstant(), r -> r.value2())
-                .containsExactly(tuple(START, 10_000), tuple(NEXT_START, 4_000));
+    void configuredEvents_areStoredWithTheNextOneOfTheSchedule() {
+        assertThat(storedEvents())
+                .containsExactly(tuple(START, 10_000), tuple(NEXT_START, 4_000), tuple(SCHEDULED_START, 10_000));
+    }
+
+    @Test
+    void nextScheduledEvent_isStoredOnce() {
+        var stored = storedEvents();
+
+        startup.storeNextEvent();
+
+        assertThat(storedEvents()).isEqualTo(stored);
+    }
+
+    @Test
+    void scheduledEvent_isReplacedByAConfiguredOneOfTheSameMonthWithItsBaselines() {
+        dsl.update(CLAN_GAMES_EVENTS)
+                .set(CLAN_GAMES_EVENTS.STARTS_AT, hours(NEXT_START, 24).atOffset(ZoneOffset.UTC))
+                .where(CLAN_GAMES_EVENTS.STARTS_AT.eq(NEXT_START.atOffset(ZoneOffset.UTC)))
+                .execute();
+        observe(hours(NEXT_START, 23), 1_000);
+        assertThat(results()).hasSize(1);
+
+        startup.storeNextEvent();
+
+        assertThat(storedEvents())
+                .containsExactly(tuple(START, 10_000), tuple(NEXT_START, 4_000), tuple(SCHEDULED_START, 10_000));
+        assertThat(results()).isEmpty();
     }
 
     @Test

@@ -20,6 +20,7 @@ import { ClanHead } from '../clan/clan-head';
 import { ClanPage } from '../clan/clan-page';
 import {
   CLAN_TOP_TIER,
+  averagePoints,
   clanGamesRows,
   dayValues,
   eventProgress,
@@ -60,7 +61,7 @@ export class Overview {
   protected readonly topTier = CLAN_TOP_TIER;
 
   protected readonly events = httpResource<ApiType<'PageClanGamesSeasonResponse'>>(() =>
-    this.page.api('/clan-games?limit=12'),
+    this.page.api('/clan-games?limit=100'),
   );
   protected readonly event = computed(() =>
     this.events.hasValue() ? (this.events.value().items.at(0) ?? null) : null,
@@ -102,6 +103,11 @@ export class Overview {
     this.results.hasValue() ? clanGamesRows(this.results.value()) : [],
   );
   protected readonly top = computed(() => this.rows().slice(0, TOP));
+  protected readonly average = computed(() => averagePoints(this.rows()));
+  /** False for events of which only the totals are known, such as imported history. */
+  protected readonly hasDays = computed(
+    () => !this.days.hasValue() || this.days.value().days.length > 0,
+  );
   protected readonly counts = computed(() => statusCounts(this.rows()));
   protected readonly bars = computed<Bar[]>(() => {
     const progress = this.progress();

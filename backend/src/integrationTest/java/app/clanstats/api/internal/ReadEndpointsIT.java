@@ -230,9 +230,9 @@ class ReadEndpointsIT {
                     .bodyJson()
                     .isStrictlyEqualTo("""
                             [{"tag":"#8YJ2Q","name":"Leader Example","points":10000,"reachedCap":true,
-                              "target":null,"targetStatus":null,"lateJoin":null},
+                              "pointsInAllEvents":14000,"target":null,"targetStatus":null,"lateJoin":null},
                              {"tag":"#9CUV","name":"Co-Leader Example","points":2500,"reachedCap":false,
-                              "target":null,"targetStatus":null,"lateJoin":null}]
+                              "pointsInAllEvents":2500,"target":null,"targetStatus":null,"lateJoin":null}]
                             """);
         }
 
@@ -246,9 +246,9 @@ class ReadEndpointsIT {
                     .bodyJson()
                     .isStrictlyEqualTo("""
                             [{"tag":"#8YJ2Q","name":"Leader Example","points":10000,"reachedCap":true,
-                              "target":4000,"targetStatus":"reached","lateJoin":null},
+                              "pointsInAllEvents":14000,"target":4000,"targetStatus":"reached","lateJoin":null},
                              {"tag":"#9CUV","name":"Co-Leader Example","points":2500,"reachedCap":false,
-                              "target":3000,"targetStatus":"missed","lateJoin":null}]
+                              "pointsInAllEvents":2500,"target":3000,"targetStatus":"missed","lateJoin":null}]
                             """);
         }
 
@@ -286,6 +286,8 @@ class ReadEndpointsIT {
                             500,
                             "reachedCap",
                             false,
+                            "pointsInAllEvents",
+                            500,
                             "target",
                             3000,
                             "targetStatus",
@@ -330,12 +332,11 @@ class ReadEndpointsIT {
         }
 
         @Test
-        void clanDaysWithoutStoredObservations_creditTheLatestResult() {
+        void clanDaysOfAnEventOfWhichOnlyTheTotalsAreKnown_areEmpty() {
             assertThat(mvc.get().uri("/api/v1/clans/{tag}/clan-games/{start}/days", CLAN, "2026-11-22T08:00:00Z"))
                     .hasStatusOk()
                     .bodyJson()
-                    .extractingPath("$.days[*].points")
-                    .isEqualTo(List.of(0, 12500, 0, 0, 0, 0));
+                    .isStrictlyEqualTo("{\"days\":[],\"players\":[]}");
         }
 
         @Test
@@ -371,6 +372,9 @@ class ReadEndpointsIT {
 
         @Test
         void playerSeasons_listTheResultsWithTheirClan() {
+            data.observation(LEADER, NOVEMBER_GAMES, 2, 4_000);
+            data.observation(LEADER, NOVEMBER_GAMES, 30, 10_000);
+
             assertThat(mvc.get().uri("/api/v1/players/{tag}/clan-games", LEADER))
                     .hasStatusOk()
                     .bodyJson()
@@ -378,10 +382,10 @@ class ReadEndpointsIT {
                             {"items":[
                               {"start":"2026-12-22T08:00:00Z","end":"2026-12-28T08:00:00Z","pointsCap":4000,
                                "clanTag":"#2PQ0LY","clanName":"Example Clan","points":4000,"reachedCap":true,
-                               "target":null,"targetStatus":null,"lateJoin":null,"pointsPerDay":[0,4000,0,0,0,0]},
+                               "target":null,"targetStatus":null,"lateJoin":null,"pointsPerDay":[]},
                               {"start":"2026-11-22T08:00:00Z","end":"2026-11-28T08:00:00Z","pointsCap":10000,
                                "clanTag":"#2PQ0LY","clanName":"Example Clan","points":10000,"reachedCap":true,
-                               "target":null,"targetStatus":null,"lateJoin":null,"pointsPerDay":[0,10000,0,0,0,0]}],
+                               "target":null,"targetStatus":null,"lateJoin":null,"pointsPerDay":[4000,6000,0,0,0,0]}],
                              "nextCursor":null}
                             """);
         }
@@ -617,6 +621,70 @@ class ReadEndpointsIT {
         @Test
         void unknownPlayer_isNotFound() {
             assertThat(mvc.get().uri("/api/v1/players/{tag}", "#QQQQ")).hasStatus(HttpStatus.NOT_FOUND);
+        }
+
+        @Test
+        void search_findsPlayersByPartOfTheirNameWithTheirCurrentClan() {
+            assertThat(mvc.get().uri("/api/v1/players?query={query}", "LEADER"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"items":[
+                              {"tag":"#9CUV","name":"Co-Leader Example","clan":{"tag":"#2PQ0LY","name":"Example Clan"}},
+                              {"tag":"#8YJ2Q","name":"Leader Example","clan":{"tag":"#2PQ0LY","name":"Example Clan"}}],
+                             "nextCursor":null}
+                            """);
+        }
+
+        @Test
+        void search_findsAFormerMemberWhoIsInNoClan() {
+            data.leaveAllClans(FORMER);
+
+            assertThat(mvc.get().uri("/api/v1/players?query={query}", "former"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"items":[{"tag":"#P2YLQ","name":"Former Member","clan":null}],"nextCursor":null}
+                            """);
+        }
+
+        @Test
+        void search_findsAPlayerByPartOfTheTag() {
+            assertThat(mvc.get().uri("/api/v1/players?query={query}", "#8yj"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .extractingPath("$.items[*].tag")
+                    .asArray()
+                    .containsExactly(LEADER);
+        }
+
+        @Test
+        void search_isPagedByNameAndTag() throws Exception {
+            String cursor = nextCursor("/api/v1/players?query=example&limit=1");
+
+            assertThat(mvc.get().uri("/api/v1/players?query=example&limit=1&cursor={cursor}", cursor))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            {"items":[
+                              {"tag":"#8YJ2Q","name":"Leader Example","clan":{"tag":"#2PQ0LY","name":"Example Clan"}}],
+                             "nextCursor":null}
+                            """);
+        }
+
+        @Test
+        void search_takesWildcardsLiterally() {
+            assertThat(mvc.get().uri("/api/v1/players?query={query}", "%%"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .extractingPath("$.items")
+                    .asArray()
+                    .isEmpty();
+        }
+
+        @Test
+        void search_withOneCharacter_isABadRequest() {
+            assertThat(mvc.get().uri("/api/v1/players?query=a")).hasStatus(HttpStatus.BAD_REQUEST);
         }
     }
 

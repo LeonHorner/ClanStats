@@ -110,7 +110,7 @@ export interface paths {
         };
         /**
          * Clan Games points per day of a clan
-         * @description Points per event day of the clan and of each player, players by points.
+         * @description Points per event day of the clan and of each player, players by points; both lists are empty if only the totals of the event are known.
          */
         get: operations["clanDays"];
         put?: never;
@@ -381,6 +381,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/players": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search players
+         * @description Current and former members of the clans ClanStats follows or followed, by name; paged by limit and cursor.
+         */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/players/{tag}": {
         parameters: {
             query?: never;
@@ -532,6 +552,11 @@ export interface components {
             name: string;
             /** Format: int32 */
             points: number;
+            /**
+             * Format: int64
+             * @description Points of the player in every recorded event, in any clan
+             */
+            pointsInAllEvents: number;
             reachedCap: boolean;
             tag: string;
             /** Format: int32 */
@@ -743,6 +768,10 @@ export interface components {
             items: components["schemas"]["PlayerClanGamesSeasonResponse"][];
             nextCursor?: string | null;
         };
+        PagePlayerSummaryResponse: {
+            items: components["schemas"]["PlayerSummaryResponse"][];
+            nextCursor?: string | null;
+        };
         PagePlayerWarResponse: {
             items: components["schemas"]["PlayerWarResponse"][];
             nextCursor?: string | null;
@@ -765,6 +794,7 @@ export interface components {
             points: number;
             /** Format: int32 */
             pointsCap: number;
+            /** @description Empty if only the total of the event is known */
             pointsPerDay: number[];
             reachedCap: boolean;
             /** Format: date-time */
@@ -796,6 +826,15 @@ export interface components {
             townHallLevel: number;
             /** Format: date-time */
             updatedAt: string;
+        };
+        PlayerSummaryClanResponse: {
+            name: string;
+            tag: string;
+        };
+        PlayerSummaryResponse: {
+            clan?: components["schemas"]["PlayerSummaryClanResponse"] | null;
+            name: string;
+            tag: string;
         };
         PlayerWarResponse: {
             attacks: components["schemas"]["WarAttackResponse"][];
@@ -1723,6 +1762,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamilyHistoryResponse"];
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                /** @description Part of the name or tag, 2 to 50 characters; upper and lower case are the same */
+                query: string;
+                limit?: number | null;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagePlayerSummaryResponse"];
                 };
             };
             /** @description Client error */

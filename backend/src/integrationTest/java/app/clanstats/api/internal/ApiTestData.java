@@ -97,6 +97,16 @@ final class ApiTestData {
                 .execute();
     }
 
+    /** Ends every membership of a player. */
+    void leaveAllClans(String tag) {
+        dsl.update(CLAN_MEMBERSHIPS)
+                .set(CLAN_MEMBERSHIPS.LEFT_AT, CLAN_MEMBERSHIPS.JOINED_AT.plus(1))
+                .where(CLAN_MEMBERSHIPS.LEFT_AT.isNull())
+                .and(CLAN_MEMBERSHIPS.PLAYER_ID.eq(
+                        dsl.select(PLAYERS.ID).from(PLAYERS).where(PLAYERS.TAG.eq(tag))))
+                .execute();
+    }
+
     private long clan(String tag, String name, @Nullable String badge) {
         return dsl.insertInto(CLANS)
                 .set(CLANS.TAG, tag)

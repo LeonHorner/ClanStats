@@ -132,6 +132,11 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "pointsInAllEvents" : {
+            "description" : "Points of the player in every recorded event, in any clan",
+            "format" : "int64",
+            "type" : "integer"
+          },
           "reachedCap" : {
             "type" : "boolean"
           },
@@ -147,7 +152,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "name", "points", "reachedCap", "tag" ],
+        "required" : [ "name", "points", "pointsInAllEvents", "reachedCap", "tag" ],
         "type" : "object"
       },
       "ClanGamesSeasonResponse" : {
@@ -630,6 +635,21 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "PagePlayerSummaryResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlayerSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "PagePlayerWarResponse" : {
         "properties" : {
           "items" : {
@@ -703,6 +723,7 @@
             "type" : "integer"
           },
           "pointsPerDay" : {
+            "description" : "Empty if only the total of the event is known",
             "items" : {
               "format" : "int32",
               "type" : "integer"
@@ -792,6 +813,37 @@
           }
         },
         "required" : [ "name", "tag", "townHallLevel", "updatedAt" ],
+        "type" : "object"
+      },
+      "PlayerSummaryClanResponse" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "tag" ],
+        "type" : "object"
+      },
+      "PlayerSummaryResponse" : {
+        "properties" : {
+          "clan" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PlayerSummaryClanResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "tag" ],
         "type" : "object"
       },
       "PlayerWarResponse" : {
@@ -1374,7 +1426,7 @@
     },
     "/api/v1/clans/{tag}/clan-games/{start}/days" : {
       "get" : {
-        "description" : "Points per event day of the clan and of each player, players by points.",
+        "description" : "Points per event day of the clan and of each player, players by points; both lists are empty if only the totals of the event are known.",
         "operationId" : "clanDays",
         "parameters" : [ {
           "description" : "Clan tag, with or without #",
@@ -2170,6 +2222,70 @@
         },
         "summary" : "Clan family history",
         "tags" : [ "Families" ]
+      }
+    },
+    "/api/v1/players" : {
+      "get" : {
+        "description" : "Current and former members of the clans ClanStats follows or followed, by name; paged by limit and cursor.",
+        "operationId" : "search",
+        "parameters" : [ {
+          "description" : "Part of the name or tag, 2 to 50 characters; upper and lower case are the same",
+          "in" : "query",
+          "name" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlayerSummaryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error"
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error"
+          }
+        },
+        "summary" : "Search players",
+        "tags" : [ "Players" ]
       }
     },
     "/api/v1/players/{tag}" : {

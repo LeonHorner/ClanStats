@@ -121,8 +121,9 @@ player needs its own request.
   which snapshots are processed and can be recomputed from the raw snapshots
   of an event's period.
 - **Clan Games events.** Start, end and per-player point cap of every Clan
-  Games event are rows in the `clan_games_events` table, maintained through
-  configuration or an administrative command. Processing reads them from the
+  Games event are rows in the `clan_games_events` table. The next event comes
+  from a configurable monthly schedule and is stored about a month ahead;
+  events listed in the configuration take precedence. Processing reads them from the
   table, so game changes need no release and past seasons keep the rules that
   applied to them.
 - **Excluded players.** A player who asks for their data to be removed is
@@ -162,7 +163,7 @@ player needs its own request.
 - Read endpoints serve precomputed statistics and support HTTP caching: every
   response carries an ETag and conditional requests are answered with 304.
 - Version 1.0.0 serves clans (`/clans`, `/clans/{tag}`, `/clans/{tag}/members`),
-  players (`/players/{tag}`), Clan Games (`/clan-games`,
+  players (`/players?query=`, `/players/{tag}`), Clan Games (`/clan-games`,
   `/clans/{tag}/clan-games`, `/clans/{tag}/clan-games/{start}`,
   `/players/{tag}/clan-games`) and wars (`/clans/{tag}/wars`,
   `/clans/{tag}/wars/{preparationStartTime}`, `/players/{tag}/wars`). Events
@@ -553,8 +554,8 @@ promotes exactly the images tested on staging to production.
   are stored. Event days start with the event and last 24 hours; points count
   for the day of the first observation that shows them, so their time is
   accurate to the collection interval (15 minutes during the Clan Games).
-  Observations after the end count for the last day. Results stored before
-  this table existed fall back to their latest observation.
+  Observations after the end count for the last day. (Results without stored
+  observations were changed on 2026-12-24, see below.)
 - **Decision (2026-12-14): Donations are gains between member lists.**
   Donations come from the `donations` and `donationsReceived` counters of the
   clan member list, which is now collected every 5 minutes instead of every
@@ -847,3 +848,27 @@ promotes exactly the images tested on staging to production.
   `main` commits, numbered by the workflow instead of a semantic-release
   pre-release branch, because there is only `main`. They are not deployed:
   staging already runs every `main` commit, and production runs stable versions.
+- **Decision (2026-12-24): Clan Games events follow a monthly schedule.** An
+  event had to be configured by hand, and a forgotten one lost the month,
+  because a baseline from before the start cannot be observed later. The game
+  has held the Clan Games from the 22nd to the 28th for years, so the schedule
+  is on by default; days, time and points cap are configurable, and a listed
+  event replaces the scheduled one of its month. A scheduled event is only
+  created before it starts. An installation that starts during an event
+  therefore does not count it incompletely, and imported history for that
+  month finds no event in its way.
+- **Decision (2026-12-24): Targets are fixed or grow with the Town Hall
+  level.** Listing points for every Town Hall level was possible, but long.
+  `points-per-town-hall-level` expands to those rows when the target is
+  stored, so the stored model and past judgements stay as they are.
+- **Decision (2026-12-24): The server searches players.** The start page
+  loaded the member list of every clan and so could not find former members.
+  `GET /players?query=` searches the names and tags of everyone ClanStats has
+  statistics of. Opponents in wars are not in the `players` table and are not
+  found. The visitor's text is matched literally, and at least two characters
+  are needed. A scan is fast enough for some thousand players; an index can
+  follow when it is not.
+- **Decision (2026-12-24): No points per day without observations.** Of
+  imported events only the totals are known. Crediting them to the day of the
+  latest observation showed a day on which everything happened. The API now
+  returns empty lists for them, and the website leaves the chart out.

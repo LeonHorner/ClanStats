@@ -283,10 +283,28 @@
         <target><ph id="0" equiv="INTERPOLATION" disp="{{ counts().missed }}"/> verpasst</target>
       </segment>
     </unit>
+    <unit id="clanGames.average">
+      <segment>
+        <source> Average per member: <ph id="0" equiv="INTERPOLATION" disp="{{ a | number }}"/> points </source>
+        <target>Schnitt pro Mitglied: <ph id="0" equiv="INTERPOLATION" disp="{{ a | number }}"/> Punkte</target>
+      </segment>
+    </unit>
     <unit id="clanGames.targetPerMember">
       <segment>
         <source> Target per member: <ph id="0" equiv="INTERPOLATION" disp="{{ t | number }}"/> points </source>
         <target>Ziel pro Mitglied: <ph id="0" equiv="INTERPOLATION" disp="{{ t | number }}"/> Punkte</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.pointsInAllEvents">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ row.pointsInAllEvents | number }}"/> in all events</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ row.pointsInAllEvents | number }}"/> in allen Clanspielen</target>
+      </segment>
+    </unit>
+    <unit id="clanGames.allEventsColumn">
+      <segment>
+        <source>All events</source>
+        <target>Insgesamt</target>
       </segment>
     </unit>
     <unit id="clanGames.daysHeading">
@@ -627,8 +645,8 @@
     </unit>
     <unit id="home.search">
       <segment>
-        <source>Find a clan or member</source>
-        <target>Clan oder Mitglied suchen</target>
+        <source>Find a clan or player</source>
+        <target>Clan oder Spieler suchen</target>
       </segment>
     </unit>
     <unit id="members.searchPlaceholder">
@@ -637,16 +655,16 @@
         <target>Name oder Tag</target>
       </segment>
     </unit>
-    <unit id="home.searchingMembers">
+    <unit id="home.searchingPlayers">
       <segment>
-        <source>Searching members …</source>
-        <target>Mitglieder werden gesucht …</target>
+        <source>Searching players …</source>
+        <target>Spieler werden gesucht …</target>
       </segment>
     </unit>
     <unit id="home.noMatch">
       <segment>
-        <source>No clan or member found.</source>
-        <target>Kein Clan oder Mitglied gefunden.</target>
+        <source>No clan or player found.</source>
+        <target>Kein Clan oder Spieler gefunden.</target>
       </segment>
     </unit>
     <unit id="home.matchCount">
@@ -663,20 +681,26 @@
     </unit>
     <unit id="home.noClan">
       <segment>
-        <source> No clan or member found. ClanStats shows only clans it follows or followed; check the name or tag. </source>
-        <target>Kein Clan oder Mitglied gefunden. ClanStats zeigt nur Clans, die es verfolgt oder verfolgt hat; prüfe Name oder Tag.</target>
+        <source> No clan or player found. ClanStats shows only clans it follows or followed and their current and former members; check the name or tag. </source>
+        <target>Kein Clan oder Spieler gefunden. ClanStats zeigt nur Clans, die es verfolgt oder verfolgt hat, und deren aktuelle und ehemalige Mitglieder; prüfe Name oder Tag.</target>
       </segment>
     </unit>
-    <unit id="home.membersHeading">
+    <unit id="home.playersHeading">
       <segment>
-        <source>Members</source>
-        <target>Mitglieder</target>
+        <source>Players</source>
+        <target>Spieler</target>
       </segment>
     </unit>
-    <unit id="home.membersIncomplete">
+    <unit id="home.noCurrentClan">
       <segment>
-        <source> The members of some clans could not be searched. </source>
-        <target>Die Mitglieder einiger Clans konnten nicht durchsucht werden.</target>
+        <source>Former member</source>
+        <target>Ehemaliges Mitglied</target>
+      </segment>
+    </unit>
+    <unit id="home.morePlayers">
+      <segment>
+        <source> There are more players. Type more of the name to find them. </source>
+        <target>Es gibt weitere Spieler. Gib mehr vom Namen ein, um sie zu finden.</target>
       </segment>
     </unit>
     <unit id="home.playerHeading">
@@ -821,6 +845,12 @@
       <segment>
         <source>Member</source>
         <target>Mitglied</target>
+      </segment>
+    </unit>
+    <unit id="overview.average">
+      <segment>
+        <source>Ø <ph id="0" equiv="INTERPOLATION" disp="{{ a | number }}"/> points per member</source>
+        <target>Ø <ph id="0" equiv="INTERPOLATION" disp="{{ a | number }}"/> Punkte pro Mitglied</target>
       </segment>
     </unit>
     <unit id="overview.noneYet">
@@ -981,6 +1011,18 @@
         <target>von <ph id="0" equiv="INTERPOLATION" disp="{{ target | number }}"/> Punkten</target>
       </segment>
     </unit>
+    <unit id="player.totalPoints">
+      <segment>
+        <source>Points in all events</source>
+        <target>Punkte in allen Clanspielen</target>
+      </segment>
+    </unit>
+    <unit id="player.averagePoints">
+      <segment>
+        <source>Average per event</source>
+        <target>Schnitt pro Clanspiele</target>
+      </segment>
+    </unit>
     <unit id="player.noClanGames">
       <segment>
         <source> No Clan Games recorded for this player yet. </source>
@@ -1009,6 +1051,12 @@
       <segment>
         <source>No earlier Clan Games yet.</source>
         <target>Noch keine früheren Clanspiele.</target>
+      </segment>
+    </unit>
+    <unit id="player.showAllEarlier">
+      <segment>
+        <source> Show all <ph id="0" equiv="INTERPOLATION" disp="{{ earlier().length }}"/> </source>
+        <target>Alle <ph id="0" equiv="INTERPOLATION" disp="{{ earlier().length }}"/> anzeigen</target>
       </segment>
     </unit>
     <unit id="player.warsHeading">

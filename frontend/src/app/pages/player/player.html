@@ -74,6 +74,16 @@
             <app-late-join-hint [lateJoin]="lateJoin" />
           }
           @if (events().length > 1) {
+            <div class="kpis">
+              <div class="kpi">
+                <span class="kpi-label" i18n="@@player.totalPoints">Points in all events</span>
+                <span class="number">{{ totals().points | number }}</span>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label" i18n="@@player.averagePoints">Average per event</span>
+                <span class="number">{{ totals().average | number }}</span>
+              </div>
+            </div>
             <app-history-chart
               [labels]="chart().labels"
               [series]="chart().series"
@@ -90,7 +100,7 @@
       <section class="card" aria-labelledby="player-earlier">
         <h2 id="player-earlier" class="h2" i18n="@@player.earlierHeading">Earlier Clan Games</h2>
         <ul class="list">
-          @for (event of earlier(); track event.start) {
+          @for (event of shownEarlier(); track event.start) {
             <li class="row">
               <span class="row-main">
                 <span class="row-name">{{ event.label }}</span>
@@ -118,6 +128,16 @@
             <li class="empty" i18n="@@player.noEarlier">No earlier Clan Games yet.</li>
           }
         </ul>
+        @if (shownEarlier().length < earlier().length) {
+          <button
+            type="button"
+            class="btn-quiet"
+            i18n="@@player.showAllEarlier"
+            (click)="allEarlier.set(true)"
+          >
+            Show all {{ earlier().length }}
+          </button>
+        }
       </section>
 
       <section class="card" aria-labelledby="player-wars">

@@ -1,5 +1,6 @@
 import { ApiType } from '../../api/api';
 import {
+  averagePoints,
   clanGamesRows,
   commonTarget,
   parseStatusFilter,
@@ -17,6 +18,7 @@ const result = (name: string, points: number, extra: Partial<Result> = {}): Resu
   tag: testTag(name),
   points,
   reachedCap: false,
+  pointsInAllEvents: 9000,
   target: 1000,
   targetStatus: points >= 1000 ? 'reached' : 'in_progress',
   lateJoin: null,
@@ -24,6 +26,11 @@ const result = (name: string, points: number, extra: Partial<Result> = {}): Resu
 });
 
 describe('Clan Games logic', () => {
+  it('averages the points of all members, those without points too', () => {
+    expect(averagePoints([{ points: 4000 }, { points: 0 }, { points: 1 }])).toBe(1334);
+    expect(averagePoints([])).toBeNull();
+  });
+
   describe('clanGamesRows', () => {
     it('ranks members by points, then by name', () => {
       const rows = clanGamesRows([result('Cy', 500), result('Al', 4000), result('Bo', 500)]);
@@ -44,6 +51,7 @@ describe('Clan Games logic', () => {
         name: 'Al',
         tag: testTag('Al'),
         points: 550,
+        pointsInAllEvents: 9000,
         target: 1000,
         status: 'in_progress',
         percent: 55,
@@ -64,7 +72,7 @@ describe('Clan Games logic', () => {
 
     it('treats a missing target like none', () => {
       const [row] = clanGamesRows([
-        { name: 'Al', tag: testTag('Al'), points: 10, reachedCap: false },
+        { name: 'Al', tag: testTag('Al'), points: 10, pointsInAllEvents: 10, reachedCap: false },
       ]);
 
       expect([row.target, row.status, row.lateJoin]).toEqual([null, null, null]);

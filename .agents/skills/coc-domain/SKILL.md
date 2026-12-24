@@ -157,8 +157,10 @@ skill with the result.
   `ClanGamesRulesTest` as the executable specification.
 - The Clan Games schedule and the per-player point cap are game configuration
   that can change between seasons **(verify each season; the previous system
-  assumed the 22nd to the 28th of each month and a cap of 10,000)**. Keep both
-  configurable, never hard-coded in logic.
+  assumed the 22nd to the 28th of each month and a cap of 10,000)**. Both are
+  the defaults of `clanstats.clan-games.schedule`, from which
+  `ClanGamesSchedule` derives the next event; keep them configurable, never
+  hard-coded in logic.
 
 ## Donations
 

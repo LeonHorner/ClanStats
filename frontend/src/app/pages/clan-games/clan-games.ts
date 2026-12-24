@@ -28,6 +28,7 @@ import { ClanPage } from '../clan/clan-page';
 import {
   CLAN_TOP_TIER,
   StatusFilter,
+  averagePoints,
   clanGamesRows,
   commonTarget,
   dayValues,
@@ -125,6 +126,11 @@ export class ClanGames {
   protected readonly filter = computed(() => parseStatusFilter(this.status()));
   protected readonly rows = computed(() => filterRows(this.allRows(), this.filter()));
   protected readonly counts = computed(() => statusCounts(this.allRows()));
+  protected readonly average = computed(() => averagePoints(this.allRows()));
+  /** False for events of which only the totals are known, such as imported history. */
+  protected readonly hasDays = computed(
+    () => !this.days.hasValue() || this.days.value().days.length > 0,
+  );
   protected readonly target = computed(() => commonTarget(this.allRows()));
   protected readonly hasTargets = computed(() => this.allRows().some((row) => row.target !== null));
 

@@ -3,6 +3,8 @@ package app.clanstats.api.internal;
 import app.clanstats.api.internal.ApiResponses.PlayerClanGamesSeasonResponse;
 import app.clanstats.api.internal.ApiResponses.PlayerClanResponse;
 import app.clanstats.api.internal.ApiResponses.PlayerResponse;
+import app.clanstats.api.internal.ApiResponses.PlayerSummaryClanResponse;
+import app.clanstats.api.internal.ApiResponses.PlayerSummaryResponse;
 import app.clanstats.api.internal.ApiResponses.PlayerWarResponse;
 import app.clanstats.clangames.ClanGamesQueries;
 import app.clanstats.clans.ClanQueries;
@@ -30,6 +32,34 @@ class PlayersController {
         this.clans = clans;
         this.clanGames = clanGames;
         this.wars = wars;
+    }
+
+    @GetMapping
+    @Operation(
+            summary = "Search players",
+            description = "Current and former members of the clans ClanStats follows or followed, by name; "
+                    + "paged by limit and cursor.")
+    Page<PlayerSummaryResponse> search(
+            @RequestParam
+                    @Parameter(
+                            description =
+                                    "Part of the name or tag, 2 to 50 characters; upper and lower case are the same")
+                    String query,
+            @RequestParam(required = false) @Nullable Integer limit,
+            @RequestParam(required = false) @Nullable String cursor) {
+        int pageSize = Paging.limit(limit);
+        return Paging.page(
+                clans.searchPlayers(ApiParameters.searchText(query), pageSize + 1, ApiParameters.cursorPlayer(cursor)),
+                pageSize,
+                player -> ApiParameters.playerKey(player.name(), player.tag()),
+                player -> new PlayerSummaryResponse(
+                        player.tag().value(),
+                        player.name(),
+                        player.clan() == null
+                                ? null
+                                : new PlayerSummaryClanResponse(
+                                        player.clan().tag().value(),
+                                        player.clan().name())));
     }
 
     @GetMapping("/{tag}")

@@ -60,19 +60,26 @@ clanstats:
     # after its end still count as its final value.
     baseline-window: 1d
     settle-window: 2d
-    # Events with their rules, for example:
+    # Clan Games take place every month: days of the month (1 to 28) and time of day (UTC) of the
+    # start and the end, and the points a player can earn at most.
+    schedule:
+      enabled: true
+      start-day: 22
+      end-day: 28
+      time: "08:00"
+      points-cap: 10000
+    # Events that differ from the schedule; each takes the place of the scheduled one of its month:
     # events:
-    #   - start: 2027-01-22T08:00:00Z
-    #     end: 2027-01-28T08:00:00Z
+    #   - start: 2027-01-15T08:00:00Z
+    #     end: 2027-01-21T08:00:00Z
     #     points-cap: 10000
     events: []
     # Minimum points per member, for example (see docs/development.md):
     # targets:
     #   - valid-from: 2027-01-22T08:00:00Z
-    #     points: 1000
-    #     town-halls:
-    #       - from-level: 12
-    #         points: 2000
+    #     points: 1500
+    #     # Optional: 100 points per Town Hall level instead of the same points for everyone.
+    #     points-per-town-hall-level: 100
     targets: []
   # Clan families: tracked clans shown together, each clan in at most one family, for example:
   # families:

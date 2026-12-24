@@ -7,8 +7,12 @@ import static app.clanstats.jooq.Tables.TRACKED_CLANS;
 import static org.jooq.impl.DSL.case_;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.lower;
+import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.selectCount;
 import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.val;
 
 import app.clanstats.clans.ClanQueries;
 import app.clanstats.coc.Tag;
@@ -19,6 +23,7 @@ import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.SelectConditionStep;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -126,6 +131,29 @@ class JooqClanQueries implements ClanQueries {
                                         row.value7(),
                                         row.value8().toInstant()),
                         row.value4().toInstant()));
+    }
+
+    @Override
+    public List<PlayerMatchView> searchPlayers(String text, int limit, @Nullable PlayerPosition after) {
+        Condition match = PLAYERS.NAME.containsIgnoreCase(text).or(PLAYERS.TAG.containsIgnoreCase(text));
+        Condition page = after == null
+                ? noCondition()
+                : row(lower(PLAYERS.NAME), PLAYERS.TAG)
+                        .gt(lower(val(after.name())), val(after.tag().value()));
+        return dsl.select(PLAYERS.TAG, PLAYERS.NAME, CLANS.TAG, CLANS.NAME)
+                .from(PLAYERS)
+                .leftJoin(CLAN_MEMBERSHIPS)
+                .on(CLAN_MEMBERSHIPS.PLAYER_ID.eq(PLAYERS.ID).and(CLAN_MEMBERSHIPS.LEFT_AT.isNull()))
+                .leftJoin(CLANS)
+                .on(CLANS.ID.eq(CLAN_MEMBERSHIPS.CLAN_ID))
+                .where(match)
+                .and(page)
+                .orderBy(lower(PLAYERS.NAME), PLAYERS.TAG)
+                .limit(limit)
+                .fetch(row -> new PlayerMatchView(
+                        new Tag(row.value1()),
+                        row.value2(),
+                        row.value3() == null ? null : new ClanRef(new Tag(row.value3()), row.value4())));
     }
 
     private static Condition hasTrackingStatus(String status) {

@@ -79,6 +79,14 @@ class ClanGamesRepository {
                 .execute();
     }
 
+    /** Deletes an event with the baselines already observed for it. */
+    void deleteEvent(Event event) {
+        deleteResults(event.id());
+        dsl.deleteFrom(CLAN_GAMES_EVENTS)
+                .where(CLAN_GAMES_EVENTS.ID.eq(event.id()))
+                .execute();
+    }
+
     List<StoredTarget> targets() {
         Map<Long, List<TownHallPoints>> townHalls = dsl.selectFrom(CLAN_GAMES_TARGET_TOWN_HALLS)
                 .orderBy(CLAN_GAMES_TARGET_TOWN_HALLS.FROM_LEVEL)

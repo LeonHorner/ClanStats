@@ -74,6 +74,7 @@ class ClanGamesController {
                         result.playerName(),
                         result.points(),
                         result.reachedCap(),
+                        result.pointsInAllEvents(),
                         ApiMapping.targetPoints(result.target()),
                         ApiMapping.targetStatus(result.target()),
                         ApiMapping.lateJoin(result.lateJoin())))
@@ -83,7 +84,8 @@ class ClanGamesController {
     @GetMapping("/api/v1/clans/{tag}/clan-games/{start}/days")
     @Operation(
             summary = "Clan Games points per day of a clan",
-            description = "Points per event day of the clan and of each player, players by points.")
+            description = "Points per event day of the clan and of each player, players by points; "
+                    + "both lists are empty if only the totals of the event are known.")
     ClanGamesDaysResponse clanDays(
             @PathVariable @Parameter(description = "Clan tag, with or without #") String tag,
             @PathVariable @Parameter(description = "Start of the event (ISO 8601, UTC)") String start) {
