@@ -208,6 +208,10 @@
           "badgeUrl" : {
             "type" : [ "string", "null" ]
           },
+          "formerlyTracked" : {
+            "description" : "Whether the clan was tracked before and only its history is kept",
+            "type" : "boolean"
+          },
           "memberCount" : {
             "format" : "int32",
             "type" : "integer"
@@ -226,7 +230,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "memberCount", "name", "tag", "tracked", "updatedAt" ],
+        "required" : [ "formerlyTracked", "memberCount", "name", "tag", "tracked", "updatedAt" ],
         "type" : "object"
       },
       "ClanSummaryResponse" : {
@@ -243,9 +247,12 @@
           },
           "tag" : {
             "type" : "string"
+          },
+          "tracked" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "memberCount", "name", "tag" ],
+        "required" : [ "memberCount", "name", "tag", "tracked" ],
         "type" : "object"
       },
       "DonationBucketResponse" : {
@@ -1143,6 +1150,16 @@
       "get" : {
         "description" : "Clans whose statistics are collected, by name.",
         "operationId" : "trackedClans",
+        "parameters" : [ {
+          "description" : "Also list clans that are no longer tracked but have statistics",
+          "in" : "query",
+          "name" : "includeFormer",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {

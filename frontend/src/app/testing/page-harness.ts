@@ -117,6 +117,7 @@ export const clanResponse = {
   name: 'Example Clan',
   memberCount: 42,
   tracked: true,
+  formerlyTracked: false,
   updatedAt: '2026-12-25T10:00:00Z',
   badgeUrl: null,
 };

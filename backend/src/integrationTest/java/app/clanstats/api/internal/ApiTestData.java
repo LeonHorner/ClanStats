@@ -82,6 +82,21 @@ final class ApiTestData {
         war(clan, CURRENT_WAR, "in_war", null, 1, "20.000", 0, "0.000");
     }
 
+    /** Adds a clan that was tracked until its tracking was switched off. */
+    void formerClan(String tag, String name) {
+        clan(tag, name, null);
+        formerlyTracked(tag);
+    }
+
+    /** Marks a clan as formerly tracked; its data may never have been collected. */
+    void formerlyTracked(String tag) {
+        dsl.insertInto(TRACKED_CLANS)
+                .set(TRACKED_CLANS.CLAN_TAG, tag)
+                .set(TRACKED_CLANS.STATUS, "inactive")
+                .set(TRACKED_CLANS.ADDED_AT, utc(UPDATED))
+                .execute();
+    }
+
     private long clan(String tag, String name, @Nullable String badge) {
         return dsl.insertInto(CLANS)
                 .set(CLANS.TAG, tag)

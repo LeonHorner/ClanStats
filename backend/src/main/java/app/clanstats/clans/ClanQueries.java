@@ -9,9 +9,18 @@ import org.jspecify.annotations.Nullable;
 /** Read access to clans, members and players for the HTTP API. */
 public interface ClanQueries {
 
-    /** A clan with the number of its current members. */
+    /**
+     * A clan with the number of its current members. A clan that is neither tracked nor formerly
+     * tracked is only known from the data of others, for example as the new clan of a player.
+     */
     record ClanView(
-            Tag tag, String name, @Nullable String badgeUrl, int memberCount, boolean tracked, Instant updatedAt) {}
+            Tag tag,
+            String name,
+            @Nullable String badgeUrl,
+            int memberCount,
+            boolean tracked,
+            boolean formerlyTracked,
+            Instant updatedAt) {}
 
     /** A current member of a clan; {@code role} is {@code member}, {@code elder}, {@code co_leader} or {@code leader}. */
     record MemberView(Tag tag, String name, String role, int townHallLevel, Instant joinedAt) {}
@@ -28,6 +37,9 @@ public interface ClanQueries {
 
     /** Active tracked clans whose data has been collected, by name. */
     List<ClanView> trackedClans();
+
+    /** Active and formerly tracked clans whose data has been collected or imported, by name. */
+    List<ClanView> trackedAndFormerClans();
 
     Optional<ClanView> clan(Tag tag);
 

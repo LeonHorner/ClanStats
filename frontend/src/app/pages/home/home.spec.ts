@@ -2,12 +2,13 @@ import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { PageHarness } from '../../testing/page-harness';
 
-async function open() {
+async function open(formerClans: object[] = []) {
   const page = await PageHarness.open('/', '2026-12-25T10:00:00Z');
   await page.respondAll({
-    '/api/v1/clans': [
-      { tag: '#9QGRJC', name: 'Rival Clan', memberCount: 38, badgeUrl: null },
-      { tag: '#2PQ0LY', name: 'Example Clan', memberCount: 42, badgeUrl: null },
+    '/api/v1/clans?includeFormer=true': [
+      { tag: '#9QGRJC', name: 'Rival Clan', memberCount: 38, badgeUrl: null, tracked: true },
+      { tag: '#2PQ0LY', name: 'Example Clan', memberCount: 42, badgeUrl: null, tracked: true },
+      ...formerClans,
     ],
     '/api/v1/families': [{ id: 'example', name: 'Example Family', clans: [{ tag: '#2PQ0LY' }] }],
   });
@@ -36,6 +37,21 @@ describe('Home page', () => {
       page.element.querySelector('[aria-labelledby="home-clans"] a')?.getAttribute('href'),
     ).toBe('/clans/9QGRJC');
     expect(page.texts('[aria-labelledby="home-families"] .row-name')).toEqual(['Example Family']);
+  });
+
+  it('finds a clan that is no longer followed and says so', async () => {
+    const page = await open([
+      { tag: '#YYLQ2', name: 'Former Clan', memberCount: 0, badgeUrl: null, tracked: false },
+    ]);
+    expect(page.texts('[aria-labelledby="home-clans"] .row-hint')).toEqual(['No longer followed']);
+
+    await type(page, '#clan-search', 'former');
+
+    expect(page.texts('[aria-labelledby="home-clans"] .row-name')).toEqual(['Former Clan']);
+    expect(page.text('[aria-labelledby="home-clans"] a')).not.toContain('members');
+    expect(
+      page.element.querySelector('[aria-labelledby="home-clans"] a')?.getAttribute('href'),
+    ).toBe('/clans/YYLQ2');
   });
 
   it('opens a player by tag', async () => {
@@ -116,7 +132,7 @@ describe('Home page', () => {
     });
 
     expect(page.text('.empty')).toBe(
-      'No clan or member found. ClanStats shows only the clans it follows; check the name or tag.',
+      'No clan or member found. ClanStats shows only clans it follows or followed; check the name or tag.',
     );
     expect(page.text('#search-status')).toBe('No clan or member found.');
   });

@@ -32,12 +32,14 @@ class JooqClanQueries implements ClanQueries {
                     .and(CLAN_MEMBERSHIPS.LEFT_AT.isNull()))
             .as("member_count");
 
-    private static final Condition TRACKED_CLANS_ONLY = exists(selectOne()
-            .from(TRACKED_CLANS)
-            .where(TRACKED_CLANS.CLAN_TAG.eq(CLANS.TAG))
-            .and(TRACKED_CLANS.STATUS.eq("active")));
+    private static final Condition IS_TRACKED = hasTrackingStatus("active");
 
-    private static final Field<Boolean> TRACKED = field(TRACKED_CLANS_ONLY).as("tracked");
+    private static final Condition IS_FORMERLY_TRACKED = hasTrackingStatus("inactive");
+
+    private static final Field<Boolean> TRACKED = field(IS_TRACKED).as("tracked");
+
+    private static final Field<Boolean> FORMERLY_TRACKED =
+            field(IS_FORMERLY_TRACKED).as("formerly_tracked");
 
     private static final Field<Integer> ROLE_RANK = case_(CLAN_MEMBERSHIPS.ROLE)
             .when("leader", 0)
@@ -53,7 +55,12 @@ class JooqClanQueries implements ClanQueries {
 
     @Override
     public List<ClanView> trackedClans() {
-        return clans(TRACKED_CLANS_ONLY).orderBy(CLANS.NAME, CLANS.TAG).fetch(JooqClanQueries::clan);
+        return clansByName(IS_TRACKED);
+    }
+
+    @Override
+    public List<ClanView> trackedAndFormerClans() {
+        return clansByName(IS_TRACKED.or(IS_FORMERLY_TRACKED));
     }
 
     @Override
@@ -121,8 +128,26 @@ class JooqClanQueries implements ClanQueries {
                         row.value4().toInstant()));
     }
 
+    private static Condition hasTrackingStatus(String status) {
+        return exists(selectOne()
+                .from(TRACKED_CLANS)
+                .where(TRACKED_CLANS.CLAN_TAG.eq(CLANS.TAG))
+                .and(TRACKED_CLANS.STATUS.eq(status)));
+    }
+
+    private List<ClanView> clansByName(Condition condition) {
+        return clans(condition).orderBy(CLANS.NAME, CLANS.TAG).fetch(JooqClanQueries::clan);
+    }
+
     private SelectConditionStep<? extends Record> clans(Condition condition) {
-        return dsl.select(CLANS.TAG, CLANS.NAME, CLANS.BADGE_URL, CLANS.UPDATED_AT, MEMBER_COUNT, TRACKED)
+        return dsl.select(
+                        CLANS.TAG,
+                        CLANS.NAME,
+                        CLANS.BADGE_URL,
+                        CLANS.UPDATED_AT,
+                        MEMBER_COUNT,
+                        TRACKED,
+                        FORMERLY_TRACKED)
                 .from(CLANS)
                 .where(condition);
     }
@@ -134,6 +159,7 @@ class JooqClanQueries implements ClanQueries {
                 row.get(CLANS.BADGE_URL),
                 row.get(MEMBER_COUNT),
                 row.get(TRACKED),
+                row.get(FORMERLY_TRACKED),
                 row.get(CLANS.UPDATED_AT).toInstant());
     }
 }

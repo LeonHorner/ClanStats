@@ -8,6 +8,8 @@ export const PAGES = [
   '/de/clans/2PQ0LY/raid-weekends',
   '/de/clans/2PQ0LY/donations',
   '/de/clans/2PQ0LY/members',
+  '/de/clans/YYLQ2',
+  '/de/clans/YYLQ2/members',
   '/de/players/90LJQP',
   '/de/families/example',
   '/de/legal/imprint',
