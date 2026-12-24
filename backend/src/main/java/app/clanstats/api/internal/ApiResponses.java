@@ -12,10 +12,19 @@ final class ApiResponses {
     private ApiResponses() {}
 
     record ClanSummaryResponse(
-            String tag, String name, @Nullable String badgeUrl, int memberCount) {}
+            String tag, String name, @Nullable String badgeUrl, int memberCount, boolean tracked) {}
 
     record ClanResponse(
-            String tag, String name, @Nullable String badgeUrl, int memberCount, boolean tracked, Instant updatedAt) {}
+            String tag,
+            String name,
+            @Nullable String badgeUrl,
+            int memberCount,
+            boolean tracked,
+
+            @Schema(description = "Whether the clan was tracked before and only its history is kept")
+            boolean formerlyTracked,
+
+            Instant updatedAt) {}
 
     record ClanMemberResponse(String tag, String name, String role, int townHallLevel, Instant joinedAt) {}
 

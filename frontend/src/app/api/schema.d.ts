@@ -564,6 +564,8 @@ export interface components {
         };
         ClanResponse: {
             badgeUrl?: string | null;
+            /** @description Whether the clan was tracked before and only its history is kept */
+            formerlyTracked: boolean;
             /** Format: int32 */
             memberCount: number;
             name: string;
@@ -578,6 +580,7 @@ export interface components {
             memberCount: number;
             name: string;
             tag: string;
+            tracked: boolean;
         };
         DonationBucketResponse: {
             /** Format: int64 */
@@ -976,7 +979,10 @@ export interface operations {
     };
     trackedClans: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Also list clans that are no longer tracked but have statistics */
+                includeFormer?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;

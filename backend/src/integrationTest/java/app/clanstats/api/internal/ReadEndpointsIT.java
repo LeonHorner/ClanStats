@@ -34,6 +34,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Import(IntegrationTestConfiguration.class)
 class ReadEndpointsIT {
 
+    private static final String FORMER_CLAN = "#9LQ8P";
+
     @Autowired
     private MockMvcTester mvc;
 
@@ -69,8 +71,45 @@ class ReadEndpointsIT {
                     .bodyJson()
                     .isStrictlyEqualTo("""
                             [{"tag":"#2PQ0LY","name":"Example Clan",
-                              "badgeUrl":"https://example.test/badges/200/example.png","memberCount":2}]
+                              "badgeUrl":"https://example.test/badges/200/example.png","memberCount":2,"tracked":true}]
                             """);
+        }
+
+        @Test
+        void formerlyTrackedClans_areNotListedByDefault() {
+            data.formerClan(FORMER_CLAN, "A Former Clan");
+
+            assertThat(mvc.get().uri("/api/v1/clans"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .extractingPath("$[*].tag")
+                    .isEqualTo(List.of(CLAN));
+        }
+
+        /** The other clan is known only as an opponent, so it is not a formerly tracked clan. */
+        @Test
+        void formerlyTrackedClans_areListedOnRequest() {
+            data.formerClan(FORMER_CLAN, "A Former Clan");
+
+            assertThat(mvc.get().uri("/api/v1/clans?includeFormer=true"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isStrictlyEqualTo("""
+                            [{"tag":"#9LQ8P","name":"A Former Clan","badgeUrl":null,"memberCount":0,"tracked":false},
+                             {"tag":"#2PQ0LY","name":"Example Clan",
+                              "badgeUrl":"https://example.test/badges/200/example.png","memberCount":2,"tracked":true}]
+                            """);
+        }
+
+        @Test
+        void formerlyTrackedClan_withoutData_isNotListed() {
+            data.formerlyTracked(FORMER_CLAN);
+
+            assertThat(mvc.get().uri("/api/v1/clans?includeFormer=true"))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .extractingPath("$[*].tag")
+                    .isEqualTo(List.of(CLAN));
         }
 
         @Test
@@ -81,17 +120,30 @@ class ReadEndpointsIT {
                     .isStrictlyEqualTo("""
                             {"tag":"#2PQ0LY","name":"Example Clan",
                              "badgeUrl":"https://example.test/badges/200/example.png","memberCount":2,"tracked":true,
-                             "updatedAt":"2026-12-13T12:00:00Z"}
+                             "formerlyTracked":false,"updatedAt":"2026-12-13T12:00:00Z"}
                             """);
         }
 
         @Test
-        void untrackedClan_isMarkedAsNotTracked() {
+        void neverTrackedClan_isMarkedAsNeitherTrackedNorFormerlyTracked() {
             assertThat(mvc.get().uri("/api/v1/clans/{tag}", OTHER_CLAN))
                     .hasStatusOk()
                     .bodyJson()
-                    .extractingPath("$.tracked")
-                    .isEqualTo(false);
+                    .isLenientlyEqualTo("""
+                            {"tracked":false,"formerlyTracked":false}
+                            """);
+        }
+
+        @Test
+        void formerlyTrackedClan_isMarkedAsFormerlyTracked() {
+            data.formerClan(FORMER_CLAN, "A Former Clan");
+
+            assertThat(mvc.get().uri("/api/v1/clans/{tag}", FORMER_CLAN))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .isLenientlyEqualTo("""
+                            {"tracked":false,"formerlyTracked":true}
+                            """);
         }
 
         @Test

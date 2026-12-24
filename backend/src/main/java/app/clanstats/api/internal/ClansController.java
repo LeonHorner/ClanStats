@@ -11,6 +11,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -26,10 +27,14 @@ class ClansController {
 
     @GetMapping
     @Operation(summary = "Tracked clans", description = "Clans whose statistics are collected, by name.")
-    List<ClanSummaryResponse> trackedClans() {
-        return clans.trackedClans().stream()
-                .map(clan ->
-                        new ClanSummaryResponse(clan.tag().value(), clan.name(), clan.badgeUrl(), clan.memberCount()))
+    List<ClanSummaryResponse> trackedClans(
+            @RequestParam(defaultValue = "false")
+                    @Parameter(description = "Also list clans that are no longer tracked but have statistics")
+                    boolean includeFormer) {
+        var views = includeFormer ? clans.trackedAndFormerClans() : clans.trackedClans();
+        return views.stream()
+                .map(clan -> new ClanSummaryResponse(
+                        clan.tag().value(), clan.name(), clan.badgeUrl(), clan.memberCount(), clan.tracked()))
                 .toList();
     }
 
@@ -39,7 +44,13 @@ class ClansController {
         Tag clanTag = ApiParameters.tag(tag);
         var clan = clans.clan(clanTag).orElseThrow(() -> notFound(clanTag));
         return new ClanResponse(
-                clan.tag().value(), clan.name(), clan.badgeUrl(), clan.memberCount(), clan.tracked(), clan.updatedAt());
+                clan.tag().value(),
+                clan.name(),
+                clan.badgeUrl(),
+                clan.memberCount(),
+                clan.tracked(),
+                clan.formerlyTracked(),
+                clan.updatedAt());
     }
 
     @GetMapping("/{tag}/members")

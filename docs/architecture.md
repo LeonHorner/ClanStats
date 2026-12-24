@@ -92,7 +92,12 @@ player needs its own request.
 - **Tracked clans.** Version 1.0.0 reads the tracked clan tags from
   configuration (`CLANSTATS_TRACKED_CLANS`) and synchronizes them into the
   `tracked_clans` table at startup. All collection logic works on the table,
-  so later self-service registration only adds an interface.
+  so later self-service registration only adds an interface. A clan removed
+  from the configuration becomes `inactive`: nothing more is collected, but its
+  statistics stay, and the start page and the search keep listing it as no
+  longer followed. The same status marks clans of an imported history. A clan
+  without a row was never tracked and is not listed; it is only known from the
+  data of others, for example as the new clan of a player.
 - **Raw snapshots.** Every API response that describes a resource (200, and
   403 or 404 for private or missing resources) is stored compressed before it
   is processed, in the same transaction that publishes the event for its

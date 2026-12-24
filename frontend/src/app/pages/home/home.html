@@ -49,10 +49,15 @@
                   <span class="row-main">
                     <span class="row-name">{{ clan.name }}</span>
                     <span class="row-sub">{{ clan.tag }}</span>
+                    @if (!clan.tracked) {
+                      <span class="row-hint" i18n="@@clan.formerlyTracked">No longer followed</span>
+                    }
                   </span>
-                  <span class="meta" i18n="@@family.memberCount"
-                    >{{ clan.memberCount | number }} members</span
-                  >
+                  @if (clan.tracked) {
+                    <span class="meta" i18n="@@family.memberCount"
+                      >{{ clan.memberCount | number }} members</span
+                    >
+                  }
                   <app-icon name="forward" />
                 </a>
               </li>
@@ -60,8 +65,8 @@
           </ul>
         } @else if (memberMatches().length === 0 && !searchingMembers()) {
           <p class="empty" i18n="@@home.noClan">
-            No clan or member found. ClanStats shows only the clans it follows; check the name or
-            tag.
+            No clan or member found. ClanStats shows only clans it follows or followed; check the
+            name or tag.
           </p>
         }
         @if (memberMatches().length > 0) {

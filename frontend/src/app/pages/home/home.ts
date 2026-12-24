@@ -17,7 +17,7 @@ import { Icon } from '../../ui/icon';
 import { Skeleton } from '../../ui/skeleton';
 import { matchClans, matchMembers, parseTag } from './home.logic';
 
-/** Start page: find a clan ClanStats follows, or open a player by tag. */
+/** Start page: find a clan ClanStats follows or followed, or open a player by tag. */
 @Component({
   selector: 'app-home',
   imports: [DecimalPipe, RouterLink, ErrorState, Icon, Skeleton],
@@ -28,7 +28,9 @@ export class Home {
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
 
-  protected readonly clans = httpResource<ApiType<'ClanSummaryResponse'>[]>(() => '/api/v1/clans');
+  protected readonly clans = httpResource<ApiType<'ClanSummaryResponse'>[]>(
+    () => '/api/v1/clans?includeFormer=true',
+  );
   protected readonly families = httpResource<ApiType<'FamilyResponse'>[]>(() => '/api/v1/families');
   protected readonly query = signal('');
   protected readonly matches = computed(() =>

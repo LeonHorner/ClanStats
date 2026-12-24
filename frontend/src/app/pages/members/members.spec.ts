@@ -55,6 +55,28 @@ describe('Members page', () => {
     expect(page.text('.empty')).toBe('Nobody found. Check the spelling or search for the tag.');
   });
 
+  it('shows a clan that is no longer followed without known members', async () => {
+    const page = await PageHarness.open('/clans/2PQ0LY/members', '2026-12-15T10:00:00Z');
+    await page.respondAll({
+      [CLAN]: { ...clanResponse, tracked: false, formerlyTracked: true },
+      [`${CLAN}/members`]: [],
+      [`${CLAN}/donations`]: {
+        from: '2026-12-01T00:00:00Z',
+        to: '2026-12-15T10:00:00Z',
+        members: [],
+      },
+    });
+
+    expect(page.text('app-clan-head app-pill')).toBe('No longer followed');
+    expect(page.text('.empty')).toBe('No current members are known for this clan.');
+  });
+
+  it('does not mark a followed clan', async () => {
+    const page = await open();
+
+    expect(page.element.querySelector('app-clan-head app-pill')).toBeNull();
+  });
+
   it('sorts the table by a column', async () => {
     const page = await open();
     const header = () => page.find('th[aria-sort]');
