@@ -1,6 +1,10 @@
 """Unit tests of the deployment agent: python3 -m unittest discover -s deploy/agent"""
 
+import subprocess
+import tempfile
 import unittest
+from dataclasses import replace
+from pathlib import Path
 
 import clanstats_deploy as agent
 
@@ -95,8 +99,69 @@ class CheckTest(unittest.TestCase):
         agent.check(deployment(1), config("production"), on_main=True, staged=True)
 
 
+class ReleaseVersionTest(unittest.TestCase):
+    def test_names_the_release_of_the_commit(self):
+        self.assertEqual(agent.release_version(["v1.2.0"]), "1.2.0")
+
+    def test_names_a_beta(self):
+        self.assertEqual(agent.release_version(["v1.3.0-beta.1"]), "1.3.0-beta.1")
+
+    def test_prefers_the_stable_release_to_its_betas(self):
+        self.assertEqual(agent.release_version(["v1.3.0-beta.1", "v1.3.0", "v1.3.0-beta.2"]), "1.3.0")
+
+    def test_compares_versions_as_numbers(self):
+        self.assertEqual(agent.release_version(["v1.3.0-beta.10", "v1.3.0-beta.9"]), "1.3.0-beta.10")
+
+    def test_ignores_tags_that_are_no_release(self):
+        self.assertIsNone(agent.release_version(["latest", "v1.2", "v1.2.0-rc.1", "v1.2.0\nX=1"]))
+
+    def test_without_tags_there_is_no_version(self):
+        self.assertIsNone(agent.release_version([]))
+
+
+class TagsTest(unittest.TestCase):
+    def test_finds_the_tags_of_the_commit_on_every_page(self):
+        github = agent.GitHub("https://api.example.test", "example/clanstats", "token")
+        other = {"name": "v0.0.1", "commit": {"sha": "b" * 40}}
+        pages = {
+            "/tags?per_page=100&page=1": [other] * 100,
+            "/tags?per_page=100&page=2": [other, {"name": "v1.2.0", "commit": {"sha": SHA}}],
+        }
+        github._request = lambda method, path: pages[path]
+
+        self.assertEqual(github.tags(SHA), ["v1.2.0"])
+
+
+class ImagesFileTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.file = Path(directory.name) / "images.env"
+        self.host = agent.Host(replace(config(), deploy_dir=directory.name))
+        self.host._compose = lambda *args: subprocess.CompletedProcess(args, 0)
+
+    def test_keeps_the_version_with_the_images(self):
+        released = agent.Images(BACKEND, FRONTEND, "1.2.0")
+
+        self.host.deploy(released)
+
+        self.assertIn("CLANSTATS_VERSION=1.2.0\n", self.file.read_text())
+        self.assertEqual(self.host.running_images(), released)
+
+    def test_a_deployment_without_a_release_has_no_version(self):
+        self.host.deploy(agent.Images(BACKEND, FRONTEND))
+
+        self.assertEqual(self.host.running_images(), agent.Images(BACKEND, FRONTEND))
+
+    def test_reads_a_file_written_before_versions_were_kept(self):
+        self.file.write_text(f"CLANSTATS_BACKEND_IMAGE={BACKEND}\nCLANSTATS_FRONTEND_IMAGE={FRONTEND}\n")
+
+        self.assertEqual(self.host.running_images(), agent.Images(BACKEND, FRONTEND))
+
+
 class FakeGitHub:
-    def __init__(self, deployments, on_main=True, staged=True):
+    def __init__(self, deployments, on_main=True, staged=True, tags=()):
+        self._tags = tags
         self._deployments = deployments
         self._on_main = on_main
         self._staged = staged
@@ -110,6 +175,11 @@ class FakeGitHub:
 
     def staged(self, images):
         return self._staged
+
+    def tags(self, sha):
+        if isinstance(self._tags, Exception):
+            raise self._tags
+        return list(self._tags)
 
     def status(self, deployment_id, state, description, environment_url=None):
         self.statuses.append((deployment_id, state, description, environment_url))
@@ -157,6 +227,21 @@ class RunTest(unittest.TestCase):
                 (7, "success", "Deployed aaaaaaa", "https://staging.example.test"),
             ],
         )
+
+    def test_deploys_a_released_commit_with_its_version(self):
+        github, host = FakeGitHub([deployment(7)], tags=["v1.2.0"]), FakeHost(self.OLD)
+
+        agent.run(config(), github, host)
+
+        self.assertEqual(host.current, agent.Images(BACKEND, FRONTEND, "1.2.0"))
+
+    def test_deploys_without_a_version_when_it_cannot_be_looked_up(self):
+        github, host = FakeGitHub([deployment(7)], tags=OSError("GitHub is down")), FakeHost(self.OLD)
+
+        agent.run(config(), github, host)
+
+        self.assertEqual(host.current, self.NEW)
+        self.assertEqual(github.statuses[-1][1], "success")
 
     def test_a_failed_step_restores_the_previous_images_and_reports_the_failure(self):
         github, host = FakeGitHub([deployment(7)]), FakeHost(self.OLD, fail_at="smoke_test")

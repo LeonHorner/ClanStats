@@ -29,6 +29,12 @@ described in [deploy/README.md](../deploy/README.md#setting-up-a-host).
 - **Status:** the repository's **Environments** page lists what runs where,
   with the history of every deployment. The workflow run fails when the
   deployment fails.
+- **Version:** the footer of the website names the running version: the release,
+  linked to its notes, or between two releases the commit, linked to GitHub.
+  The agent looks up the release of the commit when it deploys, so a commit
+  that is released later keeps showing the commit until its next deployment.
+  Changes to the agent or to `deploy/compose.yaml` reach a host only when the
+  provisioning playbook runs again.
 
 **When deployments happen:** every `main` commit goes to staging after CI has
 published its images; a stable release (Actions → Release) goes to production, a beta does not. Both

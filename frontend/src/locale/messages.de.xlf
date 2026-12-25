@@ -61,6 +61,12 @@
         <target>Feedback geben oder Problem melden</target>
       </segment>
     </unit>
+    <unit id="shell.version">
+      <segment>
+        <source>Version <ph id="0" equiv="INTERPOLATION" disp="{{ version.name }}"/></source>
+        <target>Version <ph id="0" equiv="INTERPOLATION" disp="{{ version.name }}"/></target>
+      </segment>
+    </unit>
     <unit id="shell.license">
       <segment>
         <source> ClanStats is free software under the GNU AGPL 3.0. <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;sourceCodeUrl&quot;&gt;" dispEnd="&lt;/a&gt;">Source code</pc> · <pc id="1" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a href=&quot;/third-party-licenses.txt&quot;&gt;" dispEnd="&lt;/a&gt;">Third-party licenses</pc></source>

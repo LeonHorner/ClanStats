@@ -9,6 +9,7 @@ import { NavItem, clanNavigation, isCurrent } from './layout/navigation';
 import { tagFromPath } from './core/clan-tag';
 import { ClanContext } from './core/clan-context';
 import { AppUpdates } from './core/app-updates';
+import { RUNNING_VERSION } from './core/running-version';
 import { httpResource } from '@angular/common/http';
 import { ApiType } from './api/api';
 import { FAN_CONTENT_POLICY_URL, FEEDBACK_URL, SOURCE_CODE_URL } from './core/links';
@@ -59,6 +60,7 @@ export class App {
   });
 
   protected readonly settingsOpen = signal(false);
+  protected readonly version = inject(RUNNING_VERSION);
   protected readonly sourceCodeUrl = SOURCE_CODE_URL;
   protected readonly fanContentPolicyUrl = FAN_CONTENT_POLICY_URL;
   protected readonly feedbackUrl = FEEDBACK_URL;

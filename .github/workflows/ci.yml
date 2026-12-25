@@ -359,6 +359,7 @@ jobs:
               --label "org.opencontainers.image.source=${SOURCE}" \
               --label "org.opencontainers.image.revision=${REVISION}" \
               --label "org.opencontainers.image.licenses=AGPL-3.0-only" \
+              --build-arg "REVISION=${REVISION}" \
               -t "clanstats-${component}:ci" "${component}"
           done
       - name: Start the images

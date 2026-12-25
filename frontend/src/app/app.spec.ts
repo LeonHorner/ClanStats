@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, TransferState } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
 import { ClanContext } from './core/clan-context';
+import { RUNNING_VERSION_STATE } from './core/running-version';
 import { SwUpdate, VersionEvent } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 
@@ -102,6 +103,22 @@ describe('App', () => {
       (a) => a.textContent.trim() === 'Source code',
     );
     expect(link?.getAttribute('href')).toBe('https://github.com/LeonHorner/ClanStats');
+  });
+
+  it('shows the running version the server handed over', async () => {
+    const url = 'https://example.test/releases/1.2.3';
+    TestBed.inject(TransferState).set(RUNNING_VERSION_STATE, { name: '1.2.3', url });
+
+    const element = await render('/');
+
+    const link = element.querySelector(`.footer a[href="${url}"]`);
+    expect(link?.textContent.trim()).toBe('Version 1.2.3');
+  });
+
+  it('shows no version when it is unknown', async () => {
+    const element = await render('/');
+
+    expect(element.querySelector('.footer')?.textContent).not.toContain('Version');
   });
 
   it("links the clan's family in the sidebar", async () => {
