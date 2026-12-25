@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Location, ViewportScroller } from '@angular/common';
@@ -10,6 +18,7 @@ import { TopBar } from './layout/top-bar';
 import { NavItem, clanNavigation, isCurrent } from './layout/navigation';
 import { tagFromPath } from './core/clan-tag';
 import { SceneService } from './core/scene.service';
+import { LanguageSwitch } from './core/language-switch';
 import { ClanContext } from './core/clan-context';
 import { AppUpdates } from './core/app-updates';
 import { RUNNING_VERSION } from './core/running-version';
@@ -74,6 +83,8 @@ export class App {
   protected readonly topBar = inject(TopBar);
   protected readonly scene = inject(SceneService);
   private readonly scroller = inject(ViewportScroller);
+  private readonly document = inject(DOCUMENT);
+  private readonly languageSwitch = inject(LanguageSwitch);
 
   protected readonly settingsOpen = signal(false);
   /** The button that opened the settings, which gets the focus back. */
@@ -92,8 +103,11 @@ export class App {
         takeUntilDestroyed(),
       )
       .subscribe(() => {
-        this.settingsOpen.set(false);
+        this.hideSettings();
       });
+    afterNextRender(() => {
+      this.continueAfterLanguageSwitch();
+    });
   }
 
   protected current(item: NavItem): boolean {
@@ -102,12 +116,16 @@ export class App {
 
   protected toggleSettings(event: Event): void {
     this.settingsButton = event.currentTarget as HTMLElement;
-    this.settingsOpen.update((open) => !open);
+    if (this.settingsOpen()) {
+      this.hideSettings();
+    } else {
+      this.settingsOpen.set(true);
+    }
   }
 
   protected closeSettings(): void {
     if (this.settingsOpen()) {
-      this.settingsOpen.set(false);
+      this.hideSettings();
       this.settingsButton?.focus();
     }
   }
@@ -115,15 +133,44 @@ export class App {
   /** Closes the settings on a click next to them. */
   protected clicked(event: Event): void {
     if (!belongsToSettings(event.target)) {
-      this.settingsOpen.set(false);
+      this.hideSettings();
     }
   }
 
   /** Closes the settings when the keyboard moves on, so that they never cover the focus. */
   protected settingsLeft(event: FocusEvent): void {
     if (event.relatedTarget && !belongsToSettings(event.relatedTarget)) {
-      this.settingsOpen.set(false);
+      this.hideSettings();
     }
+  }
+
+  private hideSettings(): void {
+    this.settingsOpen.set(false);
+    this.document.documentElement.removeAttribute('data-settings');
+  }
+
+  /**
+   * Takes over after a switch of the language, when index.html already shows open settings
+   * (`data-settings` on the root element) and the same place on the page.
+   */
+  private continueAfterLanguageSwitch(): void {
+    const view = this.languageSwitch.take();
+    if (!view) {
+      return;
+    }
+    this.settingsOpen.set(true);
+    this.settingsButton = this.visibleSettingsButton();
+    if (view.keyboard) {
+      this.document
+        .querySelector<HTMLElement>('#settings-panel [aria-current]')
+        ?.focus({ preventScroll: true });
+    }
+  }
+
+  /** The sidebar and the top bar each have a button; the style sheet shows one of them. */
+  private visibleSettingsButton(): HTMLElement | null {
+    const buttons = this.document.querySelectorAll<HTMLElement>('[aria-controls="settings-panel"]');
+    return Array.from(buttons).find((button) => button.getClientRects().length > 0) ?? null;
   }
 
   /** The start page links to itself, which alone would do nothing. */

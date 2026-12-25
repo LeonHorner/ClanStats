@@ -32,10 +32,44 @@
         if (localStorage.getItem('clanstats-history')) {
           document.documentElement.setAttribute('data-returning', '');
         }
+        // After a switch of the language the settings stay open (see LanguageSwitch).
+        var view = JSON.parse(sessionStorage.getItem('clanstats-language-switch'));
+        if (view && view.url === location.pathname + location.search) {
+          document.documentElement.setAttribute('data-settings', '');
+        }
       } catch (e) {}
     </script>
+    <style>
+      /* Here and not in the style sheet, which may arrive after the first paint. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+      [data-settings] .settings-panel[hidden] {
+        display: flex;
+      }
+      [data-settings] .settings-panel {
+        animation: none;
+      }
+      [data-settings] .settings-backdrop[hidden] {
+        display: block;
+      }
+    </style>
   </head>
   <body>
     <app-root></app-root>
+    <script>
+      if (document.documentElement.hasAttribute('data-settings')) {
+        scrollTo(0, view.scroll);
+        // The top bar shows the product name at once if it is scrolled away (see TopBar).
+        var bar = document.querySelector('.topbar-clear');
+        var heading = document.querySelector('[appproductname]');
+        if (bar && heading && heading.getBoundingClientRect().bottom <= 60) {
+          bar.classList.remove('topbar-clear');
+          document.documentElement.setAttribute('data-name-gone', '');
+        }
+      }
+    </script>
   </body>
 </html>
