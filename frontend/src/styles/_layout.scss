@@ -141,7 +141,6 @@ $wide: 960px;
 .settings-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   margin: 0;
   padding: 0;
   border: 0;
@@ -149,6 +148,8 @@ $wide: 960px;
 }
 
 .settings-legend {
+  // A margin instead of a gap on the group: a legend is not a flex item, so a gap skips it.
+  margin-bottom: var(--space-2);
   padding: 0;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -190,7 +191,7 @@ $wide: 960px;
   &[aria-current='true'],
   &[aria-current='page'] {
     background: var(--surface);
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-segment);
     color: var(--accent);
     font-weight: 700;
   }
