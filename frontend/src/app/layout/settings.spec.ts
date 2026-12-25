@@ -17,8 +17,9 @@ describe('Settings', () => {
     document.documentElement.removeAttribute('data-scene');
   });
 
-  async function render(): Promise<HTMLElement> {
+  async function render(startPage = true): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(Settings);
+    fixture.componentRef.setInput('startPage', startPage);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
@@ -41,16 +42,20 @@ describe('Settings', () => {
     expect(TestBed.inject(ThemeService).preference()).toBe('dark');
   });
 
-  it('lets the scene follow the design and explains what that means', async () => {
+  it('lets the scene follow the design', async () => {
     const element = await render();
-    const hint = () => element.querySelector('#scene-hint')?.textContent.trim();
-    expect(hint()).toBe('Day from 7 am to 7 pm, otherwise night.');
 
     element.querySelector<HTMLInputElement>('input[name="scene"][value="theme"]')?.click();
     await TestBed.inject(ApplicationRef).whenStable();
 
     expect(TestBed.inject(SceneService).preference()).toBe('theme');
-    expect(hint()).toBe('Day in the light, night in the dark design.');
+  });
+
+  it('offers the scene on the start page only', async () => {
+    const element = await render(false);
+
+    const names = Array.from(element.querySelectorAll('input')).map((input) => input.name);
+    expect(names).toEqual(['theme', 'theme', 'theme']);
   });
 
   it('labels every option', async () => {

@@ -48,6 +48,17 @@ $middle-start: 380;
   }
 }
 
+:root {
+  // The upper edge of the pictures
+  --scene-sky: #62b0e1;
+}
+
+// iPhones color the status bar like the background of the body, which shows nowhere else (older ones
+// and Android: SkyColor).
+body:has(.topbar-clear) {
+  background: var(--scene-sky);
+}
+
 .shell-start {
   // How far the hills reach below the picture.
   --scene-ground: 62px;
@@ -142,6 +153,10 @@ $middle-start: 380;
 }
 
 @mixin night($root) {
+  #{$root} {
+    --scene-sky: #0c1427;
+  }
+
   #{$root} .shell-start .content::before {
     background-image: url('./scene/phone-low-night.webp');
 

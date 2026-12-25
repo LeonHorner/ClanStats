@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  LOCALE_ID,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -18,7 +25,7 @@ interface SceneOption {
   readonly label: string;
 }
 
-/** The choice of the theme, the scene of the start page and the language. */
+/** The choice of the theme, the language and, on the start page, its scene. */
 @Component({
   selector: 'app-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,34 +63,25 @@ interface SceneOption {
         }
       </div>
     </fieldset>
-    <fieldset class="settings-group" aria-describedby="scene-hint">
-      <legend class="settings-legend" i18n="@@settings.scene">Valley on the start page</legend>
-      <div class="segmented">
-        @for (option of scenes; track option.value) {
-          <label class="segmented-option">
-            <input
-              type="radio"
-              name="scene"
-              [value]="option.value"
-              [checked]="scene.preference() === option.value"
-              (change)="scene.choose(option.value)"
-            />
-            <span>{{ option.label }}</span>
-          </label>
-        }
-      </div>
-      <p id="scene-hint" class="settings-hint">
-        @if (scene.preference() === 'clock') {
-          <ng-container i18n="@@settings.sceneClockHint"
-            >Day from 7 am to 7 pm, otherwise night.</ng-container
-          >
-        } @else {
-          <ng-container i18n="@@settings.sceneThemeHint"
-            >Day in the light, night in the dark design.</ng-container
-          >
-        }
-      </p>
-    </fieldset>
+    @if (startPage()) {
+      <fieldset class="settings-group">
+        <legend class="settings-legend" i18n="@@settings.scene">Cover picture</legend>
+        <div class="segmented">
+          @for (option of scenes; track option.value) {
+            <label class="segmented-option">
+              <input
+                type="radio"
+                name="scene"
+                [value]="option.value"
+                [checked]="scene.preference() === option.value"
+                (change)="scene.choose(option.value)"
+              />
+              <span>{{ option.label }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
     <nav class="settings-group" aria-labelledby="settings-language">
       <span class="settings-legend" id="settings-language" i18n="@@settings.language"
         >Language</span
@@ -113,6 +111,9 @@ interface SceneOption {
   `,
 })
 export class Settings {
+  /** Whether the start page is open, the only one with a scene to choose. */
+  readonly startPage = input(false);
+
   protected readonly theme = inject(ThemeService);
   protected readonly themes: readonly ThemeOption[] = [
     { value: 'light', label: $localize`:@@settings.light:Light` },

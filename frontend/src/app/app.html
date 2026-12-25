@@ -69,18 +69,10 @@
         <span class="visually-hidden" i18n="@@shell.closeSettings">Close settings</span>
       </button>
     </div>
-    <app-settings />
+    <app-settings [startPage]="startPage()" />
   </section>
 
   <div class="content">
-    @if (updates.available()) {
-      <div class="update-banner" role="status">
-        <p i18n="@@shell.updateReady">A new version of ClanStats is ready.</p>
-        <button type="button" class="btn" (click)="updates.reload()" i18n="@@shell.updateReload">
-          Reload
-        </button>
-      </div>
-    }
     <main id="main" tabindex="-1">
       <router-outlet />
     </main>
@@ -108,6 +100,14 @@
         Supercell's <a [href]="fanContentPolicyUrl">Fan Content Policy</a>.
       </p>
     </footer>
+    @if (updates.available()) {
+      <div class="update-banner" role="status">
+        <p i18n="@@shell.updateReady">A new version of ClanStats is ready.</p>
+        <button type="button" class="btn" (click)="updates.reload()" i18n="@@shell.updateReload">
+          Reload
+        </button>
+      </div>
+    }
   </div>
 
   @if (navigation(); as nav) {
