@@ -25,9 +25,7 @@ test('theme and language have the same space between label and choice', async ({
 test.describe('in the dark design', () => {
   test.use({ colorScheme: 'dark' });
 
-  test('the selected options have even space around them and centered text', async ({
-    page,
-  }, testInfo) => {
+  test('the selected options sit evenly in their switch', async ({ page }, testInfo) => {
     await page.goto('/de/');
     if (testInfo.project.name === 'phone') {
       await page.getByRole('button', { name: 'Einstellungen' }).click();
@@ -37,33 +35,20 @@ test.describe('in the dark design', () => {
     );
     await expect(selected).toHaveCount(2);
 
-    // Anything drawn outside the option, or a light line at its top, makes the space above and
-    // below it look different.
-    const shadows = await selected.evaluateAll((all) =>
-      all.map((option) => getComputedStyle(option).boxShadow),
+    const layouts = await selected.evaluateAll((all) =>
+      all.map((option) => {
+        const box = option.getBoundingClientRect();
+        const track = option.closest('.segmented')?.getBoundingClientRect();
+        return {
+          above: Math.round(box.top - (track?.top ?? 0)),
+          below: Math.round((track?.bottom ?? 0) - box.bottom),
+          // An edge on one side only would move the visible middle away from the text.
+          shadow: getComputedStyle(option).boxShadow,
+        };
+      }),
     );
 
-    const edge = 'rgb(10, 15, 27) 0px -3px 0px 0px inset';
-    expect(shadows).toEqual([edge, edge]);
-
-    // The face above the 3 px edge has the size and text position of the option in the light
-    // design, where there is no edge.
-    const measure = () =>
-      selected.evaluateAll((all) =>
-        all.map((option) => {
-          const text = document.createRange();
-          text.selectNodeContents(option.querySelector('span') ?? option);
-          const box = option.getBoundingClientRect();
-          return { height: box.height, textTop: text.getBoundingClientRect().top - box.top };
-        }),
-      );
-    const dark = await measure();
-    await page.emulateMedia({ colorScheme: 'light' });
-    const light = await measure();
-
-    dark.forEach(({ height, textTop }, index) => {
-      expect(height - 3).toBeCloseTo(light[index].height, 1);
-      expect(textTop).toBeCloseTo(light[index].textTop, 1);
-    });
+    const even = { above: 4, below: 4, shadow: 'none' };
+    expect(layouts).toEqual([even, even]);
   });
 });

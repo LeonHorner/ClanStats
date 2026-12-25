@@ -170,10 +170,8 @@ $wide: 960px;
   display: flex;
   align-items: center;
   justify-content: center;
-  // The bottom edge of the selected option gets its own room, so the text is centered on the face
-  // above it. All options reserve it, so their texts stay on one line.
-  min-height: calc(40px + var(--segment-edge));
-  padding: 0 var(--space-2) var(--segment-edge);
+  min-height: 40px;
+  padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
   color: var(--text);
   font-size: 14px;
@@ -193,7 +191,6 @@ $wide: 960px;
   &[aria-current='true'],
   &[aria-current='page'] {
     background: var(--surface);
-    // The edge is drawn inside the option, so the space around it stays the same on all sides.
     box-shadow: var(--shadow-segment);
     color: var(--accent);
     font-weight: 700;
