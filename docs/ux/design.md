@@ -96,9 +96,12 @@ and fields, 16 px (light) or 14 px (dark) for cards, round for pills. Touch targ
   the two lists has its own button that clears it.
   At the top only the settings button stands on the scene. Once the large name is scrolled away, the
   top bar fades in with the name.
-- **Settings:** design, scene of the start page and language, in one panel over the page that moves
-  nothing: a sheet from the lower edge on phones, a popup at its button on desktops. Escape, the
-  close button, a click next to it or moving on with the keyboard closes it.
+- **Settings:** design, language and, on the start page only, its scene, in one panel over the page
+  that moves nothing: a sheet from the lower edge on phones, a popup at its button on desktops.
+  Escape, the close button, a click next to it or moving on with the keyboard closes it.
+- **Notice of a new version:** floats at the lower edge, on phones above the tab bar, and rests
+  below the footer at the end of the page.
+- **Status bar of phones:** has the color of the sky while the scene is at the top (`--scene-sky`).
 - The footer names the running version, links the source code (AGPL) and states that ClanStats is
   unofficial fan content.
 

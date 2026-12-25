@@ -87,7 +87,8 @@ export class App {
     this.scene.refresh();
     this.router.events
       .pipe(
-        filter((event) => event instanceof NavigationEnd),
+        // The first navigation ends while the page starts, maybe after a visitor opened the settings.
+        filter((event) => event instanceof NavigationEnd && event.id > 1),
         takeUntilDestroyed(),
       )
       .subscribe(() => {

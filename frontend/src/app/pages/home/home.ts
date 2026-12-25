@@ -29,6 +29,7 @@ import {
 } from './home.logic';
 import { MatchText } from './match-text';
 import { ShowMore } from './show-more';
+import { SkyColor } from './sky-color';
 
 const SEARCH_DELAY_MS = 250;
 /** Visited clans and searches shown until the visitor asks for all. */
@@ -51,6 +52,7 @@ const SHOWN_FIRST = 3;
     ProductName,
     ShowMore,
     Skeleton,
+    SkyColor,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',

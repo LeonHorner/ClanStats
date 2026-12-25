@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { openSettings } from './pages';
+import { openSettings, rememberVisits } from './pages';
 
 test('all settings have the same space between label and choice', async ({ page }) => {
-  await page.goto('/de/clans/2PQ0LY');
+  await page.goto('/de/');
   const panel = await openSettings(page);
 
   const spaces = await panel.locator('.settings-legend').evaluateAll((all) =>
@@ -22,6 +22,10 @@ for (const path of ['/de/', '/de/clans/2PQ0LY']) {
     const before = await heading.boundingBox();
 
     const panel = await openSettings(page);
+    // Only the start page has a picture to choose.
+    await expect(panel.getByRole('group', { name: 'Titelbild' })).toHaveCount(
+      path === '/de/' ? 1 : 0,
+    );
 
     expect(await heading.boundingBox()).toEqual(before);
     const box = await panel.boundingBox();
@@ -80,7 +84,7 @@ test.describe('in the dark design', () => {
   test.use({ colorScheme: 'dark' });
 
   test('the selected options sit evenly in their switch', async ({ page }) => {
-    await page.goto('/de/clans/2PQ0LY');
+    await page.goto('/de/');
     await openSettings(page);
     const selected = page.locator(
       '.settings .segmented-option:has(input:checked):visible, .settings .segmented-option[aria-current]:visible',
@@ -125,3 +129,22 @@ for (const [theme, name] of [
     });
   });
 }
+
+test('the status bar of the phone has the color of the sky, and of the page below', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 0, 15, 22));
+  await rememberVisits(page);
+  await page.goto('/de/');
+  const color = page.locator('meta[name="theme-color"]').first();
+  const night = '#0c1427';
+  await expect(color).toHaveAttribute('content', night);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(12, 20, 39)');
+
+  await page.evaluate(() => {
+    scrollTo(0, 500);
+  });
+
+  await expect(color).not.toHaveAttribute('content', night);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 246, 248)');
+});

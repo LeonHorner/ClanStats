@@ -167,6 +167,16 @@ describe('App', () => {
       await stable();
       expect(panel.hidden).toBe(true);
     });
+
+    it('stay open while the page still starts, and close on the way to another page', async () => {
+      await TestBed.inject(Router).navigateByUrl('/players/90LJQP');
+      await stable();
+      expect(panel.hidden).toBe(false);
+
+      await TestBed.inject(Router).navigateByUrl('/');
+      await stable();
+      expect(panel.hidden).toBe(true);
+    });
   });
 
   it('shows the name in the top bar of the start page once the page no longer does', async () => {

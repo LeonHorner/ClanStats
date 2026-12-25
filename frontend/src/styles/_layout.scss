@@ -23,6 +23,7 @@ $wide: 960px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  background: var(--bg);
 
   @media (min-width: $wide) {
     flex-direction: row;
@@ -228,20 +229,37 @@ main {
   }
 }
 
+// Floats at the lower edge, where it covers no heading, and rests below the footer at the end.
 .update-banner {
+  --below: 0px;
+
+  position: sticky;
+  bottom: calc(var(--space-3) + var(--below) + env(safe-area-inset-bottom));
+  z-index: 1;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  width: 100%;
-  max-width: var(--content-max);
-  margin: var(--space-4) auto 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
+  width: calc(100% - 2 * var(--space-3));
+  max-width: 560px;
+  margin: 0 auto var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-popup);
   background: var(--info-bg);
   color: var(--info);
   font-weight: 600;
+
+  .btn {
+    flex: none;
+  }
+
+  // Above the tab bar
+  @media (max-width: $wide - 0.02px) {
+    .content:has(+ .tabbar) > & {
+      --below: 61px;
+    }
+  }
 }
 
 .footer {
@@ -273,10 +291,15 @@ main {
   }
 }
 
-// Elements reached with the keyboard stop above the tab bar instead of behind it (WCAG 2.4.11).
+// Elements reached with the keyboard stop above the tab bar and the notice of a new version instead
+// of behind them (WCAG 2.4.11).
 html {
   @media (max-width: $wide - 0.02px) {
     scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  &:has(.update-banner) {
+    scroll-padding-bottom: calc(160px + env(safe-area-inset-bottom));
   }
 }
 

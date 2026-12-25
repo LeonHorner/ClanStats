@@ -122,12 +122,6 @@ $wide: 960px;
   font-weight: 600;
 }
 
-.settings-hint {
-  margin-top: var(--space-2);
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
 .theme-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
