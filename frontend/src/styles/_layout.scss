@@ -170,8 +170,10 @@ $wide: 960px;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 0 var(--space-2);
+  // The bottom edge of the selected option gets its own room, so the text is centered on the face
+  // above it. All options reserve it, so their texts stay on one line.
+  min-height: calc(40px + var(--segment-edge));
+  padding: 0 var(--space-2) var(--segment-edge);
   border-radius: var(--radius-sm);
   color: var(--text);
   font-size: 14px;

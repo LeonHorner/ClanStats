@@ -25,7 +25,7 @@ test('theme and language have the same space between label and choice', async ({
 test.describe('in the dark design', () => {
   test.use({ colorScheme: 'dark' });
 
-  test('the selected options draw their edge inside the switch option', async ({
+  test('the selected options have even space around them and centered text', async ({
     page,
   }, testInfo) => {
     await page.goto('/de/');
@@ -45,5 +45,25 @@ test.describe('in the dark design', () => {
 
     const edge = 'rgb(10, 15, 27) 0px -3px 0px 0px inset';
     expect(shadows).toEqual([edge, edge]);
+
+    // The face above the 3 px edge has the size and text position of the option in the light
+    // design, where there is no edge.
+    const measure = () =>
+      selected.evaluateAll((all) =>
+        all.map((option) => {
+          const text = document.createRange();
+          text.selectNodeContents(option.querySelector('span') ?? option);
+          const box = option.getBoundingClientRect();
+          return { height: box.height, textTop: text.getBoundingClientRect().top - box.top };
+        }),
+      );
+    const dark = await measure();
+    await page.emulateMedia({ colorScheme: 'light' });
+    const light = await measure();
+
+    dark.forEach(({ height, textTop }, index) => {
+      expect(height - 3).toBeCloseTo(light[index].height, 1);
+      expect(textTop).toBeCloseTo(light[index].textTop, 1);
+    });
   });
 });
