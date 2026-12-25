@@ -9,8 +9,9 @@ const painting = (name) => dataUrl('image/webp', `brand/${name}.webp`);
 const ICON = painting('icon');
 // Keeps the banner inside the safe zone, the inner 80 % circle.
 const MASKABLE = painting('maskable');
-// Only the banner, for small sizes.
+// Only the banner, for small sizes: by day for the light and by night for the dark theme.
 const CLOSE_UP = painting('close-up');
+const CLOSE_UP_NIGHT = painting('close-up-night');
 // Browser tabs are too small for the painting and get a simplified banner.
 const FAVICON = dataUrl('image/svg+xml', 'public/favicon.svg');
 
@@ -37,15 +38,16 @@ async function resized(source, size, type = 'image/png') {
 }
 
 const icons = {
-  'icon-192.png': await resized(ICON, 192),
-  'icon-512.png': await resized(ICON, 512),
-  'maskable-192.png': await resized(MASKABLE, 192),
-  'maskable-512.png': await resized(MASKABLE, 512),
-  'apple-touch-icon.png': await resized(ICON, 180),
-  'brand-mark.webp': await resized(CLOSE_UP, 108, 'image/webp'),
+  'public/icons/icon-192.png': await resized(ICON, 192),
+  'public/icons/icon-512.png': await resized(ICON, 512),
+  'public/icons/maskable-192.png': await resized(MASKABLE, 192),
+  'public/icons/maskable-512.png': await resized(MASKABLE, 512),
+  'public/icons/apple-touch-icon.png': await resized(ICON, 180),
+  'src/app/ui/brand-mark-day.webp': await resized(CLOSE_UP, 108, 'image/webp'),
+  'src/app/ui/brand-mark-night.webp': await resized(CLOSE_UP_NIGHT, 108, 'image/webp'),
 };
 for (const [name, data] of Object.entries(icons)) {
-  writeFileSync('public/icons/' + name, data);
+  writeFileSync(name, data);
 }
 
 // favicon.ico with PNG images of 32 and 48 pixels.
