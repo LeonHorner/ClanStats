@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: Release channel (stable goes to production; beta only publishes a pre-release)
+        description: Release channel (stable goes to production; beta is a pre-release and goes to staging)
         type: choice
         options: [stable, beta]
         default: stable
@@ -91,6 +91,21 @@ jobs:
       - uses: LeonHorner/gantryline/release-publish@d6a5c30b1441828fba43816c7614ec33706398b7 # v1.0.0
         with:
           version: ${{ needs.plan.outputs.version }}
+
+  deploy-staging:
+    # Deploys the images of a beta to staging, which then shows the beta's version until the next
+    # main commit is deployed there (repository variable CLANSTATS_STAGING_DEPLOYMENTS = true).
+    name: Deploy to staging
+    needs: [plan, publish]
+    if: inputs.channel == 'beta' && vars.CLANSTATS_STAGING_DEPLOYMENTS == 'true'
+    permissions:
+      contents: read
+      deployments: write
+      packages: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: staging
+      version: ${{ needs.plan.outputs.version }}
 
   deploy-production:
     # Deploys the images of a stable release to production, once a production host exists (repository

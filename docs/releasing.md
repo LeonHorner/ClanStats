@@ -59,9 +59,9 @@ release:
   last stable release.
 - It is a GitHub pre-release, so `releases/latest` and the image tag `latest`
   stay at the last stable release.
-- It is never deployed to production. Staging already runs every `main` commit;
-  to put staging back on a certain beta, run **Actions → Deploy → staging** with
-  its version.
+- It is never deployed to production. It is deployed to staging right away and
+  stays there until the next `main` commit is deployed; to put staging back on a
+  certain beta, run **Actions → Deploy → staging** with its version.
 - Running it again on the same commit is refused. To repeat a failed run, re-run
   its failed jobs.
 

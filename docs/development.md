@@ -313,7 +313,7 @@ Automatic deployments start once the hosts exist, with two repository variables
 
 | Variable | Value | Effect |
 |---|---|---|
-| `CLANSTATS_STAGING_DEPLOYMENTS` | `true` | Every `main` commit is deployed to staging after CI published its images |
+| `CLANSTATS_STAGING_DEPLOYMENTS` | `true` | Every `main` commit is deployed to staging after CI published its images, and every beta when it is released |
 | `CLANSTATS_PRODUCTION_DEPLOYMENTS` | `true` | Every stable release is deployed to production |
 
 Without them, CI and releases work as before and nothing waits for a host.
