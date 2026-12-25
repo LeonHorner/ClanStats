@@ -15,7 +15,6 @@ import { ApiType } from '../../api/api';
 import { clanLink, playerLink } from '../../core/api-paths';
 import { SearchEntry } from '../../core/history.logic';
 import { VisitHistoryStore } from '../../core/visit-history';
-import { BrandMark } from '../../ui/brand-mark';
 import { ErrorState } from '../../ui/error-state';
 import { Icon } from '../../ui/icon';
 import { Skeleton } from '../../ui/skeleton';
@@ -44,7 +43,6 @@ const SHOWN_FIRST = 3;
     DecimalPipe,
     NgTemplateOutlet,
     RouterLink,
-    BrandMark,
     ClanCard,
     ErrorState,
     Icon,
@@ -91,7 +89,6 @@ export class Home {
   );
 
   protected readonly searchLabel = $localize`:@@home.search:Find a clan or player`;
-  protected readonly tagPlaceholder = $localize`:@@members.searchPlaceholder:Name or tag`;
   protected readonly shownFirst = SHOWN_FIRST;
   protected readonly allVisited = signal(false);
   protected readonly allSearches = signal(false);

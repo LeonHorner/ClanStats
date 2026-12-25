@@ -127,7 +127,8 @@ describe('Home page', () => {
     const page = await open([RIVAL, EXAMPLE, FORMER]);
     await answerCard(page, war, event);
 
-    expect(page.text('h1')).toBe('Find a clan or player');
+    expect(page.text('h1')).toBe('ClanStats');
+    expect(page.text('.hero-text')).toBe('Clan Games, wars and donations of your clan');
     expect(page.texts('[aria-labelledby="home-visited"] h3')).toEqual(['Example Clan']);
     expect(cardValues(page)).toEqual([
       'Clan war 12:10 Ends in 18 h',

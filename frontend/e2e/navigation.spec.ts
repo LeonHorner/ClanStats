@@ -94,7 +94,6 @@ test('shows visited clans and searches on the next visit until they are cleared'
   await expect(page.getByText('Example Clan').first()).toBeVisible();
 
   await page.goto('/de/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clan oder Spieler suchen');
   const visited = page.getByRole('region', { name: 'Zuletzt besucht' });
   await expect(visited.getByRole('link', { name: 'Example Clan' })).toBeVisible();
   await expect(visited.getByText('9.650')).toBeVisible();
@@ -102,9 +101,11 @@ test('shows visited clans and searches on the next visit until they are cleared'
   await expect(searches.getByRole('link', { name: /Moosbart/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Verlauf löschen' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ClanStats');
+  await expect(page.getByRole('link', { name: /Example Clan/ })).toBeVisible();
+  await expect(visited).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ClanStats');
+  await expect(page.getByRole('link', { name: /Example Clan/ })).toBeVisible();
+  await expect(visited).toHaveCount(0);
 });
 
 test('switches to English on the same page', async ({ page }, testInfo) => {

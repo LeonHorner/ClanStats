@@ -887,3 +887,8 @@ promotes exactly the images tested on staging to production.
   them: it renders the page of a first visit, which a small inline script keeps
   hidden for returning visitors until the history is loaded. The operator's
   privacy policy has to mention the history.
+- **Decision (2026-12-25): The start page may be decorative.** Other pages show
+  data without decoration. The start page is where visitors learn what ClanStats
+  is, so it shows the logo in a painted scene instead of a small icon. The
+  pictures are CSS backgrounds: a visitor downloads only those of the own screen
+  size and theme, and the page works without them.

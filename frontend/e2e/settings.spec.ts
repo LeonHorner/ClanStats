@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { rememberVisits } from './pages';
 
 test('theme and language have the same space between label and choice', async ({
   page,
@@ -21,6 +22,26 @@ test('theme and language have the same space between label and choice', async ({
 
   expect(tops.map((top, index) => Math.round(top - bottoms[index]))).toEqual([8, 8]);
 });
+
+for (const visitor of ['first', 'returning'] as const) {
+  test(`the scene of the start page leaves the settings free for a ${visitor} visitor`, async ({
+    page,
+  }) => {
+    if (visitor === 'returning') {
+      await rememberVisits(page);
+    }
+    await page.goto('/de/');
+    await page.getByRole('button', { name: 'Einstellungen' }).click();
+
+    // Playwright clicks only what nothing else covers.
+    await page.getByRole('radio', { name: 'Dunkel' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    const panel = await page.locator('#settings-panel').boundingBox();
+    const name = await page.getByRole('heading', { level: 1 }).boundingBox();
+    expect(name?.y).toBeGreaterThanOrEqual((panel?.y ?? 0) + (panel?.height ?? 0));
+  });
+}
 
 test.describe('in the dark design', () => {
   test.use({ colorScheme: 'dark' });

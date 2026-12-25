@@ -1,52 +1,55 @@
-// Draws the application icons (manifest, favicon, Apple touch icon) from the ClanStats shield of
-// src/app/ui/brand-mark.ts with Playwright's Chromium. Run after changing the shield:
-// `node scripts/icons.mjs`.
+// Writes the application icons (manifest, favicon, Apple touch icon) and the logo of the
+// navigation from the paintings in `brand/` with Playwright's Chromium. Run after changing one of
+// them or `public/favicon.svg`: `npm run icons`.
 import { chromium } from '@playwright/test';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
-const NAVY = '#0f1626';
-const SHIELD = '#3f73cc';
-const STAR = '#f2b53a';
-const EDGE = '#f2f4f8';
-
-/** The shield in a square of `size`, scaled to `share` of the side, on an optional background. */
-function svg(size, share, background) {
-  const scale = (size * share) / 58;
-  const x = (size - 52 * scale) / 2;
-  const y = (size - 58 * scale) / 2;
-  const back = background ? `<rect width="${size}" height="${size}" fill="${background}"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${back}
-<g transform="translate(${x} ${y}) scale(${scale})" stroke="${EDGE}" stroke-linejoin="round">
-<path d="M26 3l21 7v17c0 14-9 23-21 28C14 50 5 41 5 27V10z" fill="${SHIELD}" stroke-width="2.5"/>
-<path d="M26 14l4 8 9 1-6.5 6 1.7 9L26 34l-8.2 4 1.7-9L13 23l9-1z" fill="${STAR}" stroke-width="2"/>
-</g></svg>`;
-}
+const dataUrl = (type, path) => `data:${type};base64,${readFileSync(path).toString('base64')}`;
+const painting = (name) => dataUrl('image/webp', `brand/${name}.webp`);
+const ICON = painting('icon');
+// Keeps the banner inside the safe zone, the inner 80 % circle.
+const MASKABLE = painting('maskable');
+// Only the banner, for small sizes.
+const CLOSE_UP = painting('close-up');
+// Browser tabs are too small for the painting and get a simplified banner.
+const FAVICON = dataUrl('image/svg+xml', 'public/favicon.svg');
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
-async function png(size, share, background) {
-  await page.setViewportSize({ width: size, height: size });
-  await page.setContent(
-    `<style>*{margin:0}body{background:transparent}</style>${svg(size, share, background)}`,
+
+/** The image as a square file of `size` pixels. */
+async function resized(source, size, type = 'image/png') {
+  const url = await page.evaluate(
+    async ([source, size, type]) => {
+      const image = new Image(size, size);
+      image.src = source;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const context = canvas.getContext('2d');
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(image, 0, 0, size, size);
+      return canvas.toDataURL(type, 0.9);
+    },
+    [source, size, type],
   );
-  return page.locator('svg').screenshot({ omitBackground: true });
+  return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
 }
 
 const icons = {
-  'icons/icon-192.png': await png(192, 0.9),
-  'icons/icon-512.png': await png(512, 0.9),
-  // Maskable icons keep the shield inside the safe zone, the inner 80 % circle.
-  'icons/maskable-192.png': await png(192, 0.6, NAVY),
-  'icons/maskable-512.png': await png(512, 0.6, NAVY),
-  'icons/apple-touch-icon.png': await png(180, 0.7, NAVY),
+  'icon-192.png': await resized(ICON, 192),
+  'icon-512.png': await resized(ICON, 512),
+  'maskable-192.png': await resized(MASKABLE, 192),
+  'maskable-512.png': await resized(MASKABLE, 512),
+  'apple-touch-icon.png': await resized(ICON, 180),
+  'brand-mark.webp': await resized(CLOSE_UP, 108, 'image/webp'),
 };
 for (const [name, data] of Object.entries(icons)) {
-  writeFileSync('public/' + name, data);
+  writeFileSync('public/icons/' + name, data);
 }
-writeFileSync('public/favicon.svg', svg(64, 0.95));
 
 // favicon.ico with PNG images of 32 and 48 pixels.
-const images = [await png(32, 0.95), await png(48, 0.95)];
+const images = [await resized(FAVICON, 32), await resized(FAVICON, 48)];
 const header = Buffer.alloc(6 + 16 * images.length);
 header.writeUInt16LE(0, 0);
 header.writeUInt16LE(1, 2);

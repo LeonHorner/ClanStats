@@ -188,7 +188,8 @@ End-to-end tests (`e2e/`) start the built server behind `e2e/fake-router.mjs`,
 which answers `/api` with invented data, and run in Chromium on a desktop and a
 phone. They need the Playwright browser once: `npx playwright install chromium`.
 
-App icons are drawn from the shield by `npm run icons`.
+`npm run icons` writes the app icons and the logo of the navigation from the
+paintings in `brand/` and the simplified `public/favicon.svg`.
 
 Page tests open a URL of the application with `PageHarness`
 (`src/app/testing/page-harness.ts`): a fixed time, a fake backend that each
