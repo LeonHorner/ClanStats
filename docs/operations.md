@@ -37,8 +37,8 @@ described in [deploy/README.md](../deploy/README.md#setting-up-a-host).
   provisioning playbook runs again.
 
 **When deployments happen:** every `main` commit goes to staging after CI has
-published its images; a stable release (Actions → Release) goes to production, a beta does not. Both
-are switched on with repository variables once the hosts exist (see
+published its images; a stable release (Actions → Release) goes to production, a beta to
+staging until the next `main` commit. Both environments are switched on with repository variables once the hosts exist (see
 [repository settings](development.md#repository-settings)). To deploy by hand
 or roll back, run the Deploy workflow for the environment, with an earlier
 version for a rollback. Only the repository owner may release and deploy to

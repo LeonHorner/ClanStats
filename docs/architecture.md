@@ -846,8 +846,12 @@ promotes exactly the images tested on staging to production.
   The Release workflow therefore refuses a major release unless it is switched
   on, and a minor one if it is switched off. Betas are GitHub pre-releases of
   `main` commits, numbered by the workflow instead of a semantic-release
-  pre-release branch, because there is only `main`. They are not deployed:
-  staging already runs every `main` commit, and production runs stable versions.
+  pre-release branch, because there is only `main`. They are not deployed
+  to production, which runs stable versions.
+- **Decision (2026-12-25): A beta is deployed to staging.** Staging usually runs
+  its commit already, but was deployed before the beta existed and so cannot name
+  it. Deploying the beta again shows its version on the website; the next `main`
+  commit replaces it.
 - **Decision (2026-12-25): The release flow comes from Gantryline.** The projects
   of the owner share the planning and the publication of a release instead of
   copies of it. A release plans and tags the commit it was started for, so a merge
