@@ -55,6 +55,18 @@ export function attackSummary(
   };
 }
 
+/** What to call a war: its phase while it is on, its result once it ended and the result is known. */
+export type WarOutcome = 'preparation' | 'in_war' | 'win' | 'lose' | 'tie' | 'ended';
+
+export function warOutcome(war: Pick<War, 'state' | 'result'>): WarOutcome {
+  if (war.state === 'preparation' || war.state === 'in_war') {
+    return war.state;
+  }
+  return war.result === 'win' || war.result === 'lose' || war.result === 'tie'
+    ? war.result
+    : 'ended';
+}
+
 /** The phase of a war at a time and how long it lasts. */
 export function warPhase(war: War, now: Date): WarPhase {
   const until = (timestamp: string) =>

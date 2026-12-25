@@ -24,8 +24,7 @@ import { Skeleton } from '../../ui/skeleton';
 import { ClanHead } from '../clan/clan-head';
 import { ClanPage } from '../clan/clan-page';
 import { WarTabs } from './war-tabs';
-import { attackSummary, warPhase, warRows } from './wars.logic';
-import { WarResult } from './war-result';
+import { WarOutcome, attackSummary, warOutcome, warPhase, warRows } from './wars.logic';
 
 /** A clan's wars, regular and Clan War League, one at a time with every attack. */
 @Component({
@@ -42,7 +41,6 @@ import { WarResult } from './war-result';
     Skeleton,
     ClanHead,
     WarTabs,
-    WarResult,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './wars.html',
@@ -54,6 +52,16 @@ export class Wars {
   protected readonly page = inject(ClanPage);
   private readonly locale = inject(LOCALE_ID);
   private readonly now = inject(CLOCK);
+
+  /** The heading of a war: its phase while it is on, its result afterwards. */
+  private readonly outcomeLabels: Record<WarOutcome, string> = {
+    preparation: $localize`:@@war.preparationDay:Preparation day`,
+    in_war: $localize`:@@war.battleDay:Battle day`,
+    win: $localize`:@@war.win:Victory`,
+    lose: $localize`:@@war.lose:Defeat`,
+    tie: $localize`:@@war.tie:Draw`,
+    ended: $localize`:@@war.over:War ended`,
+  };
 
   protected readonly title = $localize`:@@nav.clanWar:Clan war`;
 
@@ -84,8 +92,10 @@ export class Wars {
     if (!war) {
       return null;
     }
+    const outcome = warOutcome(war);
     return {
-      label: $localize`:@@war.against:against ${war.opponent.name}:opponent:`,
+      outcome,
+      label: this.outcomeLabels[outcome],
       ended: $localize`:@@war.endedOn:Ended on ${formatDay(war.endTime, this.locale)}:date:`,
       ...neighbors(this.items(), this.index(), (item) =>
         this.page.link('/wars/' + item.preparationStartTime),

@@ -1395,20 +1395,20 @@
     </unit>
     <unit id="war.preparationDetail">
       <segment>
-        <source>Preparation day · battle starts in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+        <source>Battle starts in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
                   /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
                   /&gt;"></pc></source>
-        <target>Vorbereitungstag · Kampf beginnt in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+        <target>Kampf beginnt in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
                   /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
                   /&gt;"></pc></target>
       </segment>
     </unit>
     <unit id="war.battleDetail">
       <segment>
-        <source>Battle day · ends in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+        <source>Ends in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
                   /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
                   /&gt;"></pc></source>
-        <target>Kampftag · endet in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
+        <target>Endet in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other" dispStart="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
                   /&gt;" dispEnd="&lt;app-duration [seconds]=&quot;phase()?.secondsLeft ?? 0&quot; [minutes]=&quot;true&quot;
                   /&gt;"></pc></target>
       </segment>
@@ -1461,10 +1461,22 @@
         <target>Noch kein Krieg aufgezeichnet. ClanStats zeichnet alle Kriege ab dem Tag auf, an dem es dem Clan folgt.</target>
       </segment>
     </unit>
-    <unit id="war.against">
+    <unit id="war.preparationDay">
       <segment>
-        <source>against <ph id="0" equiv="opponent" disp="war.opponent.name"/></source>
-        <target>gegen <ph id="0" equiv="opponent" disp="war.opponent.name"/></target>
+        <source>Preparation day</source>
+        <target>Vorbereitungstag</target>
+      </segment>
+    </unit>
+    <unit id="war.battleDay">
+      <segment>
+        <source>Battle day</source>
+        <target>Kampftag</target>
+      </segment>
+    </unit>
+    <unit id="war.over">
+      <segment>
+        <source>War ended</source>
+        <target>Krieg beendet</target>
       </segment>
     </unit>
     <unit id="war.endedOn">

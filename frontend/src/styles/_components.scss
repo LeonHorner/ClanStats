@@ -461,30 +461,99 @@ a.row:is(:hover, :focus-visible) .row-name {
   }
 }
 
-// War score: the clan's stars against the opponent's.
-
-.score {
-  display: flex;
-  flex: 1 1 320px;
+// War score: the clan on the left, the opponent on the right, stars and destruction side by side.
+// Phones put the names above the stars; wider screens put them on one line.
+.duel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'clan clan opponent opponent'
+    'clan-stars versus versus opponent-stars'
+    'clan-destruction label label opponent-destruction';
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  max-width: 460px;
+  gap: var(--space-2) var(--space-3);
+
+  @media (min-width: 640px) {
+    grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'clan clan-stars versus opponent-stars opponent'
+      '. clan-destruction label opponent-destruction .';
+    column-gap: var(--space-5);
+  }
 }
 
-.score-side {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+.duel-clan {
+  grid-area: clan;
 
   &.end {
-    align-items: flex-end;
+    grid-area: opponent;
+    text-align: right;
   }
 
-  .meta {
-    font-weight: 600;
+  @media (min-width: 640px) {
+    text-align: right;
+
+    &.end {
+      text-align: left;
+    }
   }
+}
+
+.duel-stars {
+  grid-area: clan-stars;
+
+  &.end {
+    grid-area: opponent-stars;
+    justify-self: end;
+  }
+
+  @media (min-width: 640px) {
+    justify-self: end;
+
+    &.end {
+      justify-self: start;
+    }
+  }
+}
+
+.duel-destruction {
+  grid-area: clan-destruction;
+
+  &.end {
+    grid-area: opponent-destruction;
+    justify-self: end;
+  }
+
+  @media (min-width: 640px) {
+    justify-self: end;
+
+    &.end {
+      justify-self: start;
+    }
+  }
+}
+
+.duel-label {
+  grid-area: label;
+  text-align: center;
+}
+
+// The result as heading of the war; the word says it, the color supports it.
+.duel-win .h2 {
+  color: var(--ok);
+}
+
+.duel-lose .h2 {
+  color: var(--bad);
+}
+
+.duel-attacks {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--track);
 }
 
 .score-number {
@@ -496,15 +565,9 @@ a.row:is(:hover, :focus-visible) .row-name {
   line-height: 1;
 }
 
-// "vs" with the result of the war below it, between the two scores.
-.score-middle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-}
-
 .versus {
+  grid-area: versus;
+  text-align: center;
   color: var(--muted);
 }
 
