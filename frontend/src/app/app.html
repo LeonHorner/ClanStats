@@ -24,28 +24,53 @@
         </ul>
       </nav>
     }
-    <app-settings class="sidebar-settings" idPrefix="sidebar" />
+    <button
+      type="button"
+      class="side-link sidebar-settings"
+      aria-controls="settings-panel"
+      [attr.aria-expanded]="settingsOpen()"
+      (click)="toggleSettings($event)"
+    >
+      <app-icon name="settings" />
+      <ng-container i18n="@@shell.settings">Settings</ng-container>
+    </button>
   </aside>
 
-  <header class="topbar">
-    <a class="brand" routerLink="/">
+  <header class="topbar" [class.topbar-clear]="startPage() && !topBar.nameGone()">
+    <a class="brand" routerLink="/" (click)="scrollToTop()">
       <app-brand-mark [size]="32" />
       <span class="brand-name">ClanStats</span>
     </a>
     <button
       type="button"
-      class="icon-btn"
+      class="settings-btn"
       aria-controls="settings-panel"
       [attr.aria-expanded]="settingsOpen()"
-      (click)="toggleSettings()"
+      (click)="toggleSettings($event)"
     >
-      <app-icon name="settings" />
+      <app-icon name="settings" [size]="28" />
       <span class="visually-hidden" i18n="@@shell.settings">Settings</span>
     </button>
   </header>
-  <div id="settings-panel" class="settings-panel" [hidden]="!settingsOpen()">
-    <app-settings idPrefix="panel" />
-  </div>
+  @if (settingsOpen()) {
+    <div class="settings-backdrop"></div>
+  }
+  <section
+    id="settings-panel"
+    class="settings-panel"
+    aria-labelledby="settings-title"
+    [hidden]="!settingsOpen()"
+    (focusout)="settingsLeft($event)"
+  >
+    <div class="settings-head">
+      <p id="settings-title" class="settings-title" i18n="@@shell.settings">Settings</p>
+      <button type="button" class="settings-close" (click)="closeSettings()">
+        <app-icon name="close" />
+        <span class="visually-hidden" i18n="@@shell.closeSettings">Close settings</span>
+      </button>
+    </div>
+    <app-settings />
+  </section>
 
   <div class="content">
     @if (updates.available()) {

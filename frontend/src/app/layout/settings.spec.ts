@@ -1,6 +1,8 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Settings } from './settings';
+import { SceneService } from '../core/scene.service';
 import { ThemeService } from '../core/theme.service';
 
 describe('Settings', () => {
@@ -12,20 +14,23 @@ describe('Settings', () => {
   afterEach(() => {
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-scene');
   });
 
   async function render(): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(Settings);
-    fixture.componentRef.setInput('idPrefix', 'test');
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('checks the current theme choice', async () => {
+  it('checks the current choices', async () => {
     const element = await render();
 
-    const checked = element.querySelector<HTMLInputElement>('input:checked');
-    expect(checked?.value).toBe('system');
+    const checked = Array.from(element.querySelectorAll<HTMLInputElement>('input:checked'));
+    expect(checked.map((input) => [input.name, input.value])).toEqual([
+      ['theme', 'system'],
+      ['scene', 'clock'],
+    ]);
   });
 
   it('applies the theme the visitor picks', async () => {
@@ -36,11 +41,23 @@ describe('Settings', () => {
     expect(TestBed.inject(ThemeService).preference()).toBe('dark');
   });
 
-  it('labels every theme option', async () => {
+  it('lets the scene follow the design and explains what that means', async () => {
+    const element = await render();
+    const hint = () => element.querySelector('#scene-hint')?.textContent.trim();
+    expect(hint()).toBe('Day from 7 am to 7 pm, otherwise night.');
+
+    element.querySelector<HTMLInputElement>('input[name="scene"][value="theme"]')?.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(TestBed.inject(SceneService).preference()).toBe('theme');
+    expect(hint()).toBe('Day in the light, night in the dark design.');
+  });
+
+  it('labels every option', async () => {
     const element = await render();
 
     const labels = Array.from(element.querySelectorAll('label')).map((l) => l.textContent.trim());
-    expect(labels).toEqual(['Light', 'Dark', 'System']);
+    expect(labels).toEqual(['Light', 'Dark', 'System', 'By time of day', 'Like the design']);
   });
 
   it('links to the page in each language and marks the current one', async () => {

@@ -19,6 +19,12 @@
         <target>Einstellungen</target>
       </segment>
     </unit>
+    <unit id="shell.closeSettings">
+      <segment>
+        <source>Close settings</source>
+        <target>Einstellungen schließen</target>
+      </segment>
+    </unit>
     <unit id="shell.updateReady">
       <segment>
         <source>A new version of ClanStats is ready.</source>
@@ -227,6 +233,36 @@
       <segment>
         <source>Design</source>
         <target>Design</target>
+      </segment>
+    </unit>
+    <unit id="settings.scene">
+      <segment>
+        <source>Valley on the start page</source>
+        <target>Tal auf der Startseite</target>
+      </segment>
+    </unit>
+    <unit id="settings.sceneClock">
+      <segment>
+        <source>By time of day</source>
+        <target>Nach Uhrzeit</target>
+      </segment>
+    </unit>
+    <unit id="settings.sceneTheme">
+      <segment>
+        <source>Like the design</source>
+        <target>Wie Design</target>
+      </segment>
+    </unit>
+    <unit id="settings.sceneClockHint">
+      <segment>
+        <source>Day from 7 am to 7 pm, otherwise night.</source>
+        <target>Tag von 7 bis 19 Uhr, sonst Nacht.</target>
+      </segment>
+    </unit>
+    <unit id="settings.sceneThemeHint">
+      <segment>
+        <source>Day in the light, night in the dark design.</source>
+        <target>Tag im hellen, Nacht im dunklen Design.</target>
       </segment>
     </unit>
     <unit id="settings.language">

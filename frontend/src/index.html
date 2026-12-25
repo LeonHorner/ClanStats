@@ -14,12 +14,20 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2" />
     <link rel="manifest" href="manifest.webmanifest?v=2" />
     <script>
-      // Applies a theme the visitor picked before the first paint (see ThemeService), and marks
-      // returning visitors (see VisitHistoryStore).
+      // Applies a theme the visitor picked before the first paint (see ThemeService), shows the
+      // scene of the time of day (see SceneService) and marks returning visitors (see
+      // VisitHistoryStore).
       try {
         var theme = localStorage.getItem('clanstats-theme');
         if (theme === 'light' || theme === 'dark') {
           document.documentElement.setAttribute('data-theme', theme);
+        }
+        if (localStorage.getItem('clanstats-scene') !== 'theme') {
+          var hour = new Date().getHours();
+          document.documentElement.setAttribute(
+            'data-scene',
+            hour >= 7 && hour < 19 ? 'day' : 'night',
+          );
         }
         if (localStorage.getItem('clanstats-history')) {
           document.documentElement.setAttribute('data-returning', '');

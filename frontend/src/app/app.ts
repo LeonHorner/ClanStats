@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Location, ViewportScroller } from '@angular/common';
 import { filter, map } from 'rxjs';
 import { BrandMark } from './ui/brand-mark';
 import { Icon } from './ui/icon';
 import { Settings } from './layout/settings';
+import { TopBar } from './layout/top-bar';
 import { NavItem, clanNavigation, isCurrent } from './layout/navigation';
 import { tagFromPath } from './core/clan-tag';
+import { SceneService } from './core/scene.service';
 import { ClanContext } from './core/clan-context';
 import { AppUpdates } from './core/app-updates';
 import { RUNNING_VERSION } from './core/running-version';
@@ -15,15 +18,19 @@ import { ApiType } from './api/api';
 import { FAN_CONTENT_POLICY_URL, FEEDBACK_URL, SOURCE_CODE_URL } from './core/links';
 
 /**
- * The application frame: a sidebar on wide screens; a top bar, a settings panel and a tab bar on
- * phones. Clan pages (`/clans/<tag>/...`) get the clan's navigation.
+ * The application frame: a sidebar on wide screens, a top bar and a tab bar on phones, and
+ * the settings. Clan pages (`/clans/<tag>/...`) get the clan's navigation.
  */
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, BrandMark, Icon, Settings],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
-  host: { '(document:keydown.escape)': 'closeSettings()' },
+  host: {
+    '(document:keydown.escape)': 'closeSettings()',
+    '(document:click)': 'clicked($event)',
+    '(document:visibilitychange)': 'scene.refresh()',
+  },
 })
 export class App {
   private readonly router = inject(Router);
@@ -33,7 +40,9 @@ export class App {
       filter((event) => event instanceof NavigationEnd),
       map((event) => event.urlAfterRedirects),
     ),
-    { initialValue: this.router.url },
+    // The router starts at "/" and knows the page only after the first navigation. Without the
+    // address, every page would show the frame of the start page for a moment.
+    { initialValue: inject(Location).path() },
   );
 
   /** The start page has no navigation, so it uses the top bar instead of the sidebar. */
@@ -62,13 +71,20 @@ export class App {
     return clanNavigation(tag, family?.id ?? null);
   });
 
+  protected readonly topBar = inject(TopBar);
+  protected readonly scene = inject(SceneService);
+  private readonly scroller = inject(ViewportScroller);
+
   protected readonly settingsOpen = signal(false);
+  /** The button that opened the settings, which gets the focus back. */
+  private settingsButton: HTMLElement | null = null;
   protected readonly version = inject(RUNNING_VERSION);
   protected readonly sourceCodeUrl = SOURCE_CODE_URL;
   protected readonly fanContentPolicyUrl = FAN_CONTENT_POLICY_URL;
   protected readonly feedbackUrl = FEEDBACK_URL;
 
   constructor() {
+    this.scene.refresh();
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -83,11 +99,44 @@ export class App {
     return isCurrent(item, this.url());
   }
 
-  protected toggleSettings(): void {
+  protected toggleSettings(event: Event): void {
+    this.settingsButton = event.currentTarget as HTMLElement;
     this.settingsOpen.update((open) => !open);
   }
 
   protected closeSettings(): void {
-    this.settingsOpen.set(false);
+    if (this.settingsOpen()) {
+      this.settingsOpen.set(false);
+      this.settingsButton?.focus();
+    }
   }
+
+  /** Closes the settings on a click next to them. */
+  protected clicked(event: Event): void {
+    if (!belongsToSettings(event.target)) {
+      this.settingsOpen.set(false);
+    }
+  }
+
+  /** Closes the settings when the keyboard moves on, so that they never cover the focus. */
+  protected settingsLeft(event: FocusEvent): void {
+    if (event.relatedTarget && !belongsToSettings(event.relatedTarget)) {
+      this.settingsOpen.set(false);
+    }
+  }
+
+  /** The start page links to itself, which alone would do nothing. */
+  protected scrollToTop(): void {
+    if (this.startPage()) {
+      this.scroller.scrollToPosition([0, 0]);
+    }
+  }
+}
+
+/** Whether something is part of the settings panel or of a button that opens it. */
+function belongsToSettings(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    target.closest('#settings-panel, [aria-controls="settings-panel"]') !== null
+  );
 }

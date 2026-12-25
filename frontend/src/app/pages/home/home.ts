@@ -18,6 +18,7 @@ import { VisitHistoryStore } from '../../core/visit-history';
 import { ErrorState } from '../../ui/error-state';
 import { Icon } from '../../ui/icon';
 import { Skeleton } from '../../ui/skeleton';
+import { ProductName } from '../../layout/top-bar';
 import { ClanCard } from './clan-card';
 import {
   clansExcept,
@@ -47,6 +48,7 @@ const SHOWN_FIRST = 3;
     ErrorState,
     Icon,
     MatchText,
+    ProductName,
     ShowMore,
     Skeleton,
   ],

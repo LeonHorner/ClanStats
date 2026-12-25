@@ -75,6 +75,7 @@ $wide: 960px;
 
 .side-link {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-3);
   min-height: var(--touch);
@@ -98,7 +99,18 @@ $wide: 960px;
 }
 
 .sidebar-settings {
+  width: 100%;
   margin-top: auto;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &[aria-expanded='true'] {
+    background: var(--surface-2);
+    color: var(--text);
+  }
 }
 
 .topbar {
@@ -112,19 +124,15 @@ $wide: 960px;
   padding: var(--space-2) var(--space-4);
   background: var(--header);
   border-bottom: 1px solid var(--border);
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
 
-  @media (min-width: $wide) {
-    display: none;
-  }
-}
-
-.settings-panel {
-  padding: var(--space-4);
-  background: var(--header);
-  border-bottom: 1px solid var(--border);
-
-  &[hidden] {
-    display: none;
+  .brand {
+    transition:
+      opacity 0.25s,
+      transform 0.25s,
+      visibility 0.25s;
   }
 
   @media (min-width: $wide) {
@@ -132,27 +140,22 @@ $wide: 960px;
   }
 }
 
-.settings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.settings-group {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
+// Bare, without a frame. The icon lines up with the edge of the content.
+.settings-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin-right: calc(-1 * var(--space-2));
   padding: 0;
   border: 0;
-  min-width: 0;
-}
-
-.settings-legend {
-  // A margin instead of a gap on the group: a legend is not a flex item, so a gap skips it.
-  margin-bottom: var(--space-2);
-  padding: 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  transition: color 0.25s;
 }
 
 .segmented {
@@ -319,34 +322,28 @@ html {
     display: none;
   }
 
-  // The page itself shows the name, and its scene reaches behind the settings button.
   .topbar {
-    position: relative;
     display: flex;
-    justify-content: flex-end;
-    background: none;
-    border-bottom: 0;
-
-    .brand {
-      display: none;
-    }
 
     @media (min-width: $wide) {
       padding: var(--space-3) var(--space-10);
     }
   }
 
-  .settings-panel:not([hidden]) {
-    display: block;
-  }
+  // While the page itself shows the name, only the settings button stands on the scene.
+  .topbar-clear {
+    background-color: transparent;
+    border-color: transparent;
 
-  .settings {
-    @media (min-width: $wide) {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-6);
-      max-width: 640px;
-      margin: 0 auto;
+    .brand {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--space-2)));
+      visibility: hidden;
+    }
+
+    .settings-btn {
+      color: var(--on-scene);
+      filter: var(--shadow-scene-icon);
     }
   }
 

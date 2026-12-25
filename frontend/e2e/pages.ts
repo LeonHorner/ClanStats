@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 
 // Every page of the application, with the invented data of fake-router.mjs.
 export const PAGES = [
@@ -36,4 +36,16 @@ export async function rememberVisits(page: Page): Promise<void> {
       }),
     );
   });
+}
+
+/** Opens the settings and waits until they are in place. */
+export async function openSettings(page: Page): Promise<Locator> {
+  await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+  const panel = page.getByRole('region', { name: 'Einstellungen' });
+  await expect(panel).toBeVisible();
+  // The panel slides in.
+  await panel.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  );
+  return panel;
 }
