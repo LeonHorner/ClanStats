@@ -14,6 +14,7 @@ import { ThemePreference, ThemeService } from '../core/theme.service';
 import { ScenePreference } from '../core/scene.logic';
 import { SceneService } from '../core/scene.service';
 import { languageLinks } from '../core/languages';
+import { LanguageSwitch } from '../core/language-switch';
 
 interface ThemeOption {
   readonly value: ThemePreference;
@@ -95,6 +96,7 @@ interface SceneOption {
               [attr.hreflang]="language.code"
               [attr.lang]="language.code"
               [attr.aria-current]="language.current ? 'true' : null"
+              (click)="switchLanguage($event)"
               >{{ language.name }}</a
             >
           </li>
@@ -137,4 +139,11 @@ export class Settings {
     { initialValue: this.router.url },
   );
   protected readonly languages = computed(() => languageLinks(this.locale, this.url()));
+
+  private readonly languageSwitch = inject(LanguageSwitch);
+
+  /** Leaves the switch to the link itself and only keeps the view for the page it opens. */
+  protected switchLanguage(event: Event): void {
+    this.languageSwitch.remember(event.currentTarget as HTMLAnchorElement);
+  }
 }

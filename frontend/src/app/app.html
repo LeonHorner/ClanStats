@@ -52,9 +52,7 @@
       <span class="visually-hidden" i18n="@@shell.settings">Settings</span>
     </button>
   </header>
-  @if (settingsOpen()) {
-    <div class="settings-backdrop"></div>
-  }
+  <div class="settings-backdrop" [hidden]="!settingsOpen()"></div>
   <section
     id="settings-panel"
     class="settings-panel"

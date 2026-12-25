@@ -649,6 +649,17 @@ promotes exactly the images tested on staging to production.
   the same page under the other prefix. English is the source language because
   all repository content is English; the build fails on a missing German
   translation.
+- **Decision (2026-12-25): Switching the language stays a page load, made
+  soft.** The page in the other language fades in, keeps the settings open and
+  stays at the same place; session storage carries this over. A change without
+  a page load would need a translation library at runtime for all texts, for
+  something visitors do once. Browsers without view transitions between
+  documents switch without the fade.
+- **Decision (2026-12-25): Translated parts are hydrated.** Angular hydrates
+  components with translated texts only with `withI18nSupport()`. Without it,
+  the browser dropped the content rendered on the server and built it again,
+  and every page was empty for a moment. It adds about 2 kB to the initial
+  bundle.
 - **Decision (2026-12-15): Fonts are served by the application.** Inter and
   Lilita One are bundled from npm packages (SIL Open Font License), so pages
   make no requests to third-party font services and reveal no visitor

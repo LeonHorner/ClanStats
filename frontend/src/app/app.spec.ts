@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplicationRef, Component, TransferState } from '@angular/core';
 import { Location } from '@angular/common';
 import { provideRouter, Router } from '@angular/router';
@@ -7,6 +7,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { App } from './app';
 import { ClanContext } from './core/clan-context';
 import { CLOCK } from './core/clock';
+import { LANGUAGE_SWITCH_KEY } from './core/language-switch';
 import { TopBar } from './layout/top-bar';
 import { RUNNING_VERSION_STATE } from './core/running-version';
 import { SwUpdate, VersionEvent } from '@angular/service-worker';
@@ -176,6 +177,60 @@ describe('App', () => {
       await TestBed.inject(Router).navigateByUrl('/');
       await stable();
       expect(panel.hidden).toBe(true);
+    });
+  });
+
+  describe('after a switch of the language', () => {
+    const root = document.documentElement;
+    let fixture: ComponentFixture<App>;
+    let element: HTMLElement;
+    let styles: HTMLStyleElement;
+
+    // Like index.html, which shows the panel before the application starts.
+    beforeEach(() => {
+      styles = document.createElement('style');
+      styles.textContent = '[data-settings] .settings-panel[hidden] { display: flex; }';
+      document.head.append(styles);
+    });
+
+    async function open(keyboard: boolean): Promise<HTMLElement | null> {
+      const url = location.pathname + location.search;
+      sessionStorage.setItem(LANGUAGE_SWITCH_KEY, JSON.stringify({ url, scroll: 300, keyboard }));
+      root.setAttribute('data-settings', '');
+      fixture = TestBed.createComponent(App);
+      element = fixture.nativeElement as HTMLElement;
+      document.body.append(element);
+      await fixture.whenStable();
+      return element.querySelector<HTMLElement>('#settings-panel');
+    }
+
+    afterEach(() => {
+      styles.remove();
+      sessionStorage.clear();
+      root.removeAttribute('data-settings');
+    });
+
+    it('keeps the settings open', async () => {
+      const panel = await open(false);
+
+      expect(panel?.hidden).toBe(false);
+      expect(panel?.contains(document.activeElement)).toBe(false);
+    });
+
+    it('keeps the focus of the keyboard on the language', async () => {
+      await open(true);
+
+      expect(document.activeElement?.textContent.trim()).toBe('English');
+    });
+
+    it('closes the settings as usual', async () => {
+      const panel = await open(false);
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await fixture.whenStable();
+
+      expect(panel?.hidden).toBe(true);
+      expect(root.hasAttribute('data-settings')).toBe(false);
     });
   });
 

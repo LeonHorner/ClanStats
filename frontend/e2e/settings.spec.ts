@@ -148,3 +148,120 @@ test('the status bar of the phone has the color of the sky, and of the page belo
   await expect(color).not.toHaveAttribute('content', night);
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 246, 248)');
 });
+
+for (const path of ['', 'clans/2PQ0LY/members?sort=name']) {
+  test(`switching the language on /${path} keeps the settings open and the place`, async ({
+    page,
+  }) => {
+    // Low enough to scroll every page.
+    await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height: 600 });
+    await rememberVisits(page);
+    await page.goto('/de/' + path);
+    await expect(page.locator('app-skeleton')).toHaveCount(0);
+    await page.evaluate(() => {
+      scrollTo(0, 150);
+    });
+    const panel = await openSettings(page);
+    const place = await page.evaluate(() => scrollY);
+    expect(place).toBeGreaterThan(100);
+
+    await panel.getByRole('link', { name: 'English' }).click();
+
+    await expect(page).toHaveURL('/en/' + path);
+    const translated = page.getByRole('region', { name: 'Settings' });
+    await expect(translated.getByRole('link', { name: 'English' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await expect(translated).not.toHaveAttribute('hidden');
+    await page.waitForLoadState('networkidle');
+    // The translated page can be a little shorter than the page before.
+    expect(Math.abs((await page.evaluate(() => scrollY)) - place)).toBeLessThan(40);
+
+    await translated.getByRole('button', { name: 'Close settings' }).click();
+    await expect(translated).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(translated).toBeHidden();
+  });
+}
+
+test('the page in the other language shows the open settings before it starts', async ({
+  page,
+}) => {
+  await page.goto('/de/clans/2PQ0LY/members');
+  const panel = await openSettings(page);
+  // Without its scripts the new page stays as the server rendered it.
+  await page.route('**/en/*.js', (route) => route.abort());
+
+  await panel.getByRole('link', { name: 'English' }).click();
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('region', { name: 'Settings' })).toBeInViewport();
+});
+
+test('the keyboard stays on the language after switching it', async ({ page }) => {
+  await page.goto('/de/clans/2PQ0LY');
+  const panel = await openSettings(page);
+  await panel.getByRole('radio', { name: 'System' }).focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL('/en/clans/2PQ0LY');
+  await expect(page.getByRole('link', { name: 'English' })).toBeFocused();
+});
+
+test('the content rendered on the server stays while the page starts', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen: boolean[] = [];
+    Object.assign(window, { seen });
+    const look = () => {
+      seen.push(!!document.querySelector('main h1'));
+      requestAnimationFrame(look);
+    };
+    document.addEventListener('DOMContentLoaded', look);
+  });
+  await page.goto('/de/clans/2PQ0LY/members');
+  await page.waitForLoadState('networkidle');
+
+  const seen = await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen);
+
+  expect(seen.length).toBeGreaterThan(5);
+  expect(seen).not.toContain(false);
+});
+
+test('the top bar keeps the name when the language changes on a scrolled start page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height: 420 });
+  await page.goto('/de/');
+  const panel = await openSettings(page);
+  await page.evaluate(() => {
+    scrollTo(0, document.documentElement.scrollHeight);
+  });
+  const name = page.getByRole('banner').getByRole('link', { name: 'ClanStats' });
+  await expect(name).toBeInViewport();
+  // Remembers whether the bar was ever without the name.
+  await page.addInitScript(() => {
+    const seen: boolean[] = [];
+    Object.assign(window, { seen });
+    addEventListener('DOMContentLoaded', () => {
+      const look = () => {
+        seen.push(!!document.querySelector('.topbar-clear'));
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+  });
+
+  await panel.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL('/en/');
+  await page.waitForLoadState('networkidle');
+
+  await expect(name).toBeInViewport();
+  const seen = await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen);
+  expect(seen).not.toContain(true);
+});

@@ -1,4 +1,5 @@
 import {
+  DOCUMENT,
   DestroyRef,
   Directive,
   ElementRef,
@@ -8,14 +9,17 @@ import {
   signal,
 } from '@angular/core';
 
-/** Height of the top bar on phones, below which a name counts as covered. */
+/** Height of the top bar on phones, below which a name counts as covered; also used in index.html. */
 const BAR_HEIGHT = '60px';
 
 /** Lets the top bar of the start page show the product name once the page no longer does. */
 @Injectable({ providedIn: 'root' })
 export class TopBar {
-  /** Whether the large name of the page is scrolled away. */
-  readonly nameGone = signal(false);
+  /**
+   * Whether the large name of the page is scrolled away. After a switch of the language it can be
+   * from the start, which index.html marks on the root element.
+   */
+  readonly nameGone = signal(inject(DOCUMENT).documentElement.hasAttribute('data-name-gone'));
 }
 
 /** Marks the large product name of a page, which the top bar replaces when it scrolls away. */

@@ -16,6 +16,7 @@ import {
   provideClientHydration,
   withEventReplay,
   withHttpTransferCacheOptions,
+  withI18nSupport,
 } from '@angular/platform-browser';
 import { routes } from './app.routes';
 import { API_BASE_URL, apiBaseInterceptor } from './core/api-base';
@@ -31,7 +32,9 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
     provideHttpClient(withInterceptors([apiBaseInterceptor])),
-    provideClientHydration(withEventReplay(), withHttpTransferCacheOptions({})),
+    // Without the support for i18n blocks Angular builds every translated part of the page again
+    // instead of taking over what the server rendered, and the page is empty for a moment.
+    provideClientHydration(withI18nSupport(), withEventReplay(), withHttpTransferCacheOptions({})),
     { provide: API_BASE_URL, useFactory: () => inject(DOCUMENT).location.origin },
     { provide: TitleStrategy, useClass: PageTitleStrategy },
     // Registers once the application is stable, at the latest after 30 seconds, so that the
