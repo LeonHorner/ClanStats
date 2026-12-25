@@ -290,8 +290,10 @@ the next release continues from the highest version.
 
 Pull requests do not have to be up to date with `main` before merging, so
 independent changes merge without repeated branch updates and CI runs. Two
-pull requests that pass individually can still conflict semantically; CI runs
-again on every push to `main` to catch this. **A failing `main` has priority
+pull requests that pass individually can still conflict semantically. CI
+therefore runs again on `main`, unless the pull request was tested on the
+current `main` and so with exactly the merged content; then only the container
+images and SonarQube Cloud run. **A failing `main` has priority
 over all other work:** fix it, or revert the change that broke it, before
 merging anything else. Only commits with a passing `main` CI are deployed.
 
