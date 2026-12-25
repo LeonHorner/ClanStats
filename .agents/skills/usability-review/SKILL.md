@@ -1,99 +1,59 @@
 ---
 name: usability-review
-description: Review the ClanStats frontend for usability and accessibility problems without a user study - heuristic evaluation of complete user journeys, cognitive walkthroughs of the top tasks and an accessibility audit, with findings rated by severity and confirmed by a maintainer. Use when asked for a usability or accessibility review, before a release, or after larger frontend changes.
+description: Review an interface for usability and accessibility problems without a user study - walkthroughs of the top tasks, heuristic evaluation of complete journeys and an accessibility check, with findings rated by severity and confirmed by a maintainer. Use when asked for a usability or accessibility review, before a release, or after larger changes to the interface.
 ---
+
+<!-- Shared skill from https://github.com/LeonHorner/gantryline. Change it there; project details are in PROJECT.md. -->
 
 # Usability review
 
-A review finds likely problems by inspection instead of by observing users.
-Automated reviews produce false positives and miss problems that only appear
-across several screens, so the reviewer always works on complete journeys and
-every finding stays **potential** until a maintainer confirms it.
+Read [PROJECT.md](PROJECT.md) first. It says how to run and capture the interface, which sizes and settings to check and what cannot be reviewed that way, and wins where it differs.
+
+An inspection finds likely problems and also false ones. Look at complete journeys, not single screens, and treat every finding as **potential** until a maintainer confirms it. Report first; fix only when asked.
 
 ## Preparation
 
-1. Read [`docs/ux/users-and-tasks.md`](../../../docs/ux/users-and-tasks.md)
-   and pick the top tasks in scope.
-2. Run the application with realistic synthetic data (never real player data
-   in screenshots committed or posted publicly).
-3. Use Playwright to capture each step of each journey at a phone viewport
-   (390 × 844) and a desktop viewport (1440 × 900), in German and English
-   where wording matters.
+1. Pick the journeys in scope from the top tasks in the [ux-design skill](../ux-design/SKILL.md).
+2. Run the interface with realistic synthetic data. Never use real user data in captures.
+3. Capture every step in the sizes and languages that PROJECT.md names. Do not commit the captures.
 
-## 1. Cognitive walkthrough of the top tasks
+## 1. Walkthrough
 
-For every step of every top task, answer as a first-time user who knows the
-game but not ClanStats:
+At every step, answer as a first-time user who knows the subject but not this product:
 
-1. Will the user try to achieve the right effect? (Is the goal clear here?)
-2. Will the user notice that the correct action is available?
-3. Will the user associate the action with the effect they want? (Label,
-   icon, placement)
-4. Will the user see that progress is being made after the action? (Feedback)
+1. Is it clear what to do here?
+2. Is the right action visible?
+3. Does its label or icon match what the user wants?
+4. Does the interface show that it worked?
 
 Every "no" is a finding.
 
-## 2. Heuristic evaluation
+## 2. Heuristics
 
-Go through each journey at least twice: once to understand the flow, once to
-inspect each element. Check against Nielsen's ten heuristics:
+Go through each journey a second time and check: visible status, familiar language, control and a way back, consistency, error prevention, recognition instead of recall, efficiency for frequent use, no clutter, helpful errors, help where needed. Also check for deceptive design as described in the ux-design skill.
 
-1. Visibility of system status
-2. Match between the system and the real world
-3. User control and freedom
-4. Consistency and standards
-5. Error prevention
-6. Recognition rather than recall
-7. Flexibility and efficiency of use
-8. Aesthetic and minimalist design
-9. Help users recognize, diagnose and recover from errors
-10. Help and documentation
+## 3. Accessibility
 
-Also check for deceptive design (see the [ux-design skill](../ux-design/SKILL.md)).
-
-## 3. Accessibility audit
-
-- Run the automated checks (axe-core) on every page and state in scope.
-- Complete each top task with the keyboard only; note focus visibility, order
-  and traps.
-- Spot-check with a screen reader: page title, headings, landmarks, labels,
-  announcements of loading and errors.
-- Check contrast, zoom to 200 %, 320 px width and reduced motion.
-- Reference the WCAG 2.2 success criterion for each finding.
+Run the automated checks of the project, then complete each journey with keyboard or screen reader, with large text and with reduced motion. Name the WCAG 2.2 criterion for each finding.
 
 ## Severity
 
-Rate each finding from 0 to 4, considering how often it occurs, how much it
-hinders users when it occurs, and whether users can overcome it once or are
-affected every time:
+Consider how often a problem occurs, how much it hinders and whether users can overcome it once or meet it every time.
 
 | Rating | Meaning |
-|---|---|
-| 0 | Not a usability problem |
-| 1 | Cosmetic; fix if time allows |
+| --- | --- |
+| 1 | Cosmetic |
 | 2 | Minor; low priority |
-| 3 | Major; must be fixed before release |
-| 4 | Catastrophe; blocks release |
+| 3 | Major; fix before the next release |
+| 4 | Blocks the release |
 
 ## Report
 
-Write the report as a table, one finding per row, sorted by severity:
+One row per finding, highest severity first. Merge duplicates that appear on several screens.
 
-| # | Journey and step | Finding | Heuristic / WCAG criterion | Severity | Screenshot | Suggested fix |
-|---|---|---|---|---|---|---|
+| # | Journey and step | Finding | Heuristic or criterion | Severity | Suggested fix |
+| --- | --- | --- | --- | --- | --- |
 
-- Merge duplicates that appear on several screens into one finding.
-- State what was reviewed (tasks, viewports, languages) and what was not.
-- Mark every finding as potential; the maintainer confirms or rejects it.
-  Confirmed findings of severity 2 or higher become issues; severity 3 and 4
-  block the release.
+State what was reviewed (journeys, sizes, languages) and what was not.
 
-## Sources
-
-- Jakob Nielsen and Rolf Molich, *Heuristic Evaluation of User Interfaces*,
-  CHI '90; Jakob Nielsen, *10 Usability Heuristics for User Interface Design*
-  and *Severity Ratings for Usability Problems*, Nielsen Norman Group.
-- Cathleen Wharton, John Rieman, Clayton Lewis and Peter Polson, *The
-  Cognitive Walkthrough Method: A Practitioner's Guide*, in *Usability
-  Inspection Methods*, Wiley, 1994.
-- W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*.
+A maintainer confirms or rejects each finding. Confirmed findings of severity 2 or higher become issues; look for an existing issue first. Findings that share one fix share one issue.

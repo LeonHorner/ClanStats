@@ -51,7 +51,7 @@ affected by the change, and everything before marking a pull request ready.
 
 | Step | Command | Fix |
 |---|---|---|
-| Claude Code skill pointers | `node tools/sync-claude-skills.mjs --check` | `node tools/sync-claude-skills.mjs` |
+| Claude Code skill pointers | `node .agents/sync-skills.mjs --check` | `node .agents/sync-skills.mjs` |
 
 ## Security findings
 

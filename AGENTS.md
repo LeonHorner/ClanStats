@@ -1,13 +1,5 @@
 # Agent instructions
 
-AGENTS.md is the single instruction file for AI coding agents in this
-repository. Do not add tool-specific instruction files such as CLAUDE.md.
-Shared agent skills live in `.agents/skills/` and are edited only there.
-Claude Code discovers skills only in `.claude/skills/`, so that directory holds
-generated pointers: after adding, renaming or removing a skill, or changing its
-`name` or `description`, run `node tools/sync-claude-skills.mjs` and commit the
-result. CI fails when the pointers are out of date.
-
 ## Project overview
 
 ClanStats collects Clash of Clans data, derives clan and player statistics and
@@ -43,8 +35,9 @@ Use the skills that match the work. Start every issue with
 | [usability-review](.agents/skills/usability-review/SKILL.md) | reviewing usability and accessibility, before releases or after larger frontend changes |
 | [operations](.agents/skills/operations/SKILL.md) | deploying, rolling back, checking an environment, backups, or changing `deploy/` and the deployment workflows |
 
-New skills are added together with the first issue of their area. When a convention changes, update its skill
-in the same pull request.
+New skills are added together with the first issue of their area. The skills
+`implement-issue`, `testing`, `ux-design` and `usability-review` are shared; edit
+only their `PROJECT.md`.
 
 ## Validation
 
@@ -54,18 +47,12 @@ in the same pull request.
   `npm run build` and `npm run e2e` in `frontend/`.
 - The [quality-check skill](.agents/skills/quality-check/SKILL.md) lists every
   command and how to fix findings.
-- Never claim that a check passed without running it. Report checks that could
-  not run and why.
 
 ## Conventions
 
-- Use English for all repository content: code, comments, documentation,
-  commit messages, pull requests and maintainer-authored issues. User-facing
-  text is translated in the frontend.
-- Keep the project small. Add structure only for a concrete, current need.
-- Add tests for changed behavior following the
-  [testing skill](.agents/skills/testing/SKILL.md). Unit tests never call the
-  Clash of Clans API; use synthetic responses and identifiers.
+- User-facing text is translated in the frontend (German and English).
+- Unit tests never call the Clash of Clans API; use synthetic responses and
+  identifiers.
 - Production code obtains the current time only from an injected
   `java.time.Clock`.
 - Schema changes only through new Flyway migrations. Never edit a merged
@@ -73,56 +60,64 @@ in the same pull request.
 - API changes follow the [api-change skill](.agents/skills/api-change/SKILL.md):
   DTOs only, problem details for errors, regenerate and commit the OpenAPI
   contract (`api/openapi.json`) in the same change.
-- Pin new dependencies to a version and check that their license is compatible
-  with AGPL-3.0. CI dependency review rejects known incompatible licenses and
-  vulnerable versions.
-- Change framework or toolchain major versions only in a dedicated pull request.
-
-## Workflow
-
-1. Read the issue, its acceptance criteria, its blocked-by relationships and
-   related open pull requests before editing. Do not start an issue whose
-   blocking issues are still open unless asked. Never work directly on `main`.
-2. Keep each pull request focused on one coherent change. Do not include
-   unrelated cleanup.
-3. Use an English Conventional Commit pull request title describing the
-   complete change; it becomes the squash commit and release-note entry. Use
-   `!` or a `BREAKING CHANGE:` footer only intentionally (see
-   [releasing](docs/releasing.md)).
-4. Update documentation together with the behavior it describes.
-5. Merge `main` into a feature branch to update it. Never force-push or rewrite
-   published history.
-6. Track dependencies between issues only with GitHub's blocked-by
-   relationships, not as lists in issue bodies.
-7. Agents never merge, approve pull requests, start releases or deployments, or
-   change repository settings unless explicitly asked.
-8. If CI fails on `main`, fixing or reverting the breaking change comes before
-   any other work.
-
-## Workflow security
-
-The repository is public: anyone can open a pull request from a fork, and
-workflow logs are public.
-
-- Never use `pull_request_target`, or `workflow_run` with code from a pull
-  request. Pull request workflows run with a read-only token and without
-  secrets, and must stay that way.
-- Never use self-hosted runners.
-- Declare minimal `permissions` per workflow and job. Pin third-party actions
-  to a full commit SHA with the version in a comment.
-- Pass untrusted values (pull request titles, branch names, issue text) to
-  scripts through environment variables, never by expanding `${{ }}` inside
-  `run` scripts.
+- New dependencies need a license compatible with AGPL-3.0. CI dependency
+  review rejects known incompatible licenses and vulnerable versions.
+- The repository is public, and so are its workflow logs. Never commit
+  production data or database dumps.
 - Deployments run only from `main` through the protected `staging` and
   `production` environments. Server addresses, credentials and other
-  environment-specific values are environment secrets; never print them, and
-  do not use `set -x` in deployment scripts.
-
-## Public repository
-
-- Write for a public audience: neutral, factual, without references to private
-  conversations, sessions or individuals.
-- Never commit secrets, credentials, API keys, production data, database dumps
-  or machine-specific paths. Configuration examples use placeholders.
+  environment-specific values are environment secrets; do not use `set -x` in
+  deployment scripts.
 - Record decisions in [architecture](docs/architecture.md#decisions) as dated
-  entries with their rationale.
+  entries with their rationale. [Releasing](docs/releasing.md) describes how
+  pull request titles determine the version.
+
+<!-- gantryline:start (shared rules, overwritten by updates; own rules belong outside) -->
+
+## Shared rules
+
+These rules are the same in every project. Where the project's own rules in this file differ, they win.
+
+### Content
+
+- Use English for all repository content: code, comments, documentation, commits, pull requests and maintainer-authored issues, even when instructions are given in another language. Translate user-facing text the way the project does.
+- Write neutrally and factually for readers without context: no references to private conversations, agent sessions or individuals.
+- Never commit secrets, credentials, personal or production data, or machine-specific paths. Test data is synthetic, and examples use placeholders.
+- Keep the project small. Add structure and dependencies only for a concrete, current need. Pin new dependencies to a version and check their license.
+- Record decisions with their date and rationale where the project keeps them.
+
+### Changes
+
+- Read the issue, its acceptance criteria, its blocked-by relationships and related open pull requests before editing. Do not start an issue whose blocking issues are open unless asked. Track such dependencies only with GitHub's blocked-by relationships.
+- Ask before choosing when a requirement is ambiguous, contradicts a recorded decision or needs a product choice.
+- Never work directly on `main`. Keep a pull request to one coherent change without unrelated cleanup. Upgrade major versions of toolchains and frameworks in a pull request of their own.
+- Tests and documentation change together with the behavior they describe. When a convention changes, update its rule or skill in the same pull request.
+
+### Checks
+
+- Never claim that a check passed without running it. Say what could not run and why.
+- Never skip, disable or weaken a check, and never repeat it until it is green. Fix the cause or report it.
+- If CI fails on `main`, fixing or reverting the cause comes before any other work.
+
+### Git and pull requests
+
+- The pull request title is an English Conventional Commit that describes the complete change. It becomes the squash commit and the release note. Use `!` or a `BREAKING CHANGE:` footer only for a breaking change.
+- Update a branch by merging `main` into it. Never force-push, rewrite published history or discard the changes of others.
+- Open pull requests and mark finished ones ready for review without asking, even though this starts the automatic checks.
+- Merge, start a workflow by hand, release, deploy or change repository settings only when explicitly asked.
+- Never submit an approving review. That is up to a person.
+
+### Workflows
+
+- Never use `pull_request_target`, `workflow_run` with code from a pull request, or self-hosted runners. Pull requests from forks get no secrets and only a read-only token.
+- Give each workflow and job only the permissions it needs. Pin actions to a full commit SHA with the version in a comment.
+- Pass untrusted values such as titles, branch names and issue text to scripts through `env`, never through `${{ }}` inside `run`.
+- Never print secrets. Use them only in jobs that run on `main` or are started by a maintainer.
+
+### Agent files
+
+- `AGENTS.md` holds the rules for all agents. `CLAUDE.md` contains only the line `@AGENTS.md`; add no other tool-specific instruction files.
+- Skills live in `.agents/skills/`. After adding, renaming or removing one, or changing its `name` or `description`, run `node .agents/sync-skills.mjs`, which writes the pointers in `.claude/skills/`.
+- This block and the files marked as shared are maintained in [Gantryline](https://github.com/LeonHorner/gantryline) and overwritten by its updates. Change them there. What only this project needs belongs outside the block, or into the `PROJECT.md` next to a shared skill.
+
+<!-- gantryline:end -->
