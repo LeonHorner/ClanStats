@@ -2,22 +2,23 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  debounced,
   inject,
-  resource,
   signal,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { HttpClient, httpResource } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { httpResource } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { ApiType } from '../../api/api';
-import { clanApi, clanLink, playerLink } from '../../core/api-paths';
+import { clanLink, playerLink } from '../../core/api-paths';
 import { ErrorState } from '../../ui/error-state';
 import { Icon } from '../../ui/icon';
 import { Skeleton } from '../../ui/skeleton';
-import { matchClans, matchMembers, parseTag } from './home.logic';
+import { matchClans, parseTag, playerSearchUrl } from './home.logic';
 
-/** Start page: find a clan ClanStats follows or followed, or open a player by tag. */
+const SEARCH_DELAY_MS = 250;
+
+/** Start page: find a clan ClanStats follows or followed, or a current or former member. */
 @Component({
   selector: 'app-home',
   imports: [DecimalPipe, RouterLink, ErrorState, Icon, Skeleton],
@@ -26,7 +27,6 @@ import { matchClans, matchMembers, parseTag } from './home.logic';
 })
 export class Home {
   private readonly router = inject(Router);
-  private readonly http = inject(HttpClient);
 
   protected readonly clans = httpResource<ApiType<'ClanSummaryResponse'>[]>(
     () => '/api/v1/clans?includeFormer=true',
@@ -36,38 +36,25 @@ export class Home {
   protected readonly matches = computed(() =>
     this.clans.hasValue() ? matchClans(this.clans.value(), this.query()) : [],
   );
-  /**
-   * The members of every clan, loaded once someone searches. A clan whose members fail to load is
-   * left out, so the others can still be searched.
-   */
-  private readonly rosters = resource({
-    params: () =>
-      this.query().trim().length >= 2 && this.clans.hasValue() ? this.clans.value() : undefined,
-    loader: async ({ params }) => {
-      const results = await Promise.allSettled(
-        params.map(async (clan) => ({
-          clan,
-          members: await firstValueFrom(
-            this.http.get<ApiType<'ClanMemberResponse'>[]>(clanApi(clan.tag, '/members')),
-          ),
-        })),
-      );
-      return {
-        loaded: results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : [])),
-        failed: results.some((result) => result.status === 'rejected'),
-      };
-    },
-  });
-  protected readonly memberMatches = computed(() =>
-    this.rosters.hasValue() ? matchMembers(this.rosters.value().loaded, this.query()) : [],
+  /** The search text once typing pauses, so that not every key press asks the server. */
+  private readonly searchText = debounced(this.query, SEARCH_DELAY_MS);
+  protected readonly players = httpResource<ApiType<'PagePlayerSummaryResponse'>>(() =>
+    this.searchText.hasValue() ? playerSearchUrl(this.searchText.value()) : undefined,
   );
-  protected readonly searchingMembers = computed(() => this.rosters.isLoading());
-  protected readonly membersIncomplete = computed(
-    () => this.rosters.hasValue() && this.rosters.value().failed,
+  protected readonly playerMatches = computed(() =>
+    this.players.hasValue() && !this.searchingPlayers() ? this.players.value().items : [],
+  );
+  protected readonly searchingPlayers = computed(
+    () =>
+      playerSearchUrl(this.query()) !== undefined &&
+      (this.searchText.isLoading() || this.players.isLoading()),
+  );
+  protected readonly morePlayers = computed(
+    () => this.playerMatches().length > 0 && this.players.value()?.nextCursor !== null,
   );
   protected readonly searching = computed(() => this.query().trim() !== '');
   protected readonly matchCount = computed(
-    () => this.matches().length + this.memberMatches().length,
+    () => this.matches().length + this.playerMatches().length,
   );
   protected readonly playerTagInvalid = signal(false);
 

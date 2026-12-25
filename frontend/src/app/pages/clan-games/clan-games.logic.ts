@@ -8,6 +8,8 @@ export interface ClanGamesRow {
   readonly name: string;
   readonly tag: string;
   readonly points: number;
+  /** Points in every recorded event. */
+  readonly pointsInAllEvents: number;
   readonly target: number | null;
   readonly status: TargetStatus | null;
   /** Share of the target reached, 0 to 100, or null without a target. */
@@ -40,12 +42,20 @@ export function clanGamesRows(
         name: result.name,
         tag: result.tag,
         points: result.points,
+        pointsInAllEvents: result.pointsInAllEvents,
         target,
         status: result.targetStatus ?? null,
         percent: target === null ? null : Math.min(100, Math.round((result.points / target) * 100)),
         lateJoin: result.lateJoin ?? null,
       };
     });
+}
+
+/** The mean points of the members, or null without members. */
+export function averagePoints(rows: readonly { readonly points: number }[]): number | null {
+  return rows.length === 0
+    ? null
+    : Math.round(rows.reduce((sum, row) => sum + row.points, 0) / rows.length);
 }
 
 /** Members matching a status filter; "open" are those on the way or who missed the target. */

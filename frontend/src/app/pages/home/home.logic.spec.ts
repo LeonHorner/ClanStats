@@ -1,4 +1,4 @@
-import { matchClans, matchMembers, parseTag } from './home.logic';
+import { matchClans, parseTag, playerSearchUrl } from './home.logic';
 
 const clan = (name: string, tag: string, tracked = true) => ({
   name,
@@ -49,33 +49,12 @@ describe('home logic', () => {
     expect(parseTag('')).toBeNull();
   });
 
-  describe('matchMembers', () => {
-    const member = (name: string, tag: string) => ({
-      name,
-      tag,
-      role: 'member',
-      townHallLevel: 14,
-      joinedAt: '2026-01-01T00:00:00Z',
-    });
-    const rosters = [
-      {
-        clan: clan('Example Clan', '#2PQ0LY'),
-        members: [member('Moosbart', '#90LJQP'), member('Aurora', '#8YQ2PL')],
-      },
-      { clan: clan('Rival Clan', '#9QGRJC'), members: [member('Moorhuhn', '#QG2RJC')] },
-    ];
+  it('searches players from two characters on', () => {
+    expect(playerSearchUrl(' m ')).toBeUndefined();
+    expect(playerSearchUrl(' mo ')).toBe('/api/v1/players?limit=50&query=mo');
+  });
 
-    it('finds members of all clans by name or tag, ordered by name', () => {
-      expect(matchMembers(rosters, 'moo').map((m) => [m.name, m.clanName])).toEqual([
-        ['Moorhuhn', 'Rival Clan'],
-        ['Moosbart', 'Example Clan'],
-      ]);
-      expect(matchMembers(rosters, '#8yq2').map((m) => m.tag)).toEqual(['#8YQ2PL']);
-    });
-
-    it('waits for two characters', () => {
-      expect(matchMembers(rosters, ' m ')).toEqual([]);
-      expect(matchMembers(rosters, ' au ').map((m) => m.name)).toEqual(['Aurora']);
-    });
+  it('escapes the query of a player search', () => {
+    expect(playerSearchUrl('#8YQ & co')).toBe('/api/v1/players?limit=50&query=%238YQ%20%26%20co');
   });
 });

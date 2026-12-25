@@ -7,7 +7,7 @@ test('finds a clan on the start page and opens its pages from the sidebar', asyn
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'The sidebar is shown on desktops');
   await page.goto('/de/');
-  await page.getByLabel('Clan oder Mitglied suchen').fill('example c');
+  await page.getByLabel('Clan oder Spieler suchen').fill('example c');
   await page.getByRole('link', { name: /Example Clan/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Übersicht');
 
@@ -93,7 +93,7 @@ test('switches to English on the same page', async ({ page }, testInfo) => {
 
 test('finds a clan that is no longer followed and says so', async ({ page }) => {
   await page.goto('/de/');
-  await page.getByLabel('Clan oder Mitglied suchen').fill('former');
+  await page.getByLabel('Clan oder Spieler suchen').fill('former');
   await page.getByRole('link', { name: /Former Clan.*Wird nicht mehr verfolgt/ }).click();
 
   await expect(page).toHaveURL(/\/de\/clans\/YYLQ2$/);
@@ -132,4 +132,13 @@ test('asks for feedback in the issue tracker', async ({ page }) => {
   await expect(
     page.getByRole('link', { name: 'Feedback geben oder Problem melden' }),
   ).toHaveAttribute('href', /\/issues\/new\?template=feedback\.yml$/);
+});
+
+test('finds a former member on the start page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel(/Clan oder Spieler suchen|Find a clan or player/).fill('wander');
+
+  const player = page.getByRole('link', { name: /Wanderfalke/ });
+  await expect(player).toContainText(/Ehemaliges Mitglied|Former member/);
+  await expect(player).toHaveAttribute('href', /\/players\/C8Y2GQ$/);
 });

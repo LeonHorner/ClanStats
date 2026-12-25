@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { PageHarness, clanResponse } from '../../testing/page-harness';
 
 const CLAN = '/api/v1/clans/2PQ0LY';
@@ -8,16 +9,19 @@ const result = (name: string, tag: string, points: number) => ({
   tag,
   points,
   reachedCap: false,
+  pointsInAllEvents: 9000,
   target: 1000,
   targetStatus: points >= 1000 ? 'reached' : 'in_progress',
   lateJoin: null,
 });
 
-async function open(families: object[]) {
+const DAY_1 = { day: 1, start: START, end: '2026-12-23T08:00:00Z', points: 12_400 };
+
+async function open(families: object[], days: object[] = [DAY_1]) {
   const page = await PageHarness.open('/clans/2PQ0LY', '2026-12-25T10:00:00Z');
   await page.respondAll({
     [CLAN]: clanResponse,
-    [`${CLAN}/clan-games?limit=12`]: {
+    [`${CLAN}/clan-games?limit=100`]: {
       items: [
         {
           start: START,
@@ -82,7 +86,7 @@ async function open(families: object[]) {
         result(name, '#Q' + 'PLRGY'[index], 100 + index),
       ),
     ],
-    [`${CLAN}/clan-games/${START}/days`]: { days: [], players: [] },
+    [`${CLAN}/clan-games/${START}/days`]: { days, players: [] },
   });
   return page;
 }
@@ -117,6 +121,27 @@ describe('Overview page', () => {
     expect(page.element.querySelector('#overview-top + a')?.getAttribute('href')).toBe(
       '/clans/2PQ0LY/clan-games',
     );
+  });
+
+  it('shows the average of the members', async () => {
+    const page = await open([]);
+
+    expect(page.text('[aria-labelledby="kpi-clan-games"] > span.meta')).toBe(
+      'Ø 752 points per member',
+    );
+  });
+
+  it('leaves out the points per day of an event of which only the totals are known', async () => {
+    expect((await open([])).texts('#overview-days')).toHaveLength(1);
+    TestBed.resetTestingModule();
+
+    const page = await open([], []);
+
+    expect(page.element.querySelector('#overview-days')).toBeNull();
+    expect(page.texts('[aria-labelledby="overview-top"] .pills app-pill')).toEqual([
+      '1 reached',
+      '5 on the way',
+    ]);
   });
 
   it('links to the clan family', async () => {

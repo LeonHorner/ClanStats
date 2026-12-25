@@ -22,6 +22,9 @@
           label="Clan points"
           i18n-label="@@clanGames.clanProgress"
         />
+        @if (average(); as a) {
+          <span class="meta" i18n="@@overview.average">Ø {{ a | number }} points per member</span>
+        }
       } @else if (events.isLoading()) {
         <app-skeleton [count]="2" />
       } @else {
@@ -93,18 +96,29 @@
 
   @if (event()) {
     <div class="grid-2">
-      <section class="card" aria-labelledby="overview-days">
+      @if (hasDays()) {
+        <section class="card" aria-labelledby="overview-days">
+          <div class="card-head">
+            <h2 id="overview-days" class="h2" i18n="@@overview.daysHeading">Clan Games per day</h2>
+            <a class="btn-quiet" [routerLink]="page.link('/clan-games')" i18n="@@overview.show"
+              >Show</a
+            >
+          </div>
+          @if (days.hasValue()) {
+            <app-bar-chart [bars]="bars()" [caption]="chartCaption" />
+          } @else {
+            <app-skeleton />
+          }
+        </section>
+      }
+
+      <section class="card" aria-labelledby="overview-top">
         <div class="card-head">
-          <h2 id="overview-days" class="h2" i18n="@@overview.daysHeading">Clan Games per day</h2>
-          <a class="btn-quiet" [routerLink]="page.link('/clan-games')" i18n="@@overview.show"
-            >Show</a
+          <h2 id="overview-top" class="h2" i18n="@@overview.topHeading">Clan Games points</h2>
+          <a class="btn-quiet" [routerLink]="page.link('/clan-games')" i18n="@@overview.showAll"
+            >Show all {{ rows().length }}</a
           >
         </div>
-        @if (days.hasValue()) {
-          <app-bar-chart [bars]="bars()" [caption]="chartCaption" />
-        } @else {
-          <app-skeleton />
-        }
         @if (results.hasValue()) {
           <div class="pills">
             <app-pill tone="ok" i18n="@@clanGames.reachedCount"
@@ -120,17 +134,6 @@
               >
             }
           </div>
-        }
-      </section>
-
-      <section class="card" aria-labelledby="overview-top">
-        <div class="card-head">
-          <h2 id="overview-top" class="h2" i18n="@@overview.topHeading">Clan Games points</h2>
-          <a class="btn-quiet" [routerLink]="page.link('/clan-games')" i18n="@@overview.showAll"
-            >Show all {{ rows().length }}</a
-          >
-        </div>
-        @if (results.hasValue()) {
           <ul class="list">
             @for (row of top(); track row.tag) {
               <li>

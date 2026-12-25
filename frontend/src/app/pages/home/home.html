@@ -10,11 +10,12 @@
     <section class="card" aria-labelledby="home-clans">
       <h2 id="home-clans" class="h2" i18n="@@home.clansHeading">Clans</h2>
       <div class="field">
-        <label for="clan-search" i18n="@@home.search">Find a clan or member</label>
+        <label for="clan-search" i18n="@@home.search">Find a clan or player</label>
         <input
           id="clan-search"
           class="input"
           type="search"
+          maxlength="50"
           autocomplete="off"
           placeholder="Name or tag"
           i18n-placeholder="@@members.searchPlaceholder"
@@ -29,10 +30,10 @@
       } @else {
         <p id="search-status" class="visually-hidden" role="status">
           @if (searching()) {
-            @if (searchingMembers()) {
-              <ng-container i18n="@@home.searchingMembers">Searching members …</ng-container>
+            @if (searchingPlayers()) {
+              <ng-container i18n="@@home.searchingPlayers">Searching players …</ng-container>
             } @else if (matchCount() === 0) {
-              <ng-container i18n="@@home.noMatch">No clan or member found.</ng-container>
+              <ng-container i18n="@@home.noMatch">No clan or player found.</ng-container>
             } @else {
               <ng-container i18n="@@home.matchCount">{matchCount(), plural,
                 =1 {1 match}
@@ -63,21 +64,28 @@
               </li>
             }
           </ul>
-        } @else if (memberMatches().length === 0 && !searchingMembers()) {
+        } @else if (playerMatches().length === 0 && !searchingPlayers() && !players.error()) {
           <p class="empty" i18n="@@home.noClan">
-            No clan or member found. ClanStats shows only clans it follows or followed; check the
-            name or tag.
+            No clan or player found. ClanStats shows only clans it follows or followed and their
+            current and former members; check the name or tag.
           </p>
         }
-        @if (memberMatches().length > 0) {
-          <h3 class="kpi-label" id="home-members" i18n="@@home.membersHeading">Members</h3>
-          <ul class="list" aria-labelledby="home-members">
-            @for (member of memberMatches(); track member.tag) {
+        @if (playerMatches().length > 0) {
+          <h3 class="kpi-label" id="home-players" i18n="@@home.playersHeading">Players</h3>
+          <ul class="list" aria-labelledby="home-players">
+            @for (player of playerMatches(); track player.tag) {
               <li>
-                <a class="row" [routerLink]="playerLink(member.tag)">
+                <a class="row" [routerLink]="playerLink(player.tag)">
                   <span class="row-main">
-                    <span class="row-name">{{ member.name }}</span>
-                    <span class="row-sub">{{ member.clanName }} · {{ member.tag }}</span>
+                    <span class="row-name">{{ player.name }}</span>
+                    <span class="row-sub">
+                      @if (player.clan; as clan) {
+                        {{ clan.name }}
+                      } @else {
+                        <ng-container i18n="@@home.noCurrentClan">Former member</ng-container>
+                      }
+                      · {{ player.tag }}
+                    </span>
                   </span>
                   <app-icon name="forward" />
                 </a>
@@ -85,11 +93,13 @@
             }
           </ul>
         }
-        @if (searchingMembers()) {
-          <p class="search-note meta" i18n="@@home.searchingMembers">Searching members …</p>
-        } @else if (membersIncomplete()) {
-          <p class="search-note meta" i18n="@@home.membersIncomplete">
-            The members of some clans could not be searched.
+        @if (searchingPlayers()) {
+          <p class="search-note meta" i18n="@@home.searchingPlayers">Searching players …</p>
+        } @else if (players.error()) {
+          <app-error-state (retry)="players.reload()" />
+        } @else if (morePlayers()) {
+          <p class="search-note meta" i18n="@@home.morePlayers">
+            There are more players. Type more of the name to find them.
           </p>
         }
       }

@@ -13,7 +13,7 @@
         No Clan Games recorded yet. ClanStats records every event from the day it follows the clan.
       </p>
     } @else {
-      <div class="split">
+      <div [class.split]="hasDays()">
         <section class="card" aria-labelledby="event-heading">
           @if (period(); as p) {
             <app-period-switcher
@@ -55,6 +55,11 @@
                 >
               }
             </div>
+            @if (average(); as a) {
+              <p class="meta" i18n="@@clanGames.average">
+                Average per member: {{ a | number }} points
+              </p>
+            }
             @if (target(); as t) {
               <p class="meta" i18n="@@clanGames.targetPerMember">
                 Target per member: {{ t | number }} points
@@ -63,16 +68,18 @@
           }
         </section>
 
-        <section class="card" aria-labelledby="days-heading">
-          <h2 id="days-heading" class="h2" i18n="@@clanGames.daysHeading">Points per day</h2>
-          @if (days.error()) {
-            <app-error-state (retry)="days.reload()" />
-          } @else if (days.hasValue()) {
-            <app-bar-chart [bars]="bars()" [caption]="chartCaption" />
-          } @else {
-            <app-skeleton />
-          }
-        </section>
+        @if (hasDays()) {
+          <section class="card" aria-labelledby="days-heading">
+            <h2 id="days-heading" class="h2" i18n="@@clanGames.daysHeading">Points per day</h2>
+            @if (days.error()) {
+              <app-error-state (retry)="days.reload()" />
+            } @else if (days.hasValue()) {
+              <app-bar-chart [bars]="bars()" [caption]="chartCaption" />
+            } @else {
+              <app-skeleton />
+            }
+          </section>
+        }
       </div>
 
       <section class="card" aria-labelledby="members-heading">
@@ -118,6 +125,9 @@
                         >{{ row.points | number }} of {{ row.target | number }}</span
                       >
                     }
+                    <span class="row-sub" i18n="@@clanGames.pointsInAllEvents"
+                      >{{ row.pointsInAllEvents | number }} in all events</span
+                    >
                     @if (row.lateJoin; as lateJoin) {
                       <app-late-join-hint [lateJoin]="lateJoin" />
                     }
@@ -141,6 +151,7 @@
                   <th scope="col" i18n="@@table.rank">Rank</th>
                   <th scope="col" i18n="@@table.player">Player</th>
                   <th scope="col" class="end" i18n="@@table.points">Points</th>
+                  <th scope="col" class="end" i18n="@@clanGames.allEventsColumn">All events</th>
                   @if (hasTargets()) {
                     <th scope="col" i18n="@@clanGames.progressColumn">Progress to target</th>
                   }
@@ -164,6 +175,7 @@
                     <td class="end">
                       <span class="number">{{ row.points | number }}</span>
                     </td>
+                    <td class="end">{{ row.pointsInAllEvents | number }}</td>
                     @if (hasTargets()) {
                       <td>
                         @if (row.target !== null) {

@@ -37,6 +37,15 @@ final class ApiResponses {
             @Nullable PlayerClanResponse clan,
             Instant updatedAt) {}
 
+    record PlayerSummaryResponse(
+            String tag,
+            String name,
+
+            @Schema(description = "The current clan, or null if the player is in no clan ClanStats follows") @Nullable
+            PlayerSummaryClanResponse clan) {}
+
+    record PlayerSummaryClanResponse(String tag, String name) {}
+
     record ClanGamesEventResponse(Instant start, Instant end, int pointsCap) {}
 
     record ClanGamesSeasonResponse(
@@ -51,6 +60,10 @@ final class ApiResponses {
             String name,
             int points,
             boolean reachedCap,
+
+            @Schema(description = "Points of the player in every recorded event, in any clan")
+            long pointsInAllEvents,
+
             @Nullable Integer target,
 
             @Schema(allowableValues = {"reached", "missed", "in_progress"}) @Nullable
@@ -87,6 +100,7 @@ final class ApiResponses {
             @Schema(description = "Set if the player joined the clan after the event started") @Nullable
             ClanGamesLateJoinResponse lateJoin,
 
+            @Schema(description = "Empty if only the total of the event is known")
             List<Integer> pointsPerDay) {}
 
     /** An event day: day 1 starts with the event, each day lasts 24 hours or until the event ends. */

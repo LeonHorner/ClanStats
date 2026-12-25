@@ -6,7 +6,9 @@ import static app.clanstats.jooq.Tables.CLAN_GAMES_OBSERVATIONS;
 import static app.clanstats.jooq.Tables.CLAN_GAMES_RESULTS;
 import static app.clanstats.jooq.Tables.PLAYERS;
 import static org.jooq.impl.DSL.count;
+import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.when;
 
@@ -102,13 +104,18 @@ class JooqClanGamesQueries implements ClanGamesQueries {
                 .value1()
                 .toInstant();
         Map<Tag, Instant> joined = memberships.joinedBetween(clanTag, eventStart, eventEnd);
+        var allResults = CLAN_GAMES_RESULTS.as("all_results");
+        Field<BigDecimal> pointsInAllEvents = field(select(sum(allResults.POINTS))
+                .from(allResults)
+                .where(allResults.PLAYER_ID.eq(CLAN_GAMES_RESULTS.PLAYER_ID)));
         return Optional.of(dsl.select(
                         PLAYERS.TAG,
                         PLAYERS.NAME,
                         CLAN_GAMES_RESULTS.POINTS,
                         CLAN_GAMES_EVENTS.POINTS_CAP,
                         CLAN_GAMES_EVENTS.ENDS_AT,
-                        CLAN_GAMES_RESULTS.BASELINE_TOWN_HALL_LEVEL)
+                        CLAN_GAMES_RESULTS.BASELINE_TOWN_HALL_LEVEL,
+                        pointsInAllEvents)
                 .from(CLAN_GAMES_RESULTS)
                 .join(CLAN_GAMES_EVENTS)
                 .on(CLAN_GAMES_EVENTS.ID.eq(CLAN_GAMES_RESULTS.EVENT_ID))
@@ -127,6 +134,7 @@ class JooqClanGamesQueries implements ClanGamesQueries {
                             row.value2(),
                             row.value3(),
                             row.value3() >= row.value4(),
+                            total(row.value7()),
                             target.map(t -> targetView(
                                             t,
                                             row.value3(),
@@ -156,7 +164,8 @@ class JooqClanGamesQueries implements ClanGamesQueries {
                         PLAYERS.NAME,
                         CLAN_GAMES_RESULTS.BASELINE_VALUE,
                         CLAN_GAMES_RESULTS.LATEST_VALUE,
-                        CLAN_GAMES_RESULTS.LATEST_OBSERVED_AT)
+                        CLAN_GAMES_RESULTS.LATEST_OBSERVED_AT,
+                        CLAN_GAMES_RESULTS.POINTS)
                 .from(CLAN_GAMES_RESULTS)
                 .join(CLANS)
                 .on(CLANS.ID.eq(CLAN_GAMES_RESULTS.CLAN_ID))
@@ -170,6 +179,10 @@ class JooqClanGamesQueries implements ClanGamesQueries {
                 CLAN_GAMES_OBSERVATIONS.EVENT_ID.eq(event.id()),
                 CLAN_GAMES_OBSERVATIONS.PLAYER_ID.in(results.getValues(PLAYERS.ID)),
                 CLAN_GAMES_OBSERVATIONS.PLAYER_ID);
+        boolean anyPoints = results.stream().anyMatch(row -> row.value7() > 0);
+        if (anyPoints && observations.isEmpty()) {
+            return Optional.of(new ClanDaysView(List.of(), List.of()));
+        }
         List<PlayerDaysView> players = results.map(row -> new PlayerDaysView(
                 new Tag(row.value2()),
                 row.value3(),
@@ -205,7 +218,7 @@ class JooqClanGamesQueries implements ClanGamesQueries {
                         key, row -> new Observation(row.value2(), row.value3().toInstant()));
     }
 
-    /** The stored observations plus the latest one of the result, which results stored earlier only have there. */
+    /** The stored observations plus the latest one of the result. */
     private static List<Observation> withLatest(
             @Nullable List<Observation> observations, long latestValue, OffsetDateTime latestAt) {
         List<Observation> all = new ArrayList<>(observations == null ? List.of() : observations);
@@ -251,10 +264,13 @@ class JooqClanGamesQueries implements ClanGamesQueries {
         return rows.map(row -> {
             var event = new EventView(row.value2().toInstant(), row.value3().toInstant(), row.value4());
             Tag clan = new Tag(row.value5());
-            var days = DailyPoints.of(
-                    new Event(row.value1(), event.start(), event.end(), event.pointsCap()),
-                    row.value9(),
-                    withLatest(observations.get(row.value1()), row.value10(), row.value11()));
+            boolean onlyTotalKnown = row.value7() > 0 && !observations.containsKey(row.value1());
+            List<Integer> days = onlyTotalKnown
+                    ? List.of()
+                    : DailyPoints.of(
+                            new Event(row.value1(), event.start(), event.end(), event.pointsCap()),
+                            row.value9(),
+                            withLatest(observations.get(row.value1()), row.value10(), row.value11()));
             return new PlayerSeasonView(
                     event,
                     clan,

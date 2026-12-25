@@ -22,7 +22,21 @@ async function type(page: PageHarness, selector: string, value: string, event = 
   await page.settle();
 }
 
+/** Types a search text and lets the pause pass after which the server is asked. */
+async function search(page: PageHarness, text: string) {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  const input = page.input('#clan-search');
+  input.value = text;
+  input.dispatchEvent(new Event('input'));
+  TestBed.tick();
+  await vi.advanceTimersByTimeAsync(250);
+  vi.useRealTimers();
+  await page.settle();
+}
+
 describe('Home page', () => {
+  afterEach(() => vi.useRealTimers());
+
   it('lists the clans and finds them by name', async () => {
     const page = await open();
     expect(page.texts('[aria-labelledby="home-clans"] .row-name')).toEqual([
@@ -76,65 +90,84 @@ describe('Home page', () => {
     expect(page.element.querySelector('#player-tag')?.getAttribute('aria-invalid')).toBe('true');
   });
 
-  it('finds members of the clans', async () => {
+  it('finds players and names their clan', async () => {
     const page = await open();
 
-    await type(page, '#clan-search', 'moos');
-    await page.respondAll({
-      '/api/v1/clans/9QGRJC/members': [],
-      '/api/v1/clans/2PQ0LY/members': [
-        {
-          name: 'Moosbart',
-          tag: '#90LJQP',
-          role: 'member',
-          townHallLevel: 12,
-          joinedAt: '2026-12-24T12:00:00Z',
-        },
-      ],
-    });
+    await search(page, 'moos');
+    await page.respond(SEARCH_MOOS, { items: [moosbart], nextCursor: null });
 
-    expect(page.texts('[aria-labelledby="home-members"] .row-name')).toEqual(['Moosbart']);
-    expect(page.text('[aria-labelledby="home-members"] .row-sub')).toBe('Example Clan · #90LJQP');
+    expect(page.texts('[aria-labelledby="home-players"] .row-name')).toEqual(['Moosbart']);
+    expect(page.text('[aria-labelledby="home-players"] .row-sub')).toBe('Example Clan · #90LJQP');
     expect(
-      page.element.querySelector('[aria-labelledby="home-members"] a')?.getAttribute('href'),
+      page.element.querySelector('[aria-labelledby="home-players"] a')?.getAttribute('href'),
     ).toBe('/players/90LJQP');
+    expect(page.element.querySelector('.search-note')).toBeNull();
     page.verify();
   });
 
-  it('searches the members of the clans that loaded when one clan fails', async () => {
+  it('finds former members and says so', async () => {
     const page = await open();
 
-    await type(page, '#clan-search', 'moos');
-    await page.fail('/api/v1/clans/9QGRJC/members', 500);
-    await page.respond('/api/v1/clans/2PQ0LY/members', [moosbart]);
+    await search(page, 'moos');
+    await page.respond(SEARCH_MOOS, { items: [{ ...moosbart, clan: null }], nextCursor: null });
 
-    expect(page.texts('[aria-labelledby="home-members"] .row-name')).toEqual(['Moosbart']);
-    expect(page.text('.search-note')).toBe('The members of some clans could not be searched.');
+    expect(page.text('[aria-labelledby="home-players"] .row-sub')).toBe('Former member · #90LJQP');
+  });
+
+  it('says when there are more players than shown', async () => {
+    const page = await open();
+
+    await search(page, 'moos');
+    await page.respond(SEARCH_MOOS, { items: [moosbart], nextCursor: 'next' });
+
+    expect(page.text('.search-note')).toBe(
+      'There are more players. Type more of the name to find them.',
+    );
+  });
+
+  it('asks the server only once typing pauses', async () => {
+    const page = await open();
+
+    await type(page, '#clan-search', 'mo');
+    expect(page.text('.search-note')).toBe('Searching players …');
+    await search(page, 'moos');
+
+    await page.respond(SEARCH_MOOS, { items: [], nextCursor: null });
     page.verify();
   });
 
-  it('says that members are searched while they load', async () => {
+  it('offers to try again when the player search fails', async () => {
     const page = await open();
 
-    await type(page, '#clan-search', 'moos');
+    await search(page, 'moos');
+    await page.fail(SEARCH_MOOS, 500);
 
-    expect(page.text('.search-note')).toBe('Searching members …');
-    expect(page.text('#search-status')).toBe('Searching members …');
+    expect(page.element.querySelector('[aria-labelledby="home-clans"] .empty')).toBeNull();
+    page.find('[aria-labelledby="home-clans"] app-error-state button').click();
+    await page.settle();
+    await page.respond(SEARCH_MOOS, { items: [moosbart], nextCursor: null });
+    expect(page.texts('[aria-labelledby="home-players"] .row-name')).toEqual(['Moosbart']);
   });
 
-  it('says when neither a clan nor a member matches', async () => {
+  it('says that players are searched while they load', async () => {
     const page = await open();
 
-    await type(page, '#clan-search', 'zzz');
-    await page.respondAll({
-      '/api/v1/clans/9QGRJC/members': [],
-      '/api/v1/clans/2PQ0LY/members': [moosbart],
-    });
+    await search(page, 'moos');
+
+    expect(page.text('.search-note')).toBe('Searching players …');
+    expect(page.text('#search-status')).toBe('Searching players …');
+  });
+
+  it('says when neither a clan nor a player matches', async () => {
+    const page = await open();
+
+    await search(page, 'moos');
+    await page.respond(SEARCH_MOOS, { items: [], nextCursor: null });
 
     expect(page.text('.empty')).toBe(
-      'No clan or member found. ClanStats shows only clans it follows or followed; check the name or tag.',
+      'No clan or player found. ClanStats shows only clans it follows or followed and their current and former members; check the name or tag.',
     );
-    expect(page.text('#search-status')).toBe('No clan or member found.');
+    expect(page.text('#search-status')).toBe('No clan or player found.');
   });
 
   it('announces the number of matches to screen readers', async () => {
@@ -143,11 +176,8 @@ describe('Home page', () => {
     expect(status.getAttribute('role')).toBe('status');
     expect(status.textContent.trim()).toBe('');
 
-    await type(page, '#clan-search', 'example');
-    await page.respondAll({
-      '/api/v1/clans/9QGRJC/members': [],
-      '/api/v1/clans/2PQ0LY/members': [moosbart],
-    });
+    await search(page, 'example');
+    await page.respond('/api/v1/players?limit=50&query=example', { items: [], nextCursor: null });
 
     expect(page.find('#search-status')).toBe(status);
     expect(page.text('#search-status')).toBe('1 match');
@@ -164,10 +194,9 @@ describe('Home page', () => {
   });
 });
 
+const SEARCH_MOOS = '/api/v1/players?limit=50&query=moos';
 const moosbart = {
   name: 'Moosbart',
   tag: '#90LJQP',
-  role: 'member',
-  townHallLevel: 12,
-  joinedAt: '2026-12-24T12:00:00Z',
+  clan: { tag: '#2PQ0LY', name: 'Example Clan' },
 };

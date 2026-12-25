@@ -35,6 +35,14 @@ public interface ClanQueries {
 
     record CurrentClan(Tag tag, String name, String role, Instant joinedAt) {}
 
+    /** A player found by a search; {@code clan} is null if they are in no clan ClanStats follows. */
+    record PlayerMatchView(Tag tag, String name, @Nullable ClanRef clan) {}
+
+    record ClanRef(Tag tag, String name) {}
+
+    /** The position of a player in the order of a search: by name ignoring case, then by tag. */
+    record PlayerPosition(String name, Tag tag) {}
+
     /** Active tracked clans whose data has been collected, by name. */
     List<ClanView> trackedClans();
 
@@ -47,4 +55,12 @@ public interface ClanQueries {
     Optional<List<MemberView>> members(Tag clanTag);
 
     Optional<PlayerView> player(Tag tag);
+
+    /**
+     * Players whose name or tag contains the text, ignoring case: current and former members of the
+     * clans ClanStats follows or followed.
+     *
+     * @param after the last player of the previous page, or null for the first page
+     */
+    List<PlayerMatchView> searchPlayers(String text, int limit, @Nullable PlayerPosition after);
 }

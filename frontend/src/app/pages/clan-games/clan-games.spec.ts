@@ -31,6 +31,7 @@ const result = (name: string, tag: string, points: number, extra: Partial<Result
   tag,
   points,
   reachedCap: false,
+  pointsInAllEvents: points + 5000,
   target: 1000,
   targetStatus: points >= 1000 ? 'reached' : 'in_progress',
   lateJoin: null,
@@ -54,7 +55,10 @@ const decemberDays = {
   players: [],
 };
 
-async function openDecember(url = `/clans/${CLAN_TAG.slice(1)}/clan-games`) {
+async function openDecember(
+  url = `/clans/${CLAN_TAG.slice(1)}/clan-games`,
+  days: object = decemberDays,
+) {
   const page = await PageHarness.open(url, NOW);
   await page.respondAll({
     [CLAN]: clanResponse,
@@ -62,7 +66,7 @@ async function openDecember(url = `/clans/${CLAN_TAG.slice(1)}/clan-games`) {
   });
   await page.respondAll({
     [`${CLAN}/clan-games/${DECEMBER}`]: decemberResults,
-    [`${CLAN}/clan-games/${DECEMBER}/days`]: decemberDays,
+    [`${CLAN}/clan-games/${DECEMBER}/days`]: days,
   });
   return page;
 }
@@ -83,7 +87,10 @@ describe('ClanGames page', () => {
     expect(page.text('app-period-switcher .meta')).toBe('Day 4 of 6');
     expect(page.text('.number-lg')).toBe('5,150');
     expect(page.texts('.pills app-pill')).toEqual(['1 reached', '2 on the way']);
-    expect(page.text('.card p.meta')).toBe('Target per member: 1,000 points');
+    expect(page.texts('.card p.meta')).toEqual([
+      'Average per member: 1,717 points',
+      'Target per member: 1,000 points',
+    ]);
     page.verify();
   });
 
@@ -98,6 +105,20 @@ describe('ClanGames page', () => {
     ]);
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe('/players/8YQ2PL');
     expect(page.texts('tbody app-target-status')).toEqual(['reached', 'on the way', 'on the way']);
+  });
+
+  it('shows the points of every member in all events', async () => {
+    const page = await openDecember();
+
+    expect(page.texts('.table tbody td:nth-child(4)')).toEqual(['9,000', '5,820', '5,330']);
+  });
+
+  it('leaves out the points per day if only the totals of the event are known', async () => {
+    const page = await openDecember(undefined, { days: [], players: [] });
+
+    expect(page.element.querySelector('#days-heading')).toBeNull();
+    expect(page.element.querySelector('app-bar-chart')).toBeNull();
+    expect(page.text('.number-lg')).toBe('5,150');
   });
 
   it('tells when a member joined during the event', async () => {
@@ -150,13 +171,16 @@ describe('ClanGames page', () => {
         result('Aurora', '#8YQ2PL', 1000, { targetStatus: 'reached' }),
         result('Kiesel', '#P2Y8GR', 450, { targetStatus: 'missed' }),
       ],
-      [`${CLAN}/clan-games/${NOVEMBER}/days`]: { days: [], players: [] },
+      [`${CLAN}/clan-games/${NOVEMBER}/days`]: {
+        days: [{ day: 6, start: NOVEMBER, end: NOVEMBER, points: 1450 }],
+        players: [],
+      },
     });
 
     expect(page.text('app-period-switcher h2')).toBe('November 2026');
     expect(page.text('app-period-switcher .meta')).toBe('Ended on Nov 28');
     expect(page.texts('.pills app-pill')).toContain('1 missed');
-    expect(page.texts('app-bar-chart tbody td')).toEqual(['0', '0', '0', '0', '0', '0']);
+    expect(page.texts('app-bar-chart tbody td')).toEqual(['0', '0', '0', '0', '0', '1,450']);
   });
 
   it('answers 404 for a month without Clan Games', async () => {

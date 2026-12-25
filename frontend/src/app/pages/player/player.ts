@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
@@ -27,10 +28,13 @@ import { Missing } from '../../ui/missing';
 import { ProgressBar } from '../../ui/progress-bar';
 import { Skeleton } from '../../ui/skeleton';
 import { TargetStatusPill } from '../../ui/target-status';
-import { eventProgress } from '../clan-games/clan-games.logic';
+import { averagePoints, eventProgress } from '../clan-games/clan-games.logic';
 import { donationTotals } from '../donations/donations.logic';
 import { WarResult } from '../wars/war-result';
 import { playerWarRows } from './player.logic';
+
+/** Earlier events listed until the visitor asks for all, about a year. */
+const EARLIER_SHOWN = 11;
 
 /** A player's page: Clan Games, wars and donations in the player's clans. */
 @Component({
@@ -66,7 +70,7 @@ export class Player {
 
   protected readonly player = httpResource<ApiType<'PlayerResponse'>>(() => this.api());
   protected readonly clanGames = httpResource<ApiType<'PagePlayerClanGamesSeasonResponse'>>(() =>
-    this.api('/clan-games?limit=12'),
+    this.api('/clan-games?limit=100'),
   );
   protected readonly wars = httpResource<ApiType<'PagePlayerWarResponse'>>(() =>
     this.api('/wars?limit=10'),
@@ -124,6 +128,17 @@ export class Player {
       .slice(1)
       .map((event) => ({ ...event, label: formatMonth(event.start, this.locale) })),
   );
+  protected readonly allEarlier = signal(false);
+  protected readonly shownEarlier = computed(() =>
+    this.allEarlier() ? this.earlier() : this.earlier().slice(0, EARLIER_SHOWN),
+  );
+  protected readonly totals = computed(() => {
+    const events = this.events();
+    return {
+      points: events.reduce((sum, event) => sum + event.points, 0),
+      average: averagePoints(events) ?? 0,
+    };
+  });
   protected readonly chart = computed(() => {
     const events = [...this.events()].reverse();
     const series: HistorySeries[] = [

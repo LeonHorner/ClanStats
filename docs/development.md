@@ -64,21 +64,36 @@ Clan member lists, which include the donation counters, are collected every
 5 minutes; collection intervals, retries and the snapshot retention are set under
 `clanstats.collector` and `clanstats.snapshots` in `application.yaml`.
 
-Clan Games events are configured per installation, for example in an
-`application.yaml` next to the application or through environment variables
-(`CLANSTATS_CLANGAMES_EVENTS_0_START=2027-01-22T08:00:00Z`,
+Clan Games events take place every month. ClanStats stores the next one by
+itself, at startup and once a day, from the schedule under
+`clanstats.clan-games.schedule`. The defaults are the 22nd to the 28th, 08:00 UTC,
+with at most 10,000 points per player:
+
+| Variable | Default |
+|---|---|
+| `CLANSTATS_CLANGAMES_SCHEDULE_ENABLED` | `true`; `false` counts only the events listed below |
+| `CLANSTATS_CLANGAMES_SCHEDULE_STARTDAY` | `22` (1–28) |
+| `CLANSTATS_CLANGAMES_SCHEDULE_ENDDAY` | `28` (1–28, after the start day) |
+| `CLANSTATS_CLANGAMES_SCHEDULE_TIME` | `08:00` (UTC, start and end) |
+| `CLANSTATS_CLANGAMES_SCHEDULE_POINTSCAP` | `10000` |
+
+A schedule never creates an event that has already started: an installation
+first started during the Clan Games counts from the next month on. A single
+month that differs is listed as an event, which replaces the scheduled one of
+that month, for example through environment variables
+(`CLANSTATS_CLANGAMES_EVENTS_0_START=2027-01-23T08:00:00Z`,
 `CLANSTATS_CLANGAMES_EVENTS_0_END=…`, `CLANSTATS_CLANGAMES_EVENTS_0_POINTSCAP=10000`):
 
 ```yaml
 clanstats:
   clan-games:
     events:
-      - start: 2027-01-22T08:00:00Z
-        end: 2027-01-28T08:00:00Z
+      - start: 2027-01-23T08:00:00Z
+        end: 2027-01-29T08:00:00Z
         points-cap: 10000
 ```
 
-They are stored at startup; events that have started never change.
+Events that have started never change.
 
 Clan Games targets, the minimum points a clan expects from each member, are
 configured the same way. Without a target the API reports none. A target
@@ -100,6 +115,14 @@ clanstats:
         valid-from: 2027-03-22T08:00:00Z
         points: 3000
 ```
+
+A target is either a fixed number of points, as above, or grows with the Town
+Hall level: with `points-per-town-hall-level: 100`, a player with Town Hall 14
+needs 1,400 points, and `points` applies only to players whose level is not
+known. It cannot be combined with `town-halls`. As environment variables:
+`CLANSTATS_CLANGAMES_TARGETS_0_VALIDFROM=2027-01-22T08:00:00Z`,
+`CLANSTATS_CLANGAMES_TARGETS_0_POINTS=1500` and, if wanted,
+`CLANSTATS_CLANGAMES_TARGETS_0_POINTSPERTOWNHALLLEVEL=100`.
 
 Targets are stored at startup. Targets that are already valid never change,
 so past events keep the target they were judged by; add a target with a later

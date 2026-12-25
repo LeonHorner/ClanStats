@@ -20,7 +20,15 @@ const event = (start: string, end: string, points: number, extra: object = {}) =
   ...extra,
 });
 
-async function open() {
+const newest = [
+  event('2026-12-22T08:00:00Z', '2026-12-28T08:00:00Z', 330, {
+    targetStatus: 'in_progress',
+    lateJoin: { day: 3, joinedAt: '2026-12-24T12:00:00Z', remainingSeconds: 331_200 },
+  }),
+  event('2026-11-22T08:00:00Z', '2026-11-28T08:00:00Z', 1200),
+];
+
+async function open(events: object[] = newest) {
   const page = await PageHarness.open('/players/90LJQP', '2026-12-25T10:00:00Z');
   await page.respondAll({
     [PLAYER]: {
@@ -35,14 +43,8 @@ async function open() {
         joinedAt: '2026-12-24T12:00:00Z',
       },
     },
-    [`${PLAYER}/clan-games?limit=12`]: {
-      items: [
-        event('2026-12-22T08:00:00Z', '2026-12-28T08:00:00Z', 330, {
-          targetStatus: 'in_progress',
-          lateJoin: { day: 3, joinedAt: '2026-12-24T12:00:00Z', remainingSeconds: 331_200 },
-        }),
-        event('2026-11-22T08:00:00Z', '2026-11-28T08:00:00Z', 1200),
-      ],
+    [`${PLAYER}/clan-games?limit=100`]: {
+      items: events,
       nextCursor: null,
     },
     [`${PLAYER}/wars?limit=10`]: { items: [], nextCursor: null },
@@ -93,6 +95,37 @@ describe('Player page', () => {
     );
     expect(page.texts('[aria-labelledby="player-earlier"] .row-name')).toEqual(['November 2026']);
     expect(page.texts('[aria-labelledby="player-earlier"] app-target-status')).toEqual(['reached']);
+  });
+
+  it('shows the total and the average of all events', async () => {
+    const page = await open();
+
+    expect(page.texts('[aria-labelledby="player-clan-games"] .kpi .number')).toEqual([
+      '1,530',
+      '765',
+    ]);
+  });
+
+  it('lists a year of earlier events and all of them on request', async () => {
+    const years = [2026, 2025].flatMap((year) =>
+      Array.from(
+        { length: 12 },
+        (_, index) => `${String(year)}-${String(12 - index).padStart(2, '0')}`,
+      ),
+    );
+    const page = await open(
+      years.map((month) => event(month + '-22T08:00:00Z', month + '-28T08:00:00Z', 1200)),
+    );
+    const names = '[aria-labelledby="player-earlier"] .row-name';
+    expect(page.texts(names)).toHaveLength(11);
+    const button = page.find('[aria-labelledby="player-earlier"] button');
+    expect(button.textContent.trim()).toBe('Show all 23');
+
+    button.click();
+    await page.settle();
+
+    expect(page.texts(names)).toHaveLength(23);
+    expect(page.element.querySelector('[aria-labelledby="player-earlier"] button')).toBeNull();
   });
 
   it('adds up the donations of the season', async () => {

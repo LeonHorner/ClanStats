@@ -34,6 +34,7 @@ const gamesResults = (running) =>
       name,
       tag,
       points: total,
+      pointsInAllEvents: points + Math.min(4000, points + 300),
       reachedCap: total >= 4000,
       target: 1000,
       targetStatus: total >= 1000 ? 'reached' : running ? 'in_progress' : 'missed',
@@ -320,9 +321,23 @@ const routes = {
   },
 };
 
+// The last one left and is in no clan that ClanStats follows.
+const PLAYERS = [
+  ...MEMBERS.map(([name, tag]) => ({ name, tag, clan: CLAN })),
+  { name: 'Wanderfalke', tag: '#C8Y2GQ', clan: null },
+];
+const searchPlayers = (query) => ({
+  items: PLAYERS.filter((player) =>
+    [player.name, player.tag].some((text) => text.toLowerCase().includes(query.toLowerCase())),
+  ),
+  nextCursor: null,
+});
+
 function answer(request, response) {
-  const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-  const body = routes[path];
+  const url = new URL(request.url, 'http://localhost');
+  const path = decodeURIComponent(url.pathname);
+  const body =
+    path === '/api/v1/players' ? searchPlayers(url.searchParams.get('query') ?? '') : routes[path];
   response.setHeader('content-type', 'application/json');
   if (body === undefined) {
     response.statusCode = 404;
