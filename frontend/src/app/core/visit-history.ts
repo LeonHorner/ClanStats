@@ -57,8 +57,12 @@ export class VisitHistoryStore {
     this.change((history) => withoutSearch(history, entry));
   }
 
-  clear(): void {
-    this.change(() => EMPTY_HISTORY);
+  clearClans(): void {
+    this.change((history) => ({ ...history, clans: [] }));
+  }
+
+  clearSearches(): void {
+    this.change((history) => ({ ...history, searches: [] }));
   }
 
   /** Changes what is stored now, because another tab may have added to it. */

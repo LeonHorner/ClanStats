@@ -769,10 +769,10 @@
         <target>Weitere Clans</target>
       </segment>
     </unit>
-    <unit id="home.clearHistory">
+    <unit id="home.clearList">
       <segment>
-        <source> Clear history </source>
-        <target>Verlauf löschen</target>
+        <source> Clear </source>
+        <target>Leeren</target>
       </segment>
     </unit>
     <unit id="home.clansHeading">

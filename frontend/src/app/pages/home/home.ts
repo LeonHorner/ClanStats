@@ -149,9 +149,14 @@ export class Home {
     this.focusPage();
   }
 
-  protected clear(): void {
-    this.history.clear();
+  protected clearVisited(): void {
+    this.history.clearClans();
     this.allVisited.set(false);
+    this.focusPage();
+  }
+
+  protected clearSearches(): void {
+    this.history.clearSearches();
     this.allSearches.set(false);
     this.focusPage();
   }

@@ -883,7 +883,7 @@ promotes exactly the images tested on staging to production.
 - **Decision (2026-12-25): The visit history stays in the browser.** The start
   page shows returning visitors the clans they visited and the results they
   opened from the search. Both lists are kept in local storage, at most 20
-  entries each, and can be deleted on the start page. The server never learns
+  entries each, and each can be cleared on the start page. The server never learns
   them: it renders the page of a first visit, which a small inline script keeps
   hidden for returning visitors until the history is loaded. The operator's
   privacy policy has to mention the history.

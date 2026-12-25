@@ -227,7 +227,7 @@ describe('Home page', () => {
 
     expect(page.texts('.row-name')).toEqual(['Former Clan', 'Example Family']);
     expect(page.element.querySelector('#home-searches')).toBeNull();
-    expect(page.text('.text-btn')).toBe('Clear history');
+    expect(page.texts('.text-btn')).toEqual(['Clear']);
   });
 
   it('remembers an opened result as search', async () => {
@@ -274,11 +274,37 @@ describe('Home page', () => {
     expect(page.texts('[aria-labelledby="home-searches"] .row-name')).toEqual(['Moosbart']);
   });
 
-  it('shows the page of a first visit after the history was cleared', async () => {
+  it('clears only the visited clans', async () => {
     remember(['#YYLQ2'], [player('Moosbart', '#90LJQP')]);
     const page = await open([FORMER]);
 
-    page.find('.text-btn').click();
+    page.find('#home-clear-visited').click();
+    await page.settle();
+
+    expect(page.element.querySelector('#home-visited')).toBeNull();
+    expect(page.texts('[aria-labelledby="home-searches"] .row-name')).toEqual(['Moosbart']);
+    expect(stored()).toEqual({ clans: [], searches: [player('Moosbart', '#90LJQP')] });
+  });
+
+  it('clears only the searches', async () => {
+    remember(['#YYLQ2'], [player('Moosbart', '#90LJQP')]);
+    const page = await open([FORMER]);
+
+    page.find('#home-clear-searches').click();
+    await page.settle();
+
+    expect(page.element.querySelector('#home-searches')).toBeNull();
+    expect(page.texts('[aria-labelledby="home-visited"] .row-name')).toEqual(['Former Clan']);
+    expect(stored()).toEqual({ clans: ['#YYLQ2'], searches: [] });
+  });
+
+  it('shows the page of a first visit after both lists were cleared', async () => {
+    remember(['#YYLQ2'], [player('Moosbart', '#90LJQP')]);
+    const page = await open([FORMER]);
+
+    page.find('#home-clear-visited').click();
+    await page.settle();
+    page.find('#home-clear-searches').click();
     await page.settle();
 
     expect(page.text('h1')).toBe('ClanStats');
