@@ -28,6 +28,7 @@ import {
   visitedClans,
 } from './home.logic';
 import { MatchText } from './match-text';
+import { ShowMore } from './show-more';
 
 const SEARCH_DELAY_MS = 250;
 /** Visited clans and searches shown until the visitor asks for all. */
@@ -48,6 +49,7 @@ const SHOWN_FIRST = 3;
     ErrorState,
     Icon,
     MatchText,
+    ShowMore,
     Skeleton,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

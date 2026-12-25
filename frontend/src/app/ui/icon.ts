@@ -19,6 +19,8 @@ export type IconName =
   | 'close'
   | 'back'
   | 'forward'
+  | 'down'
+  | 'up'
   | 'star';
 
 /**
@@ -125,6 +127,12 @@ export type IconName =
         }
         @case ('forward') {
           <path d="M9 5l7 7-7 7" />
+        }
+        @case ('down') {
+          <path d="M5 9l7 7 7-7" />
+        }
+        @case ('up') {
+          <path d="M5 15l7-7 7 7" />
         }
         @case ('star') {
           <path

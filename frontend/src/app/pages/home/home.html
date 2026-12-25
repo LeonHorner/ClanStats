@@ -179,20 +179,12 @@
             }
           </ul>
           @if (visited().length > shownFirst) {
-            <button
-              type="button"
-              class="btn-quiet more"
-              aria-controls="visited-list"
-              aria-describedby="home-visited"
-              [attr.aria-expanded]="allVisited()"
-              (click)="allVisited.set(!allVisited())"
-            >
-              @if (allVisited()) {
-                <ng-container i18n="@@home.showFewer">Show fewer</ng-container>
-              } @else {
-                <ng-container i18n="@@home.showAll">Show all {{ visited().length }}</ng-container>
-              }
-            </button>
+            <app-show-more
+              list="visited-list"
+              heading="home-visited"
+              [total]="visited().length"
+              [(expanded)]="allVisited"
+            />
           }
         </section>
       }
@@ -232,22 +224,12 @@
             }
           </ul>
           @if (searches().length > shownFirst) {
-            <button
-              type="button"
-              class="btn-quiet more"
-              aria-controls="searches-list"
-              aria-describedby="home-searches"
-              [attr.aria-expanded]="allSearches()"
-              (click)="allSearches.set(!allSearches())"
-            >
-              @if (allSearches()) {
-                <ng-container i18n="@@home.showFewer">Show fewer</ng-container>
-              } @else {
-                <ng-container i18n="@@home.showAllSearches"
-                  >Show all {{ searches().length }}</ng-container
-                >
-              }
-            </button>
+            <app-show-more
+              list="searches-list"
+              heading="home-searches"
+              [total]="searches().length"
+              [(expanded)]="allSearches"
+            />
           }
         </section>
       }

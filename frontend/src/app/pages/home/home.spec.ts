@@ -181,7 +181,7 @@ describe('Home page', () => {
     remember(former.map(({ tag }) => tag));
     const page = await open(former);
     const names = () => page.texts('[aria-labelledby="home-visited"] .row-name');
-    const more = page.find('[aria-labelledby="home-visited"] .more');
+    const more = page.find('[aria-labelledby="home-visited"] app-show-more button');
     expect(names()).toEqual(['F#U9C2', 'F#R2YQ', 'F#C2V9']);
     expect(more.textContent.trim()).toBe('Show all 4');
 
@@ -203,7 +203,7 @@ describe('Home page', () => {
     );
     const page = await open();
     const names = () => page.texts('[aria-labelledby="home-searches"] .row-name');
-    const more = page.find('[aria-labelledby="home-searches"] .more');
+    const more = page.find('[aria-labelledby="home-searches"] app-show-more button');
     expect(names()).toEqual(['P#U9C2', 'P#R2YQ', 'P#C2V9']);
     expect(more.textContent.trim()).toBe('Show all 4');
 
@@ -217,7 +217,7 @@ describe('Home page', () => {
     remember(['#YYLQ2'], [player('A', '#U9C2'), player('B', '#R2YQ'), player('C', '#C2V9')]);
     const page = await open([FORMER]);
 
-    expect(page.texts('.more')).toEqual([]);
+    expect(page.texts('app-show-more')).toEqual([]);
   });
 
   it('lists a searched clan only once', async () => {

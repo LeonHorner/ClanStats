@@ -769,12 +769,6 @@
         <target><ph id="0" equiv="INTERPOLATION"/> entfernen</target>
       </segment>
     </unit>
-    <unit id="home.showAllSearches">
-      <segment>
-        <source>Show all <ph id="0" equiv="INTERPOLATION"/></source>
-        <target>Alle <ph id="0" equiv="INTERPOLATION"/> anzeigen</target>
-      </segment>
-    </unit>
     <unit id="home.othersHeading">
       <segment>
         <source>More clans</source>
