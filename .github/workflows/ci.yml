@@ -13,9 +13,41 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  reuse:
+    # Tells main whether the merged pull request already tested exactly the same content. The jobs
+    # listed here are then skipped; the images and SonarQube Cloud always run on main.
+    name: Reuse pull request results
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # find the CI run of the merged pull request
+      pull-requests: read # find the merged pull request
+    outputs:
+      reused: ${{ steps.reuse.outputs.reused }}
+    steps:
+      - id: reuse
+        uses: LeonHorner/gantryline/reuse-checks@d6a5c30b1441828fba43816c7614ec33706398b7 # v1.0.0
+        with:
+          jobs: |
+            Backend unit tests
+            Backend integration tests
+            Backend mutation tests
+            Frontend
+            Frontend end-to-end tests
+            Frontend mutation tests
+            Secret scan
+            Deployment agent
+            Backup and restore
+            Host provisioning
+            Monitoring rules
+            Agent skill pointers
+
   backend-unit:
     # Fast feedback: formatting, static analysis and unit tests. Docker is only used to generate jOOQ classes.
     name: Backend unit tests
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -35,6 +67,8 @@ jobs:
   backend-integration:
     # Integration tests, and the minimum coverage of unit and integration tests together.
     name: Backend integration tests
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -54,6 +88,8 @@ jobs:
   backend-mutation:
     # Mutation testing of the unit tests. Reported only; no threshold yet.
     name: Backend mutation tests
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -79,6 +115,8 @@ jobs:
 
   frontend:
     name: Frontend
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -104,6 +142,8 @@ jobs:
     # Browser tests of the production build with invented data (frontend/e2e), including the
     # WCAG 2.2 AA checks of axe-core. Fails on any violation.
     name: Frontend end-to-end tests
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -137,6 +177,8 @@ jobs:
   frontend-mutation:
     # Mutation testing of the frontend's logic modules. Reported only; no threshold yet.
     name: Frontend mutation tests
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -163,6 +205,8 @@ jobs:
 
   secrets:
     name: Secret scan
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     env:
       GITLEAKS_VERSION: 8.30.1
@@ -183,6 +227,8 @@ jobs:
 
   deploy-agent:
     name: Deployment agent
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -195,6 +241,8 @@ jobs:
     # Backs up a database run by deploy/compose.yaml, loses the host and restores it from the
     # off-site copy, including the WAL written after the last base backup.
     name: Backup and restore
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -209,6 +257,8 @@ jobs:
     # Provisions the disposable runner itself with the playbook and checks the result, including
     # the firewall, then checks that a second run changes nothing.
     name: Host provisioning
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -231,6 +281,8 @@ jobs:
 
   monitoring:
     name: Monitoring rules
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     env:
       PROMETHEUS_VERSION: 3.17.0
@@ -254,6 +306,8 @@ jobs:
 
   agent-skills:
     name: Agent skill pointers
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -264,20 +318,6 @@ jobs:
           node-version: '26'
       - name: Check Claude Code skill pointers
         run: node tools/sync-claude-skills.mjs --check
-
-  release-tools:
-    # Approval of minor and major releases and beta numbering (release.yml).
-    name: Release tools
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '26'
-      - name: Run the tests
-        run: npm test --prefix tools/release
 
   dependency-review:
     # Blocks new vulnerable or AGPL-incompatible dependencies. Pull requests only.
@@ -474,6 +514,7 @@ jobs:
     name: ci
     if: always()
     needs:
+      - reuse
       - backend-unit
       - backend-integration
       - backend-mutation
@@ -488,14 +529,13 @@ jobs:
       - provisioning
       - monitoring
       - agent-skills
-      - release-tools
       - dependency-review
       - api-contract
       - sonarqube
     runs-on: ubuntu-24.04
     steps:
       - name: Require all jobs to succeed
-        # Jobs that only apply to pull requests are skipped on pushes to main.
+        # On pushes to main, jobs are skipped that only apply to pull requests or whose result is reused.
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |

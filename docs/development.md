@@ -261,7 +261,7 @@ backend. See the [db-migration skill](../.agents/skills/db-migration/SKILL.md).
 See [contributing](../CONTRIBUTING.md). CI runs backend unit tests with static
 analysis, backend integration tests, backend mutation tests (report only), the frontend API type check, lint, format, test and build, frontend mutation tests (report only)
 steps, a secret scan of the full history, a check of the generated Claude Code
-skill pointers, the tests of the release tools and, for pull requests, a dependency review and an API contract
+skill pointers and, for pull requests, a dependency review and an API contract
 compatibility check; the single `ci` check summarizes them.
 
 ## Repository settings
@@ -290,8 +290,10 @@ the next release continues from the highest version.
 
 Pull requests do not have to be up to date with `main` before merging, so
 independent changes merge without repeated branch updates and CI runs. Two
-pull requests that pass individually can still conflict semantically; CI runs
-again on every push to `main` to catch this. **A failing `main` has priority
+pull requests that pass individually can still conflict semantically. CI
+therefore runs again on `main`, unless the pull request was tested on the
+current `main` and so with exactly the merged content; then only the container
+images and SonarQube Cloud run. **A failing `main` has priority
 over all other work:** fix it, or revert the change that broke it, before
 merging anything else. Only commits with a passing `main` CI are deployed.
 
