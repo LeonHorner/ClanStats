@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openSettings } from './pages';
 
 // Main navigation of the German interface with the invented data of fake-router.mjs.
 
@@ -111,12 +112,10 @@ test('shows visited clans and searches on the next visit until they are cleared'
   await expect(visited).toHaveCount(0);
 });
 
-test('switches to English on the same page', async ({ page }, testInfo) => {
+test('switches to English on the same page', async ({ page }) => {
   await page.goto('/de/clans/2PQ0LY/clan-games');
-  if (testInfo.project.name === 'phone') {
-    await page.getByRole('button', { name: 'Einstellungen' }).click();
-  }
-  await page.getByRole('link', { name: 'English' }).first().click();
+  const settings = await openSettings(page);
+  await settings.getByRole('link', { name: 'English' }).click();
 
   await expect(page).toHaveURL(/\/en\/clans\/2PQ0LY\/clan-games$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clan Games');

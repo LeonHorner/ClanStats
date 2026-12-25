@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { Component, TransferState } from '@angular/core';
+import { ApplicationRef, Component, TransferState } from '@angular/core';
+import { Location } from '@angular/common';
 import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
 import { ClanContext } from './core/clan-context';
+import { CLOCK } from './core/clock';
+import { TopBar } from './layout/top-bar';
 import { RUNNING_VERSION_STATE } from './core/running-version';
 import { SwUpdate, VersionEvent } from '@angular/service-worker';
 import { Subject } from 'rxjs';
@@ -33,6 +36,10 @@ describe('App', () => {
         },
       ],
     });
+  });
+
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-scene');
   });
 
   /** Renders the shell at a URL; clan pages ask for the families, answered with `families`. */
@@ -70,6 +77,16 @@ describe('App', () => {
     expect(element.querySelector('.shell')?.classList).not.toContain('shell-start');
   });
 
+  it('uses the frame of the opened page before the router has loaded it', () => {
+    TestBed.inject(Location).go('/clans/2PQ0LY');
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.shell')?.classList).not.toContain('shell-start');
+  });
+
   it('shows the clan navigation on clan pages', async () => {
     const element = await render('/clans/2PQ0LY');
 
@@ -90,22 +107,95 @@ describe('App', () => {
     expect(links(element, '.side-link[aria-current="page"]')).toEqual(['Clan War League']);
   });
 
-  it('opens and closes the settings panel', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    const button = element.querySelector<HTMLButtonElement>('[aria-controls="settings-panel"]');
-    const panel = element.querySelector<HTMLElement>('#settings-panel');
+  describe('settings', () => {
+    let element: HTMLElement;
+    let button: HTMLButtonElement;
+    let panel: HTMLElement;
+    let stable: () => Promise<unknown>;
 
-    button?.click();
-    await fixture.whenStable();
-    expect(button?.getAttribute('aria-expanded')).toBe('true');
-    expect(panel?.hidden).toBe(false);
+    beforeEach(async () => {
+      const fixture = TestBed.createComponent(App);
+      element = fixture.nativeElement as HTMLElement;
+      // Focus and document-wide clicks need an element in the document.
+      document.body.append(element);
+      stable = () => fixture.whenStable();
+      await stable();
+      button = element.querySelector<HTMLButtonElement>('.topbar [aria-controls]') ?? never();
+      panel = element.querySelector<HTMLElement>('#settings-panel') ?? never();
+      button.click();
+      await stable();
+    });
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    await fixture.whenStable();
-    expect(button?.getAttribute('aria-expanded')).toBe('false');
-    expect(panel?.hidden).toBe(true);
+    const never = (): never => {
+      throw new Error('not rendered');
+    };
+
+    it('open at the button', () => {
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+      expect(panel.hidden).toBe(false);
+    });
+
+    it('close with Escape and return the focus to the button', async () => {
+      panel.querySelector<HTMLInputElement>('input')?.focus();
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await stable();
+
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(panel.hidden).toBe(true);
+      expect(document.activeElement).toBe(button);
+    });
+
+    it('close with a click next to them, not with one inside', async () => {
+      panel.querySelector<HTMLElement>('legend')?.click();
+      await stable();
+      expect(panel.hidden).toBe(false);
+
+      element.querySelector<HTMLElement>('main')?.click();
+      await stable();
+      expect(panel.hidden).toBe(true);
+    });
+
+    it('close when the keyboard moves on to the page', async () => {
+      const move = (to: Element | null) =>
+        panel.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to }));
+      move(panel.querySelector('a'));
+      await stable();
+      expect(panel.hidden).toBe(false);
+
+      move(element.querySelector('.footer a'));
+      await stable();
+      expect(panel.hidden).toBe(true);
+    });
+  });
+
+  it('shows the name in the top bar of the start page once the page no longer does', async () => {
+    const element = await render('/');
+    const topbar = element.querySelector('.topbar');
+    expect(topbar?.classList).toContain('topbar-clear');
+
+    TestBed.inject(TopBar).nameGone.set(true);
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(topbar?.classList).not.toContain('topbar-clear');
+  });
+
+  it('always shows the name in the top bar of other pages', async () => {
+    const element = await render('/clans/2PQ0LY');
+
+    expect(element.querySelector('.topbar')?.classList).not.toContain('topbar-clear');
+  });
+
+  it('shows the scene of the time when the visitor returns to the open page', async () => {
+    let hour = 12;
+    TestBed.overrideProvider(CLOCK, { useValue: () => new Date(2026, 0, 15, hour) });
+    await render('/');
+    expect(document.documentElement.getAttribute('data-scene')).toBe('day');
+
+    hour = 20;
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    expect(document.documentElement.getAttribute('data-scene')).toBe('night');
   });
 
   it('links to the source code', async () => {

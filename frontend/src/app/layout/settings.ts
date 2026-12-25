@@ -1,15 +1,11 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  LOCALE_ID,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { ThemePreference, ThemeService } from '../core/theme.service';
+import { ScenePreference } from '../core/scene.logic';
+import { SceneService } from '../core/scene.service';
 import { languageLinks } from '../core/languages';
 
 interface ThemeOption {
@@ -17,31 +13,79 @@ interface ThemeOption {
   readonly label: string;
 }
 
-/** Theme and language choice. Shown in the sidebar on wide screens and in a panel on phones. */
+interface SceneOption {
+  readonly value: ScenePreference;
+  readonly label: string;
+}
+
+/** The choice of the theme, the scene of the start page and the language. */
 @Component({
   selector: 'app-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgTemplateOutlet],
   host: { class: 'settings' },
   template: `
     <fieldset class="settings-group">
       <legend class="settings-legend" i18n="@@settings.theme">Design</legend>
-      <div class="segmented">
+      <div class="theme-options">
         @for (option of themes; track option.value) {
-          <label class="segmented-option">
+          <label class="theme-option">
             <input
               type="radio"
-              [name]="idPrefix() + '-theme'"
+              name="theme"
               [value]="option.value"
               [checked]="theme.preference() === option.value"
               (change)="theme.choose(option.value)"
             />
+            <span class="theme-preview" aria-hidden="true">
+              @if (option.value !== 'dark') {
+                <ng-container
+                  [ngTemplateOutlet]="miniature"
+                  [ngTemplateOutletContext]="{ look: 'miniature-light' }"
+                />
+              }
+              @if (option.value !== 'light') {
+                <ng-container
+                  [ngTemplateOutlet]="miniature"
+                  [ngTemplateOutletContext]="{ look: 'miniature-dark' }"
+                />
+              }
+            </span>
             <span>{{ option.label }}</span>
           </label>
         }
       </div>
     </fieldset>
-    <nav class="settings-group" [attr.aria-labelledby]="idPrefix() + '-language'">
-      <span class="settings-legend" [id]="idPrefix() + '-language'" i18n="@@settings.language"
+    <fieldset class="settings-group" aria-describedby="scene-hint">
+      <legend class="settings-legend" i18n="@@settings.scene">Valley on the start page</legend>
+      <div class="segmented">
+        @for (option of scenes; track option.value) {
+          <label class="segmented-option">
+            <input
+              type="radio"
+              name="scene"
+              [value]="option.value"
+              [checked]="scene.preference() === option.value"
+              (change)="scene.choose(option.value)"
+            />
+            <span>{{ option.label }}</span>
+          </label>
+        }
+      </div>
+      <p id="scene-hint" class="settings-hint">
+        @if (scene.preference() === 'clock') {
+          <ng-container i18n="@@settings.sceneClockHint"
+            >Day from 7 am to 7 pm, otherwise night.</ng-container
+          >
+        } @else {
+          <ng-container i18n="@@settings.sceneThemeHint"
+            >Day in the light, night in the dark design.</ng-container
+          >
+        }
+      </p>
+    </fieldset>
+    <nav class="settings-group" aria-labelledby="settings-language">
+      <span class="settings-legend" id="settings-language" i18n="@@settings.language"
         >Language</span
       >
       <ul class="segmented">
@@ -59,17 +103,27 @@ interface ThemeOption {
         }
       </ul>
     </nav>
+
+    <ng-template #miniature let-look="look">
+      <span class="miniature" [class]="look">
+        <span class="miniature-side"></span>
+        <span class="miniature-page"><span class="miniature-card"></span></span>
+      </span>
+    </ng-template>
   `,
 })
 export class Settings {
-  /** Makes form names unique when the settings appear more than once on a page. */
-  readonly idPrefix = input.required<string>();
-
   protected readonly theme = inject(ThemeService);
   protected readonly themes: readonly ThemeOption[] = [
     { value: 'light', label: $localize`:@@settings.light:Light` },
     { value: 'dark', label: $localize`:@@settings.dark:Dark` },
     { value: 'system', label: $localize`:@@settings.system:System` },
+  ];
+
+  protected readonly scene = inject(SceneService);
+  protected readonly scenes: readonly SceneOption[] = [
+    { value: 'clock', label: $localize`:@@settings.sceneClock:By time of day` },
+    { value: 'theme', label: $localize`:@@settings.sceneTheme:Like the design` },
   ];
 
   private readonly locale = inject(LOCALE_ID);

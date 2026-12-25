@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { Page, expect, test } from '@playwright/test';
-import { PAGES, rememberVisits } from './pages';
+import { PAGES, openSettings, rememberVisits } from './pages';
 
 // Automated WCAG 2.2 AA checks of every page, in the light and the dark design.
 
@@ -39,6 +39,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await rememberVisits(page);
       await page.goto('/de/');
       await expect(page.getByRole('region', { name: 'Letzte Suchen' })).toBeVisible();
+      await expectAccessible(page);
+    });
+
+    test('the settings meet WCAG 2.2 AA', async ({ page }) => {
+      await page.goto('/de/');
+      await openSettings(page);
       await expectAccessible(page);
     });
 

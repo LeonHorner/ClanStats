@@ -892,3 +892,9 @@ promotes exactly the images tested on staging to production.
   is, so it shows the logo in a painted scene instead of a small icon. The
   pictures are CSS backgrounds: a visitor downloads only those of the own screen
   size and theme, and the page works without them.
+- **Decision (2026-12-25): The scene of the start page follows the visitor's
+  clock.** Day and night make the page livelier than a scene bound to the theme,
+  and visitors who dislike the mix can bind it to the theme. Fixed hours (7 am to
+  7 pm) need no location. The server does not know the visitor's time, so it
+  renders the scene of the theme, and the inline script in `index.html` corrects
+  it before the first paint. The choice is kept in local storage.

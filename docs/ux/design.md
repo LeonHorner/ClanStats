@@ -22,10 +22,13 @@ The logo is a blue war banner with three rising gold bars. The painting is the a
 in the navigation; browser tabs show a simplified drawing (`public/favicon.svg`). The sources are
 in `frontend/brand/`, `npm run icons` writes all sizes.
 
-The start page opens with the banner in a valley with a castle: by day in the light theme, by night
-in the dark theme (`frontend/src/styles/_start.scss`). It is lower for returning visitors, so that
-their clans stay in view. Text on it is white on `--scene-ink`. The scene is decorative and stays
-on the start page; all other pages show data on plain surfaces.
+The start page opens with the banner in a valley with a castle (`frontend/src/styles/_start.scss`).
+It is day there from 7 am to 7 pm on the visitor's clock and night otherwise; visitors can let it
+follow the theme instead, day in the light and night in the dark one. The hills below the picture
+lead over to the background of the page, in their own colors for each of the four mixes. The scene
+is lower for returning visitors, so that their clans stay in view. Text on it is white on
+`--scene-ink`. The scene is decorative and stays on the start page; all other pages show data on
+plain surfaces.
 
 The pictures were made for ClanStats with an image generator. They must not show characters,
 buildings or logos of the game.
@@ -37,7 +40,8 @@ buildings or logos of the game.
 | Light | Clean Arena | Default when the system is light |
 | Dark | Night Raid | Default when the system is dark |
 
-Visitors choose Light, Dark or System (default). The choice is stored in the browser only.
+Visitors choose Light, Dark or System (default) in the settings, which show each as a small page.
+The choice is stored in the browser only.
 
 ## Color roles
 
@@ -78,12 +82,11 @@ and fields, 16 px (light) or 14 px (dark) for cards, round for pills. Touch targ
 
 ## Layout
 
-- **Phone (below 960 px):** a top bar with the product name and a settings button (design and
-  language), the page, and a tab bar with five clan destinations: Overview, Clan Games, War,
-  Donations, Members. War switches between clan war, Clan War League and Raid Weekend with a
-  segmented control.
+- **Phone (below 960 px):** a top bar with the product name and a settings button, the page, and a
+  tab bar with five clan destinations: Overview, Clan Games, War, Donations, Members. War switches
+  between clan war, Clan War League and Raid Weekend with a segmented control.
 - **Desktop (from 960 px):** a sidebar with the clan destinations, where clan war, Clan War League
-  and Raid Weekends are separate entries, and the settings at the bottom. Pages use the width:
+  and Raid Weekends are separate entries, and the settings button at the bottom. Pages use the width:
   summaries as a full-width strip on top, tables at full width or side by side, never a narrow
   column next to empty space.
 - **Start page:** it has no clan navigation, so every screen shows the top bar instead of the
@@ -91,6 +94,11 @@ and fields, 16 px (light) or 14 px (dark) for cards, round for pills. Touch targ
   returning visitor sees the visited clans with their latest values, the last searches and the
   other clans; three visited clans and searches are shown until the visitor asks for all. Each of
   the two lists has its own button that clears it.
+  At the top only the settings button stands on the scene. Once the large name is scrolled away, the
+  top bar fades in with the name.
+- **Settings:** design, scene of the start page and language, in one panel over the page that moves
+  nothing: a sheet from the lower edge on phones, a popup at its button on desktops. Escape, the
+  close button, a click next to it or moving on with the keyboard closes it.
 - The footer names the running version, links the source code (AGPL) and states that ClanStats is
   unofficial fan content.
 
