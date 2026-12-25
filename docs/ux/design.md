@@ -19,7 +19,7 @@ gradients, no decoration without meaning. The one exception is the scene of the 
 ## Logo and scene
 
 The logo is a blue war banner with three rising gold bars. The painting is the app icon and stands
-in the navigation; browser tabs show a simplified drawing (`public/favicon.svg`). The sources are
+in the navigation, there by night in the dark theme; browser tabs show a simplified drawing (`public/favicon.svg`). The sources are
 in `frontend/brand/`, `npm run icons` writes all sizes.
 
 The start page opens with the banner in a valley with a castle (`frontend/src/styles/_start.scss`).

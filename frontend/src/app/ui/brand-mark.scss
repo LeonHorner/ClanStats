@@ -1,0 +1,18 @@
+// A background instead of an image element, so that the browser loads only the picture of the
+// current theme, also when the visitor picked one.
+:host {
+  display: block;
+  flex: none;
+  border-radius: 22%;
+  background: url('./brand-mark-day.webp') center / cover;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(:root:not([data-theme='light'])) {
+    background-image: url('./brand-mark-night.webp');
+  }
+}
+
+:host-context(:root[data-theme='dark']) {
+  background-image: url('./brand-mark-night.webp');
+}

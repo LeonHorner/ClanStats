@@ -104,3 +104,26 @@ test.describe('in the dark design', () => {
     expect(layouts).toEqual([even, even]);
   });
 });
+
+for (const [theme, name] of [
+  ['Hell', 'day'],
+  ['Dunkel', 'night'],
+] as const) {
+  // The system design is the opposite, so that the visitor's choice has to win.
+  test.describe(`with the design "${theme}" picked`, () => {
+    test.use({ colorScheme: name === 'day' ? 'dark' : 'light' });
+
+    test(`the logo shows the banner by ${name}`, async ({ page }, testInfo) => {
+      await page.goto('/de/clans/2PQ0LY');
+      if (testInfo.project.name === 'phone') {
+        await page.getByRole('button', { name: 'Einstellungen' }).click();
+      }
+      const logo = page.locator('app-brand-mark:visible');
+      await expect(logo).toHaveCount(1);
+
+      await page.getByRole('radio', { name: theme }).click();
+
+      await expect(logo).toHaveCSS('background-image', new RegExp(`brand-mark-${name}`));
+    });
+  });
+}
