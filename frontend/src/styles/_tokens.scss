@@ -30,8 +30,6 @@
   --star: #e0a100;
   --star-edge: #9a6b00;
   --focus: #1f5fd1;
-  --shield-a: #1f5fd1;
-  --shield-b: #f6c445;
 
   color-scheme: light;
 }
@@ -66,8 +64,6 @@
   --star: #f2b53a;
   --star-edge: #b57f12;
   --focus: #9cc0ff;
-  --shield-a: #3f73cc;
-  --shield-b: #f2b53a;
 
   color-scheme: dark;
 }
@@ -97,7 +93,13 @@
   --text-xl: 24px;
   --text-2xl: 32px;
   --text-display: 34px;
-  --text-hero: 44px;
+  --text-hero: clamp(44px, 12.6vw, 52px);
+
+  // Text on the scene of the start page, the same by day and by night
+  --on-scene: #ffffff;
+  --scene-ink: #14245a;
+  --scene-label: rgb(20 36 90 / 82%);
+  --shadow-scene: 0 10px 30px rgb(10 20 50 / 28%);
 
   --touch: 44px;
   --content-max: 1160px;

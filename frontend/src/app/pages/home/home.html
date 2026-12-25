@@ -1,15 +1,10 @@
-<div class="page home">
+<div class="page home" [class.searching]="searching()">
   <div class="intro">
-    @if (history.empty()) {
-      <div class="hero first-visit">
-        <app-brand-mark [size]="76" />
-        <h1 class="hero-name">ClanStats</h1>
-        <p class="hero-text" i18n="@@home.intro">Clan Games, wars and donations of your clan</p>
-      </div>
-    } @else {
-      <h1 class="h1" i18n="@@home.searchHeading">Find a clan or player</h1>
-    }
-    <div class="search-field" [class.first-visit]="history.empty()">
+    <div class="hero">
+      <h1 class="hero-name">ClanStats</h1>
+      <p class="hero-text" i18n="@@home.intro">Clan Games, wars and donations of your clan</p>
+    </div>
+    <div class="search-field">
       <label class="visually-hidden" for="clan-search" i18n="@@home.search"
         >Find a clan or player</label
       >
@@ -21,7 +16,7 @@
         type="search"
         maxlength="50"
         autocomplete="off"
-        [placeholder]="history.empty() ? searchLabel : tagPlaceholder"
+        [placeholder]="searchLabel"
         [value]="query()"
         (input)="search($event)"
         (keydown.enter)="openOnlyMatch()"

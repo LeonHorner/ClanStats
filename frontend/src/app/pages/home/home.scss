@@ -21,14 +21,36 @@
   }
 }
 
+// The intro stands on the scene (styles/_start.scss). On phones the search field lies at the lower
+// edge of the picture; the content follows below the hills.
 .intro {
+  --intro-top: calc(var(--scene-topbar) + var(--space-4));
+
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   width: 100%;
   max-width: 640px;
+  min-height: calc(var(--scene-height) - var(--intro-top) - var(--space-6));
   margin: 0 auto;
   text-align: center;
+
+  @media (min-width: 768px) {
+    max-width: 380px;
+    padding-top: var(--space-10);
+  }
+
+  @media (min-width: 960px) {
+    --intro-top: calc(var(--scene-topbar) + var(--space-8));
+
+    max-width: 540px;
+    min-height: calc(var(--scene-height) - var(--intro-top) - var(--space-8));
+    padding-top: var(--space-4);
+  }
+}
+
+.searching .intro {
+  min-height: 0;
 }
 
 .hero {
@@ -36,19 +58,65 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+
+  @media (max-width: 767.98px) {
+    min-height: calc(var(--scene-image) - 76px);
+    // Next to the settings button.
+    margin-top: calc(var(--space-2) - var(--scene-topbar));
+  }
+
+  @media (min-width: 768px) {
+    margin-bottom: var(--space-4);
+  }
 }
 
 .hero-name {
+  color: var(--on-scene);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--text-hero);
   line-height: 1.1;
-  letter-spacing: 0.3px;
+  -webkit-text-stroke: 10px var(--scene-ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 5px 0 var(--scene-ink));
+
+  @media (min-width: 960px) {
+    font-size: 72px;
+  }
 }
 
 .hero-text {
-  color: var(--muted);
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--scene-label);
+  color: var(--on-scene);
+  font-size: 14px;
+  font-weight: 700;
+
+  @media (min-width: 960px) {
+    padding: 6px var(--space-4);
+    font-size: var(--text-md);
+  }
+}
+
+// On wide screens the clans of a first visit stand on the scene, and what follows below it.
+:host-context(:root:not([data-returning])) {
+  @media (min-width: 960px) {
+    .intro {
+      min-height: 0;
+      padding-top: 70px;
+      padding-bottom: var(--space-6);
+    }
+
+    .hero-name {
+      font-size: clamp(72px, 8vw, 88px);
+    }
+
+    .tiles {
+      align-content: start;
+      min-height: calc(var(--scene-height) - var(--scene-topbar) - 386px);
+    }
+  }
 }
 
 .search-field {
@@ -65,6 +133,7 @@
   .input {
     min-height: 56px;
     padding: 0 52px;
+    box-shadow: var(--shadow-scene);
 
     &::-webkit-search-cancel-button {
       display: none;

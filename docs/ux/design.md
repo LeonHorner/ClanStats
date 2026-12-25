@@ -14,7 +14,21 @@ was built (see the decision of 2026-12-15 in [architecture](../architecture.md#d
 
 Clean and modern, with a nod to the game: rounded cards, a display font for headings and numbers,
 "game buttons" with a darker bottom edge, gold progress bars and stars. No game graphics, no
-gradients, no decoration without meaning.
+gradients, no decoration without meaning. The one exception is the scene of the start page.
+
+## Logo and scene
+
+The logo is a blue war banner with three rising gold bars. The painting is the app icon and stands
+in the navigation; browser tabs show a simplified drawing (`public/favicon.svg`). The sources are
+in `frontend/brand/`, `npm run icons` writes all sizes.
+
+The start page opens with the banner in a valley with a castle: by day in the light theme, by night
+in the dark theme (`frontend/src/styles/_start.scss`). It is lower for returning visitors, so that
+their clans stay in view. Text on it is white on `--scene-ink`. The scene is decorative and stays
+on the start page; all other pages show data on plain surfaces.
+
+The pictures were made for ClanStats with an image generator. They must not show characters,
+buildings or logos of the game.
 
 ## Themes
 

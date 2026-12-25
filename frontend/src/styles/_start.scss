@@ -1,0 +1,150 @@
+// The scene behind the top of the start page: a valley with the ClanStats banner and a castle, by
+// day in the light and by night in the dark theme. Hills lead over to the content.
+//
+// - Phones show one picture across the screen: high on a first visit, low for returning visitors,
+//   whose clans need the room. Tablets in portrait get the low one.
+// - From 768 px, the banner stands on the left, the castle on the right, and the middle repeats.
+//
+// The page (home.scss) places its content with --scene-height and --scene-ground.
+
+@use 'sass:math';
+
+$tablet: 480px;
+$layered: 768px;
+$wide: 960px;
+$large: 1280px;
+
+// Height of the pictures of the layered scene, and where the middle starts in them.
+$picture-height: 756;
+$middle-start: 380;
+
+@mixin layered($image) {
+  --scene-image: #{$image};
+  --scene-middle: #{$image * math.div($middle-start, $picture-height)};
+}
+
+@mixin low {
+  --scene-image: 83.8vw;
+
+  @media (min-width: $layered) {
+    @include layered(385px);
+  }
+}
+
+@mixin high {
+  @media (max-width: $tablet - 0.02px) {
+    --scene-image: 120.2vw;
+  }
+
+  @media (min-width: $wide) {
+    @include layered(430px);
+  }
+
+  @media (min-width: $large) {
+    @include layered(640px);
+  }
+}
+
+.shell-start {
+  // How far the hills reach below the picture.
+  --scene-ground: 62px;
+  --scene-hills: 760px 96px;
+  --scene-topbar: calc(var(--touch) + 2 * var(--space-2));
+  --scene-height: calc(var(--scene-image) + var(--scene-ground));
+
+  @include low;
+
+  @media (min-width: $layered) {
+    --scene-ground: 92px;
+    --scene-hills: 1440px 130px;
+  }
+
+  @media (min-width: $wide) {
+    --scene-topbar: calc(var(--touch) + 2 * var(--space-3));
+  }
+
+  // The scene starts behind the top bar, or below the settings while they are open.
+  .settings-panel:not([hidden]) ~ .content {
+    --scene-topbar: 0px;
+  }
+
+  .content {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: calc(-1 * var(--scene-topbar)) 0 auto;
+      height: var(--scene-height);
+      background-repeat: repeat-x, no-repeat;
+      background-position:
+        left bottom,
+        center top;
+      background-size:
+        var(--scene-hills),
+        100% var(--scene-image);
+      pointer-events: none;
+
+      @media (min-width: $layered) {
+        background-repeat: repeat-x, no-repeat, no-repeat, repeat-x;
+        background-position:
+          center bottom,
+          left top,
+          right top,
+          var(--scene-middle) top;
+        background-size:
+          var(--scene-hills),
+          auto var(--scene-image),
+          auto var(--scene-image),
+          auto var(--scene-image);
+      }
+    }
+  }
+}
+
+:root:not([data-returning]) .shell-start {
+  @include high;
+}
+
+// The pictures are written out for each case, because the build only finds complete url() values.
+.shell-start .content::before {
+  background-image: url('./scene/hills-day.svg'), url('./scene/phone-low-day.webp');
+
+  @media (min-width: $layered) {
+    background-image:
+      url('./scene/hills-day.svg'), url('./scene/left-day.webp'), url('./scene/right-day.webp'),
+      url('./scene/middle-day.webp');
+  }
+}
+
+:root:not([data-returning]) .shell-start .content::before {
+  @media (max-width: $tablet - 0.02px) {
+    background-image: url('./scene/hills-day.svg'), url('./scene/phone-day.webp');
+  }
+}
+
+@mixin night($root) {
+  #{$root} .shell-start .content::before {
+    background-image: url('./scene/hills-night.svg'), url('./scene/phone-low-night.webp');
+
+    @media (min-width: $layered) {
+      background-image:
+        url('./scene/hills-night.svg'), url('./scene/left-night.webp'),
+        url('./scene/right-night.webp'), url('./scene/middle-night.webp');
+    }
+  }
+
+  #{$root}:not([data-returning]) .shell-start .content::before {
+    @media (max-width: $tablet - 0.02px) {
+      background-image: url('./scene/hills-night.svg'), url('./scene/phone-night.webp');
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  @include night(':root:not([data-theme="light"])');
+}
+
+@include night(':root[data-theme="dark"]');

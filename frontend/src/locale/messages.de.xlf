@@ -703,12 +703,6 @@
         <target>Clanspiele, Kriege und Spenden deines Clans</target>
       </segment>
     </unit>
-    <unit id="home.searchHeading">
-      <segment>
-        <source>Find a clan or player</source>
-        <target>Clan oder Spieler suchen</target>
-      </segment>
-    </unit>
     <unit id="home.clearSearch">
       <segment>
         <source>Clear search</source>

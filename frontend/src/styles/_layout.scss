@@ -319,8 +319,17 @@ html {
     display: none;
   }
 
+  // The page itself shows the name, and its scene reaches behind the settings button.
   .topbar {
+    position: relative;
     display: flex;
+    justify-content: flex-end;
+    background: none;
+    border-bottom: 0;
+
+    .brand {
+      display: none;
+    }
 
     @media (min-width: $wide) {
       padding: var(--space-3) var(--space-10);
@@ -348,16 +357,5 @@ html {
 
   .footer-links {
     justify-content: center;
-  }
-}
-
-// On a first visit the page itself shows the logo and the name.
-:root:not([data-returning]) .shell-start .topbar {
-  justify-content: flex-end;
-  background: var(--bg);
-  border-bottom-color: transparent;
-
-  .brand {
-    display: none;
   }
 }
