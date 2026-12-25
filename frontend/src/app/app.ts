@@ -36,6 +36,9 @@ export class App {
     { initialValue: this.router.url },
   );
 
+  /** The start page has no navigation, so it uses the top bar instead of the sidebar. */
+  protected readonly startPage = computed(() => /^\/?(?:[?#]|$)/.test(this.url()));
+
   private readonly clanContext = inject(ClanContext);
   protected readonly updates = inject(AppUpdates);
 

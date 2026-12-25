@@ -310,3 +310,54 @@ html {
     font-weight: 700;
   }
 }
+
+// The start page: the top bar on every screen, and everything centered.
+.shell-start {
+  flex-direction: column;
+
+  .sidebar {
+    display: none;
+  }
+
+  .topbar {
+    display: flex;
+
+    @media (min-width: $wide) {
+      padding: var(--space-3) var(--space-10);
+    }
+  }
+
+  .settings-panel:not([hidden]) {
+    display: block;
+  }
+
+  .settings {
+    @media (min-width: $wide) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+  }
+
+  .footer {
+    align-items: center;
+    text-align: center;
+  }
+
+  .footer-links {
+    justify-content: center;
+  }
+}
+
+// On a first visit the page itself shows the logo and the name.
+:root:not([data-returning]) .shell-start .topbar {
+  justify-content: flex-end;
+  background: var(--bg);
+  border-bottom-color: transparent;
+
+  .brand {
+    display: none;
+  }
+}

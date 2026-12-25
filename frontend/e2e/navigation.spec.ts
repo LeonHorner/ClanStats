@@ -73,11 +73,38 @@ test('opens a player from the Clan Games and shows the late join', async ({ page
 
 test('opens a player by tag from the start page', async ({ page }) => {
   await page.goto('/de/');
-  await page.getByLabel('Spieler über den Tag öffnen').fill('#90ljqp');
-  await page.getByRole('button', { name: 'Spieler öffnen' }).click();
+  const field = page.getByLabel('Clan oder Spieler suchen');
+  await field.fill('#90ljqp');
+  await expect(page.getByRole('link', { name: /Moosbart/ })).toBeVisible();
+  await field.press('Enter');
 
   await expect(page).toHaveURL(/\/de\/players\/90LJQP$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Moosbart');
+});
+
+test('shows visited clans and searches on the next visit until they are cleared', async ({
+  page,
+}) => {
+  await page.goto('/de/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ClanStats');
+  await page.getByLabel('Clan oder Spieler suchen').fill('moos');
+  await page.getByRole('link', { name: /Moosbart/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Moosbart');
+  await page.goto('/de/clans/2PQ0LY');
+  await expect(page.getByText('Example Clan').first()).toBeVisible();
+
+  await page.goto('/de/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clan oder Spieler suchen');
+  const visited = page.getByRole('region', { name: 'Zuletzt besucht' });
+  await expect(visited.getByRole('link', { name: 'Example Clan' })).toBeVisible();
+  await expect(visited.getByText('9.650')).toBeVisible();
+  const searches = page.getByRole('region', { name: 'Letzte Suchen' });
+  await expect(searches.getByRole('link', { name: /Moosbart/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Verlauf löschen' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ClanStats');
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ClanStats');
 });
 
 test('switches to English on the same page', async ({ page }, testInfo) => {

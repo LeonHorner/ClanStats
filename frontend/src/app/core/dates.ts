@@ -13,6 +13,11 @@ export function formatMonth(timestamp: string, locale: string): string {
   return format(timestamp, locale, { month: 'long', year: 'numeric' });
 }
 
+/** The month of a timestamp without the year, for example "December". */
+export function formatMonthName(timestamp: string, locale: string): string {
+  return format(timestamp, locale, { month: 'long' });
+}
+
 /** The month of a `YYYY-MM` key. */
 export function formatMonthKey(month: string, locale: string): string {
   return formatMonth(month, locale);

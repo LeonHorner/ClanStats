@@ -1,0 +1,99 @@
+<div class="name">
+  <h3 class="h2">
+    <a class="link" [routerLink]="link()">{{ clan().name }}</a>
+  </h3>
+  <span class="row-sub"
+    >{{ clan().tag }} ·
+    <ng-container i18n="@@home.memberCount">{clan().memberCount, plural,
+      =1 {1 member}
+      other {{{ clan().memberCount }} members}
+    }</ng-container></span
+  >
+</div>
+
+<div class="value">
+  <h4 class="kpi-label" i18n="@@nav.clanWar">Clan war</h4>
+  @if (war(); as w) {
+    <span class="score"
+      ><app-icon name="star" class="star" [size]="20" />{{ w.clan.stars
+      }}<span class="versus">:</span>{{ w.opponent.stars }}</span
+    >
+    <span class="row-sub">
+      @switch (w.phase.state) {
+        @case ('preparation') {
+          <ng-container i18n="@@home.warPreparation"
+            >Starts in <app-duration [seconds]="w.phase.secondsLeft ?? 0"
+          /></ng-container>
+        }
+        @case ('in_war') {
+          <ng-container i18n="@@home.warRunning"
+            >Ends in <app-duration [seconds]="w.phase.secondsLeft ?? 0"
+          /></ng-container>
+        }
+        @default {
+          {{ w.ended }}
+        }
+      }
+    </span>
+  } @else if (wars.isLoading()) {
+    <app-skeleton class="loading" [count]="2" />
+  } @else {
+    <ng-container
+      [ngTemplateOutlet]="nothing"
+      [ngTemplateOutletContext]="{ failed: !!wars.error() }"
+    />
+  }
+</div>
+
+<div class="value">
+  <h4 class="kpi-label" i18n="@@nav.clanGames">Clan Games</h4>
+  @if (event(); as e) {
+    <span class="score">{{ e.points | number }}</span>
+    @if (e.running) {
+      <app-progress-bar
+        class="bar"
+        [value]="e.points"
+        [max]="topTier"
+        [small]="true"
+        label="Clan points"
+        i18n-label="@@clanGames.clanProgress"
+      />
+    } @else {
+      <span class="row-sub" i18n="@@home.inMonth">in {{ e.month }}</span>
+    }
+  } @else if (events.isLoading()) {
+    <app-skeleton class="loading" [count]="2" />
+  } @else {
+    <ng-container
+      [ngTemplateOutlet]="nothing"
+      [ngTemplateOutletContext]="{ failed: !!events.error() }"
+    />
+  }
+</div>
+
+<div class="value">
+  <h4 class="kpi-label" i18n="@@nav.donations">Donations</h4>
+  @if (donated(); as d) {
+    <span class="score">{{ d.troops | number }}</span>
+    <span class="row-sub" i18n="@@home.donationMonth">in {{ d.month }}</span>
+  } @else if (donations.isLoading()) {
+    <app-skeleton class="loading" [count]="2" />
+  } @else {
+    <ng-container
+      [ngTemplateOutlet]="nothing"
+      [ngTemplateOutletContext]="{ failed: !!donations.error() }"
+    />
+  }
+</div>
+<app-icon name="forward" class="go" />
+
+<ng-template #nothing let-failed="failed">
+  <span class="score" aria-hidden="true">–</span>
+  <span class="row-sub">
+    @if (failed) {
+      <ng-container i18n="@@home.notLoaded">Not loaded</ng-container>
+    } @else {
+      <ng-container i18n="@@home.noData">No data yet</ng-container>
+    }
+  </span>
+</ng-template>

@@ -9,13 +9,18 @@ export type IconName =
   | 'castle'
   | 'gift'
   | 'people'
+  | 'player'
+  | 'clan'
   | 'family'
   | 'search'
   | 'settings'
   | 'sun'
   | 'moon'
+  | 'close'
   | 'back'
   | 'forward'
+  | 'down'
+  | 'up'
   | 'star';
 
 /**
@@ -83,6 +88,13 @@ export type IconName =
           <circle cx="17" cy="9" r="2.5" />
           <path d="M16 14.2c2.8.3 5 2.6 5 5.8" />
         }
+        @case ('player') {
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20.5c0-4 3.3-6.5 7.5-6.5s7.5 2.5 7.5 6.5" />
+        }
+        @case ('clan') {
+          <path d="M12 3l8 2.7v6.3c0 4.7-3.3 7.5-8 9-4.7-1.5-8-4.3-8-9V5.7z" />
+        }
         @case ('family') {
           <path d="M3 20V9l3-2 3 2v11" />
           <path d="M15 20V9l3-2 3 2v11" />
@@ -107,11 +119,20 @@ export type IconName =
         @case ('moon') {
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
         }
+        @case ('close') {
+          <path d="M6 6l12 12M18 6L6 18" />
+        }
         @case ('back') {
           <path d="M15 5l-7 7 7 7" />
         }
         @case ('forward') {
           <path d="M9 5l7 7-7 7" />
+        }
+        @case ('down') {
+          <path d="M5 9l7 7 7-7" />
+        }
+        @case ('up') {
+          <path d="M5 15l7-7 7 7" />
         }
         @case ('star') {
           <path
