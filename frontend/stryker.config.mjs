@@ -8,7 +8,7 @@ const angularClass = /@(Component|Directive|Injectable|Pipe)\(/;
 // Application configuration, constants, wiring of Angular and ECharts, and test helpers hold no
 // logic to mutate; component tests cover the wiring.
 const configuration =
-  /^src\/app\/(app\.[\w.]+|core\/(links|api-base|clock|http)|ui\/echarts|testing\/[\w.-]+)\.ts$/;
+  /^src\/app\/(app\.[\w.]+|core\/(links|api-base|running-version|clock|http)|ui\/echarts|testing\/[\w.-]+)\.ts$/;
 
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 export default {

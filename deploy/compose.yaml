@@ -1,7 +1,7 @@
 # One ClanStats environment (staging or production) on a host. The deployment agent
 # (agent/clanstats_deploy.py) runs it with two variable files in this directory:
 #   clanstats.env  settings and runtime secrets of the installation (see clanstats.env.example)
-#   images.env     the backend and frontend images by digest, written by the agent
+#   images.env     the backend and frontend images by digest and their version, written by the agent
 # TLS terminates at an upstream reverse proxy, which forwards to the router.
 
 x-logging: &logging
@@ -72,6 +72,8 @@ services:
       NG_ALLOWED_HOSTS: ${CLANSTATS_PUBLIC_HOST:?set in clanstats.env}
       CLANSTATS_API_URL: http://backend:8080
       CLANSTATS_LEGAL_DIR: /legal
+      # The release of the images, written by the deployment agent; empty between two releases.
+      CLANSTATS_VERSION: ${CLANSTATS_VERSION:-}
     volumes:
       - ${CLANSTATS_LEGAL_SOURCE:-./legal}:/legal:ro
     logging: *logging

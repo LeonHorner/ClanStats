@@ -71,7 +71,8 @@ and fields, 16 px (light) or 14 px (dark) for cards, round for pills. Touch targ
   and Raid Weekends are separate entries, and the settings at the bottom. Pages use the width:
   summaries as a full-width strip on top, tables at full width or side by side, never a narrow
   column next to empty space.
-- The footer links the source code (AGPL) and states that ClanStats is unofficial fan content.
+- The footer names the running version, links the source code (AGPL) and states that ClanStats is
+  unofficial fan content.
 
 ## Patterns
 

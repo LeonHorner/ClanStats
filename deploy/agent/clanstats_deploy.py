@@ -34,13 +34,15 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 WORKFLOW_BOT = "github-actions[bot]"
 WAITING = {None, "queued", "pending"}
 COMPONENTS = ("backend", "frontend")
 DESCRIPTION_LIMIT = 140
+RELEASE_TAG = re.compile(r"v([0-9]+)\.([0-9]+)\.([0-9]+)(?:-beta\.([0-9]+))?")
+TAGS_PER_PAGE = 100
 SMOKE_TEST_PATHS = ("/healthz", "/de/", "/en/", "/api/v1/clans")
 
 
@@ -77,6 +79,8 @@ class Deployment:
 class Images:
     backend: str
     frontend: str
+    # The release these images were deployed as, shown on the website; None between two releases.
+    version: str | None = None
 
 
 def plan(deployments: list[Deployment]) -> tuple[Deployment | None, list[Deployment]]:
@@ -114,6 +118,28 @@ def check(deployment: Deployment, config: Config, on_main: bool, staged: bool) -
         raise Rejected("Rejected: these images were not deployed successfully to staging")
 
 
+def release_version(tags: list[str]) -> str | None:
+    """The version of a commit with these tags, without "v": a stable release before betas, then the highest."""
+    releases = [match for match in map(RELEASE_TAG.fullmatch, tags) if match]
+    if not releases:
+        return None
+
+    def rank(match: re.Match) -> tuple:
+        major, minor, patch, beta = match.groups()
+        return beta is None, int(major), int(minor), int(patch), int(beta or 0)
+
+    return max(releases, key=rank)[0][1:]
+
+
+def find_version(github, sha: str) -> str | None:
+    """The release of a commit. It is only shown, so a failed lookup does not stop the deployment."""
+    try:
+        return release_version(github.tags(sha))
+    except Exception as error:  # noqa: BLE001
+        log(f"The version of {sha[:7]} is unknown: {error}")
+        return None
+
+
 def describe_failure(error: Exception, restored: bool) -> str:
     suffix = "; previous version restored" if restored else ""
     text = str(error)[: DESCRIPTION_LIMIT - len(suffix)]
@@ -137,6 +163,7 @@ def run(config: Config, github, host) -> None:
         github.status(target.id, "error", str(rejection)[:DESCRIPTION_LIMIT])
         return
 
+    requested = replace(requested, version=find_version(github, target.sha))
     log(f"Deployment {target.id}: deploying {short}")
     github.status(target.id, "in_progress", f"Deploying {short}")
     previous = host.running_images()
@@ -219,6 +246,17 @@ class GitHub:
             raise
         return comparison.get("status") in ("identical", "behind")
 
+    def tags(self, sha: str) -> list[str]:
+        """The names of the tags of a commit."""
+        found = []
+        page = 1
+        while True:
+            tags = self._request("GET", f"/tags?per_page={TAGS_PER_PAGE}&page={page}")
+            found += [tag["name"] for tag in tags if tag["commit"]["sha"] == sha]
+            if len(tags) < TAGS_PER_PAGE:
+                return found
+            page += 1
+
     def staged(self, payload: object) -> bool:
         return any(d.payload == payload and d.state == "success" for d in self._deployments("staging", 30))
 
@@ -251,7 +289,8 @@ class Host:
         if not self._images.exists():
             return None
         values = dict(line.split("=", 1) for line in self._images.read_text().splitlines() if "=" in line)
-        return Images(values["CLANSTATS_BACKEND_IMAGE"], values["CLANSTATS_FRONTEND_IMAGE"])
+        return Images(values["CLANSTATS_BACKEND_IMAGE"], values["CLANSTATS_FRONTEND_IMAGE"],
+                      values.get("CLANSTATS_VERSION") or None)
 
     def backup(self, label: str) -> None:
         if not self._images.exists():
@@ -275,7 +314,8 @@ class Host:
     def deploy(self, images: Images) -> None:
         previous = self._images.read_text() if self._images.exists() else None
         self._images.write_text(
-            f"CLANSTATS_BACKEND_IMAGE={images.backend}\nCLANSTATS_FRONTEND_IMAGE={images.frontend}\n")
+            f"CLANSTATS_BACKEND_IMAGE={images.backend}\nCLANSTATS_FRONTEND_IMAGE={images.frontend}\n"
+            f"CLANSTATS_VERSION={images.version or ''}\n")
         for args in (("pull", "--quiet"), ("up", "--detach", "--wait", "--wait-timeout", "300", "--remove-orphans")):
             result = self._compose(*args)
             if result.returncode != 0:

@@ -126,6 +126,15 @@ test('links the licenses of the code it ships', async ({ page }) => {
   expect(await response.text()).toContain('@angular/core');
 });
 
+test('shows the running version and links its release notes', async ({ page }) => {
+  await page.goto('/de/');
+
+  await expect(page.getByRole('link', { name: 'Version 1.2.3' })).toHaveAttribute(
+    'href',
+    /\/releases\/tag\/v1\.2\.3$/,
+  );
+});
+
 test('asks for feedback in the issue tracker', async ({ page }) => {
   await page.goto('/de/');
 

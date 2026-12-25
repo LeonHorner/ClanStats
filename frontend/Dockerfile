@@ -16,9 +16,13 @@ WORKDIR /app
 COPY --from=build /build/dist/frontend ./
 USER node
 ENV NODE_ENV=production PORT=4000
+# The commit the image was built from. The website shows it unless CLANSTATS_VERSION is set.
+ARG REVISION=
+ENV CLANSTATS_REVISION=${REVISION}
 EXPOSE 4000
 # Set per installation: NG_ALLOWED_HOSTS (the public host names), CLANSTATS_API_URL (the backend's
-# internal address) and CLANSTATS_LEGAL_DIR (a mounted directory with the legal documents).
+# internal address), CLANSTATS_LEGAL_DIR (a mounted directory with the legal documents) and
+# CLANSTATS_VERSION (the release the image is deployed as, if any).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD wget -q -O /dev/null "http://127.0.0.1:${PORT}/healthz" || exit 1
 CMD ["node", "server/server.mjs"]

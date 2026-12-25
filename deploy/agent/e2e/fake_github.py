@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A stand-in for the deployments API of GitHub, for the end-to-end test of the deployment agent.
 
-State lives in a JSON file: {"deployments": [...], "statuses": {"<id>": [...]}, "main": [shas]}.
+State lives in a JSON file: {"deployments": [...], "statuses": {"<id>": [...]}, "main": [shas],
+"tags": [{"name": ..., "commit": {"sha": ...}}]}.
 Usage: fake_github.py <port> <state file>
 """
 
@@ -40,6 +41,8 @@ class Handler(BaseHTTPRequestHandler):
         match = re.search(r"/compare/main\.\.\.(\w+)$", path)
         if match:
             return self._send(200, {"status": "behind" if match[1] in state["main"] else "diverged"})
+        if path.endswith("/tags"):
+            return self._send(200, state["tags"])
         self._send(404, {"message": "Not Found"})
 
     def do_POST(self):

@@ -31,6 +31,7 @@ export default defineConfig({
         NG_ALLOWED_HOSTS: 'localhost',
         CLANSTATS_API_URL: ROUTER,
         CLANSTATS_LEGAL_DIR: 'e2e/legal',
+        CLANSTATS_VERSION: '1.2.3',
       },
     },
     {

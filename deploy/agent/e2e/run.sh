@@ -58,11 +58,14 @@ echo "e2e-token" > "$work/token"
 deployment() { # id sha creator backend frontend
   printf '{"id": %s, "sha": "%s", "environment": "staging", "creator": {"login": "%s"}, "payload": {"backend": "%s", "frontend": "%s"}}' "$@"
 }
-write_state() {
-  printf '{"main": ["%s"], "statuses": {}, "deployments": [%s]}' "$sha_main" "$1" > "$work/state.json"
+write_state() { # deployments [tags]
+  printf '{"main": ["%s"], "tags": [%s], "statuses": {}, "deployments": [%s]}' "$sha_main" "${2:-}" "$1" > "$work/state.json"
 }
 states() { # id: the states reported for the deployment
   python3 -c "import json,sys; print(' '.join(s['state'] for s in json.load(open(sys.argv[1]))['statuses'].get(sys.argv[2], [])))" "$work/state.json" "$1"
+}
+shown_version() { # the version in the footer of the website
+  curl -s -H 'Host: staging.example.test' http://127.0.0.1:18090/en/ | grep -o 'Version [0-9a-f.]*' | head -1
 }
 expect() { # description expected actual
   if [ "$2" != "$3" ]; then echo "FAILED: $1: expected '$2', got '$3'" >&2; exit 1; fi
@@ -82,15 +85,20 @@ for _ in $(seq 1 30); do curl -sf "http://127.0.0.1:${api_port}/repos/x/deployme
 agent
 expect "the first deployment succeeds" "in_progress success" "$(states 1)"
 expect "the site answers through the router" "200" "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: staging.example.test' http://127.0.0.1:18090/de/)"
+# The image names the commit it was built from, not the invented one of the deployment.
+revision=$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$frontend")
+expect "it shows the commit between two releases" "Version ${revision:0:7}" "$(shown_version)"
 expect "the metrics listen on their own address" "200" "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18091/actuator/prometheus)"
 
 write_state "$(deployment 1 "$sha_main" "github-actions[bot]" "$backend_ref" "$frontend_ref"), $(deployment 2 "$sha_other" "github-actions[bot]" "$backend_ref" "$frontend_ref")"
 agent
 expect "a commit that is not on main is rejected" "error" "$(states 2)"
 
-write_state "$(deployment 3 "$sha_main" "github-actions[bot]" "$backend_ref" "$frontend_ref")"
+write_state "$(deployment 3 "$sha_main" "github-actions[bot]" "$backend_ref" "$frontend_ref")" \
+  "{\"name\": \"v1.2.3\", \"commit\": {\"sha\": \"$sha_main\"}}"
 agent
 expect "a later deployment succeeds" "in_progress success" "$(states 3)"
+expect "it shows the version of the release" "Version 1.2.3" "$(shown_version)"
 expect "it makes a backup first" "1" "$(find "$work/backups" -name 'clanstats-*.dump' -size +0 | wc -l | tr -d ' ')"
 
 missing="${prefix}backend@sha256:$(printf '0%.0s' $(seq 1 64))"
@@ -98,6 +106,7 @@ write_state "$(deployment 4 "$sha_main" "github-actions[bot]" "$missing" "$front
 agent
 expect "a deployment that cannot start fails" "in_progress failure" "$(states 4)"
 expect "the previous version is restored" "CLANSTATS_BACKEND_IMAGE=$backend_ref" "$(grep BACKEND "$work/env/images.env")"
+expect "the version is restored with it" "Version 1.2.3" "$(shown_version)"
 expect "the site still answers" "200" "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: staging.example.test' http://127.0.0.1:18090/en/)"
 
 echo "Deployment end-to-end test passed"
