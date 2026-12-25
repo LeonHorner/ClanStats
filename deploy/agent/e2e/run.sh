@@ -85,7 +85,9 @@ for _ in $(seq 1 30); do curl -sf "http://127.0.0.1:${api_port}/repos/x/deployme
 agent
 expect "the first deployment succeeds" "in_progress success" "$(states 1)"
 expect "the site answers through the router" "200" "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: staging.example.test' http://127.0.0.1:18090/de/)"
-expect "it shows the commit between two releases" "Version ${sha_main:0:7}" "$(shown_version)"
+# The image names the commit it was built from, not the invented one of the deployment.
+revision=$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$frontend")
+expect "it shows the commit between two releases" "Version ${revision:0:7}" "$(shown_version)"
 expect "the metrics listen on their own address" "200" "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18091/actuator/prometheus)"
 
 write_state "$(deployment 1 "$sha_main" "github-actions[bot]" "$backend_ref" "$frontend_ref"), $(deployment 2 "$sha_other" "github-actions[bot]" "$backend_ref" "$frontend_ref")"
