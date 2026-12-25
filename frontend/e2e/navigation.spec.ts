@@ -100,9 +100,12 @@ test('shows visited clans and searches on the next visit until they are cleared'
   const searches = page.getByRole('region', { name: 'Letzte Suchen' });
   await expect(searches.getByRole('link', { name: /Moosbart/ })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Verlauf löschen' }).click();
-  await expect(page.getByRole('link', { name: /Example Clan/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Leeren Zuletzt besucht' }).click();
   await expect(visited).toHaveCount(0);
+  await expect(searches.getByRole('link', { name: /Moosbart/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Leeren Letzte Suchen' }).click();
+  await expect(searches).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Example Clan/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('link', { name: /Example Clan/ })).toBeVisible();
   await expect(visited).toHaveCount(0);

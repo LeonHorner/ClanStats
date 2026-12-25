@@ -89,7 +89,8 @@ and fields, 16 px (light) or 14 px (dark) for cards, round for pills. Touch targ
 - **Start page:** it has no clan navigation, so every screen shows the top bar instead of the
   sidebar, and the page is centered. A first visit shows the logo, the search and the clans. A
   returning visitor sees the visited clans with their latest values, the last searches and the
-  other clans; three visited clans and searches are shown until the visitor asks for all.
+  other clans; three visited clans and searches are shown until the visitor asks for all. Each of
+  the two lists has its own button that clears it.
 - The footer names the running version, links the source code (AGPL) and states that ClanStats is
   unofficial fan content.
 

@@ -41,14 +41,24 @@ describe('VisitHistoryStore', () => {
     });
   });
 
-  it('leaves nothing behind when the last entry is removed or the history cleared', () => {
+  it('leaves nothing behind when the last entry is removed or the last list cleared', () => {
     const store = TestBed.inject(VisitHistoryStore);
     store.addSearch(player);
     store.removeSearch(player);
     expect(localStorage.getItem(HISTORY_STORAGE_KEY)).toBeNull();
 
     store.visitClan('#2PQ0LY');
-    store.clear();
+    store.addSearch(player);
+    store.clearClans();
+    expect(store.clans()).toEqual([]);
+    expect(store.searches()).toEqual([player]);
+
+    store.visitClan('#2PQ0LY');
+    store.clearSearches();
+    expect(store.clans()).toEqual(['#2PQ0LY']);
+    expect(store.searches()).toEqual([]);
+
+    store.clearClans();
     expect(localStorage.getItem(HISTORY_STORAGE_KEY)).toBeNull();
     expect(store.empty()).toBe(true);
     expect(document.documentElement.hasAttribute('data-returning')).toBe(false);

@@ -155,9 +155,16 @@
         <section class="part" aria-labelledby="home-visited">
           <div class="part-head">
             <h2 id="home-visited" class="h2" i18n="@@home.visitedHeading">Last visited</h2>
-            @if (searches().length === 0) {
-              <ng-container [ngTemplateOutlet]="clearHistory" />
-            }
+            <button
+              id="home-clear-visited"
+              type="button"
+              class="text-btn"
+              aria-labelledby="home-clear-visited home-visited"
+              (click)="clearVisited()"
+              i18n="@@home.clearList"
+            >
+              Clear
+            </button>
           </div>
           <ul id="visited-list" class="entries">
             @for (clan of shownVisited(); track clan.tag) {
@@ -188,7 +195,16 @@
         <section class="part" aria-labelledby="home-searches">
           <div class="part-head">
             <h2 id="home-searches" class="h2" i18n="@@home.searchesHeading">Last searches</h2>
-            <ng-container [ngTemplateOutlet]="clearHistory" />
+            <button
+              id="home-clear-searches"
+              type="button"
+              class="text-btn"
+              aria-labelledby="home-clear-searches home-searches"
+              (click)="clearSearches()"
+              i18n="@@home.clearList"
+            >
+              Clear
+            </button>
           </div>
           <ul id="searches-list" class="entries searches">
             @for (entry of shownSearches(); track entry.kind + entry.tag) {
@@ -269,12 +285,6 @@
     }
   }
 </div>
-
-<ng-template #clearHistory>
-  <button type="button" class="text-btn" (click)="clear()" i18n="@@home.clearHistory">
-    Clear history
-  </button>
-</ng-template>
 
 <ng-template #clanRow let-clan>
   <a class="card row entry" [routerLink]="clanLink(clan.tag)">
