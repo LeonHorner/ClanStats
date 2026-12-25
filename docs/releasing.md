@@ -16,8 +16,8 @@ ClanStats has one product version for backend and frontend, following
   [repository settings](development.md#repository-settings).
 - A release adds the version (`<version>`, without `v`) and, unless it is a
   beta, `latest` as tags to the container images that CI published for the
-  released commit, before the release is published. It waits up to 30 minutes for a
-  running CI on that commit and is refused if the CI fails.
+  released commit, before the release is published. It waits while the
+  CI is running on that commit and is refused if the CI fails.
 - Merging pull requests does not disturb a running release: it belongs to the
   commit it was started for.
 - Releases are started manually by the repository owner: **Actions → Release →
