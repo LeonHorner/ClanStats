@@ -261,7 +261,7 @@ backend. See the [db-migration skill](../.agents/skills/db-migration/SKILL.md).
 See [contributing](../CONTRIBUTING.md). CI runs backend unit tests with static
 analysis, backend integration tests, backend mutation tests (report only), the frontend API type check, lint, format, test and build, frontend mutation tests (report only)
 steps, a secret scan of the full history, a check of the generated Claude Code
-skill pointers, the tests of the release tools and, for pull requests, a dependency review and an API contract
+skill pointers and, for pull requests, a dependency review and an API contract
 compatibility check; the single `ci` check summarizes them.
 
 ## Repository settings

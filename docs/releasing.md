@@ -3,6 +3,9 @@
 ClanStats has one product version for backend and frontend, following
 [Semantic Versioning](https://semver.org/).
 
+- The Release workflow uses the shared actions of
+  [Gantryline](https://github.com/LeonHorner/gantryline),
+  which arrive as pull requests when they change.
 - Versions are derived by semantic-release from the Conventional Commit titles
   of the squash commits on `main`: `fix` → patch, `feat` → minor, `!` or a
   `BREAKING CHANGE:` footer → major.
@@ -13,9 +16,10 @@ ClanStats has one product version for backend and frontend, following
   [repository settings](development.md#repository-settings).
 - A release adds the version (`<version>`, without `v`) and, unless it is a
   beta, `latest` as tags to the container images that CI published for the
-  released commit. Start a release only after CI on that commit has passed,
-  otherwise its images do not exist yet and the release workflow fails at that
-  step.
+  released commit, before the release is published. It is refused until CI on that
+  commit has passed.
+- Merging pull requests does not disturb a running release: it belongs to the
+  commit it was started for.
 - Releases are started manually by the repository owner: **Actions → Release →
   Run workflow** on `main`. Other users with write access cannot release.
 - The inputs of the workflow approve the size of the release and choose the
@@ -58,7 +62,7 @@ release:
 - It is never deployed to production. Staging already runs every `main` commit;
   to put staging back on a certain beta, run **Actions → Deploy → staging** with
   its version.
-- Running it again on the same commit creates no further beta; it only repeats
-  the image tags.
+- Running it again on the same commit is refused. To repeat a failed run, re-run
+  its failed jobs.
 
 The HTTP API version (`/api/v1`) is independent of the product version.

@@ -25,86 +25,48 @@ concurrency:
   group: release
 
 jobs:
-  release:
-    name: Release
-    # Only the repository owner releases, because a release goes to production.
-    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+  plan:
+    # Everything that can stop a release is checked here, before anything is built or published.
+    # Only the repository owner releases, and only from main.
+    name: Plan
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
-      contents: write # create the tag and the GitHub Release
-      packages: write # add the version tag to the container images
+      contents: read
+      checks: read # read the CI result of the commit
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      version: ${{ steps.plan.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - id: plan
+        uses: LeonHorner/gantryline/release-plan@c09bb3afcaf085665121ae843f5202d96030bf74 # replaced with v1.0.0 before the merge
         with:
-          node-version: '26'
-          cache: npm
-          cache-dependency-path: tools/release/package-lock.json
-      - run: npm ci --ignore-scripts --prefix tools/release
-      - name: Publish stable release
-        if: inputs.channel == 'stable'
-        run: npm run release --prefix tools/release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CHANNEL: stable
-          ALLOW_MINOR: ${{ inputs.allow_minor }}
-          ALLOW_MAJOR: ${{ inputs.allow_major }}
-      - name: Determine the beta version and its notes
-        # semantic-release calculates the version the next stable release would get.
-        id: beta
-        if: inputs.channel == 'beta'
-        run: npm run release --prefix tools/release -- --dry-run
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CHANNEL: beta
-          ALLOW_MINOR: ${{ inputs.allow_minor }}
-          ALLOW_MAJOR: ${{ inputs.allow_major }}
-          RELEASE_NOTES_FILE: ${{ runner.temp }}/release-notes.md
-      - name: Publish beta pre-release
-        if: steps.beta.outputs.version != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.beta.outputs.version }}
-          NOTES_FILE: ${{ runner.temp }}/release-notes.md
-        run: |
-          if gh release view "v${VERSION}" >/dev/null 2>&1; then
-            echo "v${VERSION} is already published for this commit."
-            exit 0
-          fi
-          gh release create "v${VERSION}" --target "${GITHUB_SHA}" --title "v${VERSION}" \
-            --notes-file "${NOTES_FILE}" --prerelease --latest=false
-      - name: Find the released version
-        id: version
-        env:
-          CHANNEL: ${{ inputs.channel }}
-          BETA_VERSION: ${{ steps.beta.outputs.version }}
-        run: |
-          if [ "${CHANNEL}" = beta ]; then
-            version="${BETA_VERSION}"
-          else
-            # The commit may also carry the tags of its betas.
-            version=$(git tag --points-at HEAD --list 'v*' | sed -n 's/^v\([0-9.]*\)$/\1/p' | head -n 1)
-          fi
-          if [ -z "${version}" ]; then
-            echo "::warning::Nothing was released: no releasable change since the last release, or main has moved on."
-          fi
-          echo "version=${version}" >> "${GITHUB_OUTPUT}"
-      - name: Tag the container images with the version
-        # Adds the version, and latest for a stable release, to the images CI published for this
-        # commit; nothing is rebuilt, so a release runs exactly the tested images.
-        if: steps.version.outputs.version != ''
+          channel: ${{ inputs.channel }}
+          allow-minor: ${{ inputs.allow_minor }}
+          allow-major: ${{ inputs.allow_major }}
+
+  images:
+    # Adds the version, and latest for a stable release, to the images CI published for this
+    # commit; nothing is rebuilt, so a release runs exactly the tested images. It runs before the
+    # release is published, so a missing image stops the release.
+    name: Tag the container images
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write # add the version tag to the container images
+    steps:
+      - name: Tag the images with the version
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}
           REVISION: ${{ github.sha }}
           ACTOR: ${{ github.actor }}
           CHANNEL: ${{ inputs.channel }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           echo "${GITHUB_TOKEN}" | docker login ghcr.io -u "${ACTOR}" --password-stdin
           registry="ghcr.io/${OWNER,,}"
@@ -117,13 +79,26 @@ jobs:
             docker buildx imagetools create "${tags[@]}" "${image}:sha-${REVISION}"
           done
 
+  publish:
+    name: Publish
+    needs: [plan, images]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the tag and the GitHub Release
+      actions: read # download the notes of this run
+    steps:
+      - uses: LeonHorner/gantryline/release-publish@c09bb3afcaf085665121ae843f5202d96030bf74 # replaced with v1.0.0 before the merge
+        with:
+          version: ${{ needs.plan.outputs.version }}
+
   deploy-production:
     # Deploys the images of a stable release to production, once a production host exists (repository
     # variable CLANSTATS_PRODUCTION_DEPLOYMENTS = true). The Deploy workflow refuses images that
     # did not run successfully on staging.
     name: Deploy to production
-    needs: [release]
-    if: inputs.channel == 'stable' && needs.release.outputs.version != '' && vars.CLANSTATS_PRODUCTION_DEPLOYMENTS == 'true'
+    needs: [plan, publish]
+    if: inputs.channel == 'stable' && vars.CLANSTATS_PRODUCTION_DEPLOYMENTS == 'true'
     permissions:
       contents: read
       deployments: write
@@ -131,4 +106,4 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       environment: production
-      version: ${{ needs.release.outputs.version }}
+      version: ${{ needs.plan.outputs.version }}

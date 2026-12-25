@@ -848,6 +848,10 @@ promotes exactly the images tested on staging to production.
   `main` commits, numbered by the workflow instead of a semantic-release
   pre-release branch, because there is only `main`. They are not deployed:
   staging already runs every `main` commit, and production runs stable versions.
+- **Decision (2026-12-25): The release flow comes from Gantryline.** The projects
+  of the owner share the planning and the publication of a release instead of
+  copies of it. A release plans and tags the commit it was started for, so a merge
+  does not disturb it, and it is published only after its images are tagged.
 - **Decision (2026-12-24): Clan Games events follow a monthly schedule.** An
   event had to be configured by hand, and a forgotten one lost the month,
   because a baseline from before the start cannot be observed later. The game
