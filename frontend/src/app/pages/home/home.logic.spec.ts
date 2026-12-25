@@ -1,4 +1,12 @@
-import { matchClans, parseTag, playerSearchUrl } from './home.logic';
+import { SearchEntry } from '../../core/history.logic';
+import {
+  clansExcept,
+  matchClans,
+  playerSearchUrl,
+  searchesWithout,
+  splitMatch,
+  visitedClans,
+} from './home.logic';
 
 const clan = (name: string, tag: string, tracked = true) => ({
   name,
@@ -39,14 +47,36 @@ describe('home logic', () => {
     expect(matchClans(clans, 'clan').map((c) => c.name)).toEqual(['Example Clan', 'Rival Clan']);
   });
 
-  it('reads a tag typed with or without hash and spaces', () => {
-    expect(parseTag(' #90ljqp ')).toBe('#90LJQP');
-    expect(parseTag('90LJQP')).toBe('#90LJQP');
+  it('lists visited clans in the order of the visits and skips unknown ones', () => {
+    expect(visitedClans(clans, ['#PLRGY', '#QQQ', '#2PQ0LY']).map((c) => c.name)).toEqual([
+      'Abend',
+      'Example Clan',
+    ]);
   });
 
-  it('rejects text that is no tag', () => {
-    expect(parseTag('Moosbart')).toBeNull();
-    expect(parseTag('')).toBeNull();
+  it('leaves out searched clans that are shown as visited', () => {
+    const searches: SearchEntry[] = [
+      { kind: 'clan', tag: '#9QGRJC', name: 'Rival Clan' },
+      { kind: 'player', tag: '#9QGRJC', name: 'Same tag' },
+      { kind: 'clan', tag: '#PLRGY', name: 'Abend' },
+    ];
+    expect(searchesWithout(searches, [clans[0], clans[1]]).map((s) => s.name)).toEqual([
+      'Same tag',
+      'Abend',
+    ]);
+  });
+
+  it('lists the clans that were not visited', () => {
+    expect(clansExcept(clans, ['#2PQ0LY']).map((c) => c.name)).toEqual(['Abend', 'Rival Clan']);
+  });
+
+  it.each([
+    ['Ballista', 'ball', { before: '', match: 'Ball', after: 'ista' }],
+    ['#90LJQP', ' 0lj ', { before: '#9', match: '0LJ', after: 'QP' }],
+    ['Feuerball', 'BALL', { before: 'Feuer', match: 'ball', after: '' }],
+    ['Moosbart', 'ball', { before: 'Moosbart', match: '', after: '' }],
+  ])('splits %s around "%s"', (text, query, parts) => {
+    expect(splitMatch(text, query)).toEqual(parts);
   });
 
   it('searches players from two characters on', () => {

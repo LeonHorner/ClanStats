@@ -1,0 +1,217 @@
+.home {
+  gap: var(--space-6);
+  max-width: 960px;
+  margin: 0 auto;
+
+  @media (min-width: 960px) {
+    gap: var(--space-8);
+  }
+}
+
+// The server does not know returning visitors and renders the page of a first visit. It stays
+// hidden for them until the history is loaded, at the latest for two seconds.
+:host-context([data-returning]) .first-visit {
+  visibility: hidden;
+  animation: reveal 0s 2s forwards;
+}
+
+@keyframes reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.hero-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-hero);
+  line-height: 1.1;
+  letter-spacing: 0.3px;
+}
+
+.hero-text {
+  color: var(--muted);
+}
+
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  > app-icon {
+    position: absolute;
+    left: var(--space-4);
+    color: var(--muted);
+  }
+
+  .input {
+    min-height: 56px;
+    padding: 0 52px;
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  .clear {
+    position: absolute;
+    right: 6px;
+  }
+}
+
+.clear {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.kind {
+  color: var(--muted);
+}
+
+.results {
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 640px;
+  margin: calc(-1 * var(--space-3)) auto 0;
+}
+
+.nothing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  text-align: center;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.tile {
+  align-items: center;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-5);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+
+  &:hover .tile-name {
+    text-decoration: underline;
+  }
+}
+
+.tile-name {
+  color: var(--accent);
+}
+
+.tile-note {
+  margin-top: var(--space-2);
+}
+
+.part,
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.text-btn {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.entry {
+  flex-direction: row;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+
+  @media (min-width: 960px) {
+    padding: var(--space-2) var(--space-5);
+  }
+}
+
+.searches {
+  @media (min-width: 960px) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .entry {
+    padding-right: var(--space-1);
+  }
+}
+
+.entry-link {
+  justify-content: center;
+  min-height: var(--touch);
+  color: inherit;
+  text-decoration: none;
+
+  .row-name {
+    color: var(--accent);
+  }
+
+  &:hover .row-name {
+    text-decoration: underline;
+  }
+}
+
+.more {
+  align-self: center;
+}

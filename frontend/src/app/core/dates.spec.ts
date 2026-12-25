@@ -1,10 +1,21 @@
-import { formatDate, formatDay, formatDayRange, formatMonth, formatMonthKey } from './dates';
+import {
+  formatDate,
+  formatDay,
+  formatDayRange,
+  formatMonth,
+  formatMonthKey,
+  formatMonthName,
+} from './dates';
 
 describe('dates', () => {
   it('names the month of a timestamp in UTC', () => {
     expect(formatMonth('2026-12-22T08:00:00Z', 'en')).toBe('December 2026');
     expect(formatMonth('2026-12-22T08:00:00Z', 'de')).toBe('Dezember 2026');
     expect(formatMonth('2026-11-30T23:30:00-02:00', 'en')).toBe('December 2026');
+  });
+
+  it('names the month without the year', () => {
+    expect(formatMonthName('2026-11-30T23:30:00-02:00', 'de')).toBe('Dezember');
   });
 
   it('names the month of a month key', () => {

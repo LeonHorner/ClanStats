@@ -1,55 +1,75 @@
-<div class="page">
-  <header class="page-head">
-    <h1 class="h1">ClanStats</h1>
-    <p i18n="@@home.intro">
-      Clan Games, wars and donations of your clan, with the history of every member.
-    </p>
-  </header>
-
-  <div class="split">
-    <section class="card" aria-labelledby="home-clans">
-      <h2 id="home-clans" class="h2" i18n="@@home.clansHeading">Clans</h2>
-      <div class="field">
-        <label for="clan-search" i18n="@@home.search">Find a clan or player</label>
-        <input
-          id="clan-search"
-          class="input"
-          type="search"
-          maxlength="50"
-          autocomplete="off"
-          placeholder="Name or tag"
-          i18n-placeholder="@@members.searchPlaceholder"
-          [value]="query()"
-          (input)="search($event)"
-        />
+<div class="page home">
+  <div class="intro">
+    @if (history.empty()) {
+      <div class="hero first-visit">
+        <app-brand-mark [size]="76" />
+        <h1 class="hero-name">ClanStats</h1>
+        <p class="hero-text" i18n="@@home.intro">Clan Games, wars and donations of your clan</p>
       </div>
-      @if (clans.error()) {
-        <app-error-state (retry)="clans.reload()" />
-      } @else if (!clans.hasValue()) {
-        <app-skeleton [count]="4" />
+    } @else {
+      <h1 class="h1" i18n="@@home.searchHeading">Find a clan or player</h1>
+    }
+    <div class="search-field" [class.first-visit]="history.empty()">
+      <label class="visually-hidden" for="clan-search" i18n="@@home.search"
+        >Find a clan or player</label
+      >
+      <app-icon name="search" />
+      <input
+        #field
+        id="clan-search"
+        class="input"
+        type="search"
+        maxlength="50"
+        autocomplete="off"
+        [placeholder]="history.empty() ? searchLabel : tagPlaceholder"
+        [value]="query()"
+        (input)="search($event)"
+        (keydown.enter)="openOnlyMatch()"
+      />
+      @if (query() !== '') {
+        <button type="button" class="clear" (click)="query.set(''); field.focus()">
+          <app-icon name="close" [size]="18" />
+          <span class="visually-hidden" i18n="@@home.clearSearch">Clear search</span>
+        </button>
+      }
+    </div>
+  </div>
+  <p id="search-status" class="visually-hidden" role="status">
+    @if (searching() && clans.hasValue()) {
+      @if (searchingPlayers()) {
+        <ng-container i18n="@@home.searchingPlayers">Searching players …</ng-container>
+      } @else if (matchCount() === 0) {
+        <ng-container i18n="@@home.noMatch">No clan or player found.</ng-container>
       } @else {
-        <p id="search-status" class="visually-hidden" role="status">
-          @if (searching()) {
-            @if (searchingPlayers()) {
-              <ng-container i18n="@@home.searchingPlayers">Searching players …</ng-container>
-            } @else if (matchCount() === 0) {
-              <ng-container i18n="@@home.noMatch">No clan or player found.</ng-container>
-            } @else {
-              <ng-container i18n="@@home.matchCount">{matchCount(), plural,
-                =1 {1 match}
-                other {{{ matchCount() }} matches}
-              }</ng-container>
-            }
-          }
-        </p>
-        @if (matches().length > 0) {
+        <ng-container i18n="@@home.matchCount">{matchCount(), plural,
+          =1 {1 match}
+          other {{{ matchCount() }} matches}
+        }</ng-container>
+      }
+    }
+  </p>
+
+  @if (clans.error()) {
+    <app-error-state (retry)="clans.reload()" />
+  } @else if (!clans.hasValue()) {
+    <app-skeleton [count]="4" />
+  } @else if (searching()) {
+    <div class="card results">
+      @if (matches().length > 0) {
+        <section aria-labelledby="home-clans">
+          <h2 id="home-clans" class="kpi-label" i18n="@@home.clansHeading">Clans</h2>
           <ul class="list">
             @for (clan of matches(); track clan.tag) {
               <li>
-                <a class="row" [routerLink]="clanLink(clan.tag)">
+                <a
+                  class="row"
+                  [routerLink]="clanLink(clan.tag)"
+                  (click)="remember('clan', clan.tag, clan.name)"
+                >
+                  <app-icon name="clan" class="kind" />
                   <span class="row-main">
-                    <span class="row-name">{{ clan.name }}</span>
-                    <span class="row-sub">{{ clan.tag }}</span>
+                    <app-match-text class="row-name" [text]="clan.name" [query]="query()" />
+                    <app-match-text class="row-sub" [text]="clan.tag" [query]="query()" />
                     @if (!clan.tracked) {
                       <span class="row-hint" i18n="@@clan.formerlyTracked">No longer followed</span>
                     }
@@ -64,88 +84,30 @@
               </li>
             }
           </ul>
-        } @else if (playerMatches().length === 0 && !searchingPlayers() && !players.error()) {
-          <p class="empty" i18n="@@home.noClan">
-            No clan or player found. ClanStats shows only clans it follows or followed and their
-            current and former members; check the name or tag.
-          </p>
-        }
-        @if (playerMatches().length > 0) {
-          <h3 class="kpi-label" id="home-players" i18n="@@home.playersHeading">Players</h3>
-          <ul class="list" aria-labelledby="home-players">
+        </section>
+      }
+      @if (playerMatches().length > 0) {
+        <section aria-labelledby="home-players">
+          <h2 id="home-players" class="kpi-label" i18n="@@home.playersHeading">Players</h2>
+          <ul class="list">
             @for (player of playerMatches(); track player.tag) {
               <li>
-                <a class="row" [routerLink]="playerLink(player.tag)">
+                <a
+                  class="row"
+                  [routerLink]="playerLink(player.tag)"
+                  (click)="remember('player', player.tag, player.name)"
+                >
+                  <app-icon name="player" class="kind" />
                   <span class="row-main">
-                    <span class="row-name">{{ player.name }}</span>
+                    <app-match-text class="row-name" [text]="player.name" [query]="query()" />
                     <span class="row-sub">
                       @if (player.clan; as clan) {
                         {{ clan.name }}
                       } @else {
                         <ng-container i18n="@@home.noCurrentClan">Former member</ng-container>
                       }
-                      · {{ player.tag }}
+                      · <app-match-text [text]="player.tag" [query]="query()" />
                     </span>
-                  </span>
-                  <app-icon name="forward" />
-                </a>
-              </li>
-            }
-          </ul>
-        }
-        @if (searchingPlayers()) {
-          <p class="search-note meta" i18n="@@home.searchingPlayers">Searching players …</p>
-        } @else if (players.error()) {
-          <app-error-state (retry)="players.reload()" />
-        } @else if (morePlayers()) {
-          <p class="search-note meta" i18n="@@home.morePlayers">
-            There are more players. Type more of the name to find them.
-          </p>
-        }
-      }
-    </section>
-
-    <div class="page">
-      <section class="card" aria-labelledby="home-player">
-        <h2 id="home-player" class="h2" i18n="@@home.playerHeading">Players</h2>
-        <form class="player-form" (submit)="openPlayer($event, playerTag)">
-          <div class="field">
-            <label for="player-tag" i18n="@@home.playerLabel">Open a player by tag</label>
-            <input
-              #playerTag
-              id="player-tag"
-              class="input"
-              type="text"
-              autocomplete="off"
-              autocapitalize="characters"
-              spellcheck="false"
-              placeholder="#90LJQP"
-              [attr.aria-invalid]="playerTagInvalid()"
-              [attr.aria-describedby]="playerTagInvalid() ? 'player-tag-error' : null"
-            />
-          </div>
-          @if (playerTagInvalid()) {
-            <p id="player-tag-error" class="field-error" role="alert" i18n="@@home.playerInvalid">
-              This is not a player tag. Tags start with # and use the characters 0289PYLQGRJCUV.
-            </p>
-          }
-          <button type="submit" class="btn" i18n="@@home.playerOpen">Open player</button>
-        </form>
-      </section>
-
-      @if (families.hasValue() && families.value().length > 0) {
-        <section class="card" aria-labelledby="home-families">
-          <h2 id="home-families" class="h2" i18n="@@home.familiesHeading">Clan families</h2>
-          <ul class="list">
-            @for (family of families.value(); track family.id) {
-              <li>
-                <a class="row" [routerLink]="['/families', family.id]">
-                  <span class="row-main">
-                    <span class="row-name">{{ family.name }}</span>
-                    <span class="row-sub" i18n="@@home.familyClans">{family.clans.length, plural,
-                      =1 {1 clan}
-                      other {{{ family.clans.length }} clans}
-                    }</span>
                   </span>
                   <app-icon name="forward" />
                 </a>
@@ -154,6 +116,204 @@
           </ul>
         </section>
       }
+      @if (searchingPlayers()) {
+        <p class="search-note meta" i18n="@@home.searchingPlayers">Searching players …</p>
+      } @else if (players.error()) {
+        <app-error-state (retry)="players.reload()" />
+      } @else if (morePlayers()) {
+        <p class="search-note meta" i18n="@@home.morePlayers">
+          There are more players. Type more of the name to find them.
+        </p>
+      } @else if (matchCount() === 0) {
+        <div class="nothing">
+          <h2 class="h2" i18n="@@home.nothingFound">Nothing found</h2>
+          <p class="meta" i18n="@@home.noClan">
+            ClanStats knows only the clans it follows or followed and their current and former
+            members. Check the name or tag.
+          </p>
+        </div>
+      }
     </div>
-  </div>
+  } @else {
+    @if (history.empty()) {
+      <ul class="tiles first-visit">
+        @for (clan of others(); track clan.tag) {
+          <li>
+            <a class="card tile" [routerLink]="clanLink(clan.tag)">
+              <span class="h2 tile-name">{{ clan.name }}</span>
+              <span class="row-sub">{{ clan.tag }}</span>
+              <span class="meta tile-note">
+                @if (clan.tracked) {
+                  <ng-container i18n="@@family.memberCount"
+                    >{{ clan.memberCount | number }} members</ng-container
+                  >
+                } @else {
+                  <ng-container i18n="@@clan.formerlyTracked">No longer followed</ng-container>
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      @if (visited().length > 0) {
+        <section class="part" aria-labelledby="home-visited">
+          <div class="part-head">
+            <h2 id="home-visited" class="h2" i18n="@@home.visitedHeading">Last visited</h2>
+            @if (searches().length === 0) {
+              <ng-container [ngTemplateOutlet]="clearHistory" />
+            }
+          </div>
+          <ul id="visited-list" class="entries">
+            @for (clan of shownVisited(); track clan.tag) {
+              <li>
+                @if (clan.tracked) {
+                  <app-clan-card [clan]="clan" />
+                } @else {
+                  <ng-container
+                    [ngTemplateOutlet]="clanRow"
+                    [ngTemplateOutletContext]="{ $implicit: clan }"
+                  />
+                }
+              </li>
+            }
+          </ul>
+          @if (visited().length > shownFirst) {
+            <button
+              type="button"
+              class="btn-quiet more"
+              aria-controls="visited-list"
+              aria-describedby="home-visited"
+              [attr.aria-expanded]="allVisited()"
+              (click)="allVisited.set(!allVisited())"
+            >
+              @if (allVisited()) {
+                <ng-container i18n="@@home.showFewer">Show fewer</ng-container>
+              } @else {
+                <ng-container i18n="@@home.showAll">Show all {{ visited().length }}</ng-container>
+              }
+            </button>
+          }
+        </section>
+      }
+
+      @if (searches().length > 0) {
+        <section class="part" aria-labelledby="home-searches">
+          <div class="part-head">
+            <h2 id="home-searches" class="h2" i18n="@@home.searchesHeading">Last searches</h2>
+            <ng-container [ngTemplateOutlet]="clearHistory" />
+          </div>
+          <ul id="searches-list" class="entries searches">
+            @for (entry of shownSearches(); track entry.kind + entry.tag) {
+              <li class="card entry">
+                <app-icon [name]="entry.kind" class="kind" />
+                <a
+                  class="row-main entry-link"
+                  [routerLink]="entryLink(entry)"
+                  (click)="again(entry)"
+                >
+                  <span class="row-name">{{ entry.name }}</span>
+                  <span class="row-sub">
+                    @if (entry.kind === 'clan') {
+                      <ng-container i18n="@@home.kindClan">Clan</ng-container>
+                    } @else {
+                      <ng-container i18n="@@home.kindPlayer">Player</ng-container>
+                    }
+                    · {{ entry.tag }}
+                  </span>
+                </a>
+                <button type="button" class="clear" (click)="forget(entry)">
+                  <app-icon name="close" [size]="18" />
+                  <span class="visually-hidden" i18n="@@home.removeSearch"
+                    >Remove {{ entry.name }}</span
+                  >
+                </button>
+              </li>
+            }
+          </ul>
+          @if (searches().length > shownFirst) {
+            <button
+              type="button"
+              class="btn-quiet more"
+              aria-controls="searches-list"
+              aria-describedby="home-searches"
+              [attr.aria-expanded]="allSearches()"
+              (click)="allSearches.set(!allSearches())"
+            >
+              @if (allSearches()) {
+                <ng-container i18n="@@home.showFewer">Show fewer</ng-container>
+              } @else {
+                <ng-container i18n="@@home.showAllSearches"
+                  >Show all {{ searches().length }}</ng-container
+                >
+              }
+            </button>
+          }
+        </section>
+      }
+
+      @if (others().length > 0) {
+        <section class="part" aria-labelledby="home-others">
+          <h2 id="home-others" class="h2" i18n="@@home.othersHeading">More clans</h2>
+          <ul class="entries">
+            @for (clan of others(); track clan.tag) {
+              <li>
+                <ng-container
+                  [ngTemplateOutlet]="clanRow"
+                  [ngTemplateOutletContext]="{ $implicit: clan }"
+                />
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+
+    @if (families.hasValue() && families.value().length > 0) {
+      <section class="part" [class.first-visit]="history.empty()" aria-labelledby="home-families">
+        <h2 id="home-families" class="h2" i18n="@@home.familiesHeading">Clan families</h2>
+        <ul class="entries">
+          @for (family of families.value(); track family.id) {
+            <li>
+              <a class="card row entry" [routerLink]="['/families', family.id]">
+                <span class="row-main">
+                  <span class="row-name">{{ family.name }}</span>
+                  <span class="row-sub" i18n="@@home.familyClans">{family.clans.length, plural,
+                    =1 {1 clan}
+                    other {{{ family.clans.length }} clans}
+                  }</span>
+                </span>
+                <app-icon name="forward" />
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
 </div>
+
+<ng-template #clearHistory>
+  <button type="button" class="text-btn" (click)="clear()" i18n="@@home.clearHistory">
+    Clear history
+  </button>
+</ng-template>
+
+<ng-template #clanRow let-clan>
+  <a class="card row entry" [routerLink]="clanLink(clan.tag)">
+    <span class="row-main">
+      <span class="row-name">{{ clan.name }}</span>
+      <span class="row-sub"
+        >{{ clan.tag }} ·
+        @if (clan.tracked) {
+          <ng-container i18n="@@family.memberCount"
+            >{{ clan.memberCount | number }} members</ng-container
+          >
+        } @else {
+          <ng-container i18n="@@clan.formerlyTracked">No longer followed</ng-container>
+        }
+      </span>
+    </span>
+    <app-icon name="forward" />
+  </a>
+</ng-template>

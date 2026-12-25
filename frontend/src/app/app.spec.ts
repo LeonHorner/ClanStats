@@ -58,6 +58,18 @@ describe('App', () => {
     expect(element.querySelector('.side-nav')).toBeNull();
   });
 
+  it('uses the top bar instead of the sidebar on the start page', async () => {
+    const element = await render('/?from=link');
+
+    expect(element.querySelector('.shell')?.classList).toContain('shell-start');
+  });
+
+  it('keeps the sidebar on other pages', async () => {
+    const element = await render('/clans/2PQ0LY');
+
+    expect(element.querySelector('.shell')?.classList).not.toContain('shell-start');
+  });
+
   it('shows the clan navigation on clan pages', async () => {
     const element = await render('/clans/2PQ0LY');
 

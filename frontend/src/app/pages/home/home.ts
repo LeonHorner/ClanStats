@@ -1,32 +1,63 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
+  afterNextRender,
   computed,
   debounced,
   inject,
   signal,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { ApiType } from '../../api/api';
 import { clanLink, playerLink } from '../../core/api-paths';
+import { SearchEntry } from '../../core/history.logic';
+import { VisitHistoryStore } from '../../core/visit-history';
+import { BrandMark } from '../../ui/brand-mark';
 import { ErrorState } from '../../ui/error-state';
 import { Icon } from '../../ui/icon';
 import { Skeleton } from '../../ui/skeleton';
-import { matchClans, parseTag, playerSearchUrl } from './home.logic';
+import { ClanCard } from './clan-card';
+import {
+  clansExcept,
+  matchClans,
+  playerSearchUrl,
+  searchesWithout,
+  visitedClans,
+} from './home.logic';
+import { MatchText } from './match-text';
 
 const SEARCH_DELAY_MS = 250;
+/** Visited clans and searches shown until the visitor asks for all. */
+const SHOWN_FIRST = 3;
 
-/** Start page: find a clan ClanStats follows or followed, or a current or former member. */
+/**
+ * Start page: find a clan ClanStats follows or followed, or a current or former member. Returning
+ * visitors see the clans they visited and what they searched for.
+ */
 @Component({
   selector: 'app-home',
-  imports: [DecimalPipe, RouterLink, ErrorState, Icon, Skeleton],
+  imports: [
+    DecimalPipe,
+    NgTemplateOutlet,
+    RouterLink,
+    BrandMark,
+    ClanCard,
+    ErrorState,
+    Icon,
+    MatchText,
+    Skeleton,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
+  styleUrl: './home.scss',
 })
 export class Home {
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  protected readonly history = inject(VisitHistoryStore);
 
   protected readonly clans = httpResource<ApiType<'ClanSummaryResponse'>[]>(
     () => '/api/v1/clans?includeFormer=true',
@@ -56,19 +87,83 @@ export class Home {
   protected readonly matchCount = computed(
     () => this.matches().length + this.playerMatches().length,
   );
-  protected readonly playerTagInvalid = signal(false);
+
+  protected readonly searchLabel = $localize`:@@home.search:Find a clan or player`;
+  protected readonly tagPlaceholder = $localize`:@@members.searchPlaceholder:Name or tag`;
+  protected readonly shownFirst = SHOWN_FIRST;
+  protected readonly allVisited = signal(false);
+  protected readonly allSearches = signal(false);
+  protected readonly visited = computed(() =>
+    this.clans.hasValue() ? visitedClans(this.clans.value(), this.history.clans()) : [],
+  );
+  protected readonly shownVisited = computed(() =>
+    this.allVisited() ? this.visited() : this.visited().slice(0, SHOWN_FIRST),
+  );
+  protected readonly searches = computed(() =>
+    searchesWithout(this.history.searches(), this.shownVisited()),
+  );
+  protected readonly shownSearches = computed(() =>
+    this.allSearches() ? this.searches() : this.searches().slice(0, SHOWN_FIRST),
+  );
+  /** The clans that were not visited yet. */
+  protected readonly others = computed(() =>
+    this.clans.hasValue() ? clansExcept(this.clans.value(), this.history.clans()) : [],
+  );
+
+  constructor() {
+    // Only now, so that the first rendering matches the page rendered on the server.
+    afterNextRender(() => {
+      this.history.load();
+    });
+  }
 
   protected search(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
-  protected openPlayer(event: SubmitEvent, input: HTMLInputElement): void {
-    event.preventDefault();
-    const tag = parseTag(input.value);
-    this.playerTagInvalid.set(tag === null);
-    if (tag !== null) {
-      void this.router.navigateByUrl(playerLink(tag));
+  /** Enter opens the result if there is only one. */
+  protected openOnlyMatch(): void {
+    if (this.searchingPlayers() || this.matchCount() !== 1) {
+      return;
     }
+    const clan = this.matches().at(0);
+    const match = clan ?? this.playerMatches()[0];
+    const entry: SearchEntry = {
+      kind: clan ? 'clan' : 'player',
+      tag: match.tag,
+      name: match.name,
+    };
+    this.history.addSearch(entry);
+    void this.router.navigateByUrl(this.entryLink(entry));
+  }
+
+  protected remember(kind: SearchEntry['kind'], tag: string, name: string): void {
+    this.history.addSearch({ kind, tag, name });
+  }
+
+  protected again(entry: SearchEntry): void {
+    this.history.addSearch(entry);
+  }
+
+  protected forget(entry: SearchEntry): void {
+    this.history.removeSearch(entry);
+    this.focusPage();
+  }
+
+  protected clear(): void {
+    this.history.clear();
+    this.allVisited.set(false);
+    this.allSearches.set(false);
+    this.focusPage();
+  }
+
+  /** Keeps the keyboard focus on the page when the button that had it disappears. */
+  private focusPage(): void {
+    this.document.getElementById('main')?.focus();
+  }
+
+  protected entryLink(entry: SearchEntry): string {
+    return entry.kind === 'clan' ? clanLink(entry.tag) : playerLink(entry.tag);
   }
 
   protected clanLink(tag: string): string {

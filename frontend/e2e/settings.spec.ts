@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('theme and language have the same space between label and choice', async ({
   page,
 }, testInfo) => {
-  await page.goto('/de/');
+  await page.goto('/de/clans/2PQ0LY');
   if (testInfo.project.name === 'phone') {
     await page.getByRole('button', { name: 'Einstellungen' }).click();
   }
@@ -26,7 +26,7 @@ test.describe('in the dark design', () => {
   test.use({ colorScheme: 'dark' });
 
   test('the selected options sit evenly in their switch', async ({ page }, testInfo) => {
-    await page.goto('/de/');
+    await page.goto('/de/clans/2PQ0LY');
     if (testInfo.project.name === 'phone') {
       await page.getByRole('button', { name: 'Einstellungen' }).click();
     }

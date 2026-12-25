@@ -46,6 +46,7 @@ Every text and background pair meets WCAG 2.2 AA (4.5:1); form field borders and
 |---|---|---|
 | Page title (`.h1`) | Lilita One | 32 px |
 | Section title (`.h2`) | Lilita One | 20 px |
+| Product name on the start page (`--text-hero`) | Lilita One | 44 px |
 | Key numbers (`.number-lg`, `.number`) | Lilita One | 34 px, 18 px |
 | Body | Inter | 16 px |
 | Secondary (`.meta`) | Inter | 13 px |
@@ -71,6 +72,10 @@ and fields, 16 px (light) or 14 px (dark) for cards, round for pills. Touch targ
   and Raid Weekends are separate entries, and the settings at the bottom. Pages use the width:
   summaries as a full-width strip on top, tables at full width or side by side, never a narrow
   column next to empty space.
+- **Start page:** it has no clan navigation, so every screen shows the top bar instead of the
+  sidebar, and the page is centered. A first visit shows the logo, the search and the clans. A
+  returning visitor sees the visited clans with their latest values, the last searches and the
+  other clans; three visited clans and searches are shown until the visitor asks for all.
 - The footer names the running version, links the source code (AGPL) and states that ClanStats is
   unofficial fan content.
 
@@ -91,6 +96,8 @@ and fields, 16 px (light) or 14 px (dark) for cards, round for pills. Touch targ
 - **Lists and tables.** Phones show lists with a rank square, the name, one line of detail and a
   pill or number on the right; desktops show tables with more columns. A player's name always
   links to the player's page.
+- **Search.** One field finds clans and players by name or tag. The results replace the page below
+  the field while typing, grouped into clans and players, with the matching part underlined.
 - **States.** Loading shows skeleton lines, failures an error with "Try again", empty results a
   sentence that explains why and what to do.
 - **Charts.** A few periods (days of an event, weeks of a month) are simple gold bars with the

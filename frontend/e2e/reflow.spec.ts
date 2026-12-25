@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PAGES } from './pages';
+import { PAGES, rememberVisits } from './pages';
 
 // WCAG 1.4.10 Reflow: at 320 CSS pixels, the width of a phone at 400 % zoom, no page may
 // scroll sideways. Tables and charts that need more room scroll inside their own card.
@@ -19,6 +19,19 @@ test.describe('on a 320 px phone', () => {
       expect(overflow).toBe(0);
     });
   }
+
+  test('the start page of a returning visitor fits a 320 px wide screen', async ({ page }) => {
+    await rememberVisits(page);
+    await page.goto('/de/');
+    await expect(page.getByRole('region', { name: 'Letzte Suchen' })).toBeVisible();
+    await expect(page.getByRole('status', { name: /Lädt|Loading/ })).toHaveCount(0);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+
+    expect(overflow).toBe(0);
+  });
 });
 
 // On a desktop, every table fits its card; scrolling inside a card is only for small screens.

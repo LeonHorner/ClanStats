@@ -637,10 +637,154 @@
         <target>Die Clans der Familie <ph id="0" equiv="family" disp="family.name"/> mit Clanspielen, Mitgliedern und Kriegen der letzten zwölf Monate.</target>
       </segment>
     </unit>
+    <unit id="home.memberCount">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 member} other {<ph id="0" equiv="INTERPOLATION"/> members}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 Mitglied} other {<ph id="0" equiv="INTERPOLATION"/> Mitglieder}}</target>
+      </segment>
+    </unit>
+    <unit id="home.warPreparation">
+      <segment>
+        <source>Starts in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other"></pc></source>
+        <target>Beginnt in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other"></pc></target>
+      </segment>
+    </unit>
+    <unit id="home.warRunning">
+      <segment>
+        <source>Ends in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other"></pc></source>
+        <target>Endet in <pc id="0" equivStart="START_TAG_APP_DURATION" equivEnd="CLOSE_TAG_APP_DURATION" type="other"></pc></target>
+      </segment>
+    </unit>
+    <unit id="home.inMonth">
+      <segment>
+        <source>in <ph id="0" equiv="INTERPOLATION"/></source>
+        <target>im <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="home.donationMonth">
+      <segment>
+        <source>in <ph id="0" equiv="INTERPOLATION"/></source>
+        <target>im <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="home.notLoaded">
+      <segment>
+        <source>Not loaded</source>
+        <target>Nicht geladen</target>
+      </segment>
+    </unit>
+    <unit id="home.noData">
+      <segment>
+        <source>No data yet</source>
+        <target>Noch keine Daten</target>
+      </segment>
+    </unit>
+    <unit id="home.warWon">
+      <segment>
+        <source>Victory on <ph id="0" equiv="date"/></source>
+        <target>Sieg am <ph id="0" equiv="date"/></target>
+      </segment>
+    </unit>
+    <unit id="home.warLost">
+      <segment>
+        <source>Defeat on <ph id="0" equiv="date"/></source>
+        <target>Niederlage am <ph id="0" equiv="date"/></target>
+      </segment>
+    </unit>
+    <unit id="home.warDrawn">
+      <segment>
+        <source>Draw on <ph id="0" equiv="date"/></source>
+        <target>Unentschieden am <ph id="0" equiv="date"/></target>
+      </segment>
+    </unit>
     <unit id="home.intro">
       <segment>
-        <source> Clan Games, wars and donations of your clan, with the history of every member. </source>
-        <target>Clanspiele, Kriege und Spenden deines Clans, mit dem Verlauf jedes Mitglieds.</target>
+        <source>Clan Games, wars and donations of your clan</source>
+        <target>Clanspiele, Kriege und Spenden deines Clans</target>
+      </segment>
+    </unit>
+    <unit id="home.searchHeading">
+      <segment>
+        <source>Find a clan or player</source>
+        <target>Clan oder Spieler suchen</target>
+      </segment>
+    </unit>
+    <unit id="home.clearSearch">
+      <segment>
+        <source>Clear search</source>
+        <target>Suche leeren</target>
+      </segment>
+    </unit>
+    <unit id="home.nothingFound">
+      <segment>
+        <source>Nothing found</source>
+        <target>Nichts gefunden</target>
+      </segment>
+    </unit>
+    <unit id="home.noClan">
+      <segment>
+        <source> ClanStats knows only the clans it follows or followed and their current and former members. Check the name or tag. </source>
+        <target>ClanStats kennt nur Clans, die es verfolgt oder verfolgt hat, und ihre jetzigen und früheren Mitglieder. Prüfe den Namen oder den Tag.</target>
+      </segment>
+    </unit>
+    <unit id="home.visitedHeading">
+      <segment>
+        <source>Last visited</source>
+        <target>Zuletzt besucht</target>
+      </segment>
+    </unit>
+    <unit id="home.showFewer">
+      <segment>
+        <source>Show fewer</source>
+        <target>Weniger anzeigen</target>
+      </segment>
+    </unit>
+    <unit id="home.showAll">
+      <segment>
+        <source>Show all <ph id="0" equiv="INTERPOLATION"/></source>
+        <target>Alle <ph id="0" equiv="INTERPOLATION"/> anzeigen</target>
+      </segment>
+    </unit>
+    <unit id="home.searchesHeading">
+      <segment>
+        <source>Last searches</source>
+        <target>Letzte Suchen</target>
+      </segment>
+    </unit>
+    <unit id="home.kindClan">
+      <segment>
+        <source>Clan</source>
+        <target>Clan</target>
+      </segment>
+    </unit>
+    <unit id="home.kindPlayer">
+      <segment>
+        <source>Player</source>
+        <target>Spieler</target>
+      </segment>
+    </unit>
+    <unit id="home.removeSearch">
+      <segment>
+        <source>Remove <ph id="0" equiv="INTERPOLATION"/></source>
+        <target><ph id="0" equiv="INTERPOLATION"/> entfernen</target>
+      </segment>
+    </unit>
+    <unit id="home.showAllSearches">
+      <segment>
+        <source>Show all <ph id="0" equiv="INTERPOLATION"/></source>
+        <target>Alle <ph id="0" equiv="INTERPOLATION"/> anzeigen</target>
+      </segment>
+    </unit>
+    <unit id="home.othersHeading">
+      <segment>
+        <source>More clans</source>
+        <target>Weitere Clans</target>
+      </segment>
+    </unit>
+    <unit id="home.clearHistory">
+      <segment>
+        <source> Clear history </source>
+        <target>Verlauf löschen</target>
       </segment>
     </unit>
     <unit id="home.clansHeading">
@@ -685,12 +829,6 @@
         <target>Wird nicht mehr verfolgt</target>
       </segment>
     </unit>
-    <unit id="home.noClan">
-      <segment>
-        <source> No clan or player found. ClanStats shows only clans it follows or followed and their current and former members; check the name or tag. </source>
-        <target>Kein Clan oder Spieler gefunden. ClanStats zeigt nur Clans, die es verfolgt oder verfolgt hat, und deren aktuelle und ehemalige Mitglieder; prüfe Name oder Tag.</target>
-      </segment>
-    </unit>
     <unit id="home.playersHeading">
       <segment>
         <source>Players</source>
@@ -707,30 +845,6 @@
       <segment>
         <source> There are more players. Type more of the name to find them. </source>
         <target>Es gibt weitere Spieler. Gib mehr vom Namen ein, um sie zu finden.</target>
-      </segment>
-    </unit>
-    <unit id="home.playerHeading">
-      <segment>
-        <source>Players</source>
-        <target>Spieler</target>
-      </segment>
-    </unit>
-    <unit id="home.playerLabel">
-      <segment>
-        <source>Open a player by tag</source>
-        <target>Spieler über den Tag öffnen</target>
-      </segment>
-    </unit>
-    <unit id="home.playerInvalid">
-      <segment>
-        <source> This is not a player tag. Tags start with # and use the characters 0289PYLQGRJCUV. </source>
-        <target>Das ist kein Spieler-Tag. Tags beginnen mit # und bestehen aus den Zeichen 0289PYLQGRJCUV.</target>
-      </segment>
-    </unit>
-    <unit id="home.playerOpen">
-      <segment>
-        <source>Open player</source>
-        <target>Spieler öffnen</target>
       </segment>
     </unit>
     <unit id="home.familiesHeading">
