@@ -113,11 +113,9 @@ for (const [theme, name] of [
   test.describe(`with the design "${theme}" picked`, () => {
     test.use({ colorScheme: name === 'day' ? 'dark' : 'light' });
 
-    test(`the logo shows the banner by ${name}`, async ({ page }, testInfo) => {
+    test(`the logo shows the banner by ${name}`, async ({ page }) => {
       await page.goto('/de/clans/2PQ0LY');
-      if (testInfo.project.name === 'phone') {
-        await page.getByRole('button', { name: 'Einstellungen' }).click();
-      }
+      await openSettings(page);
       const logo = page.locator('app-brand-mark:visible');
       await expect(logo).toHaveCount(1);
 

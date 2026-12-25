@@ -183,6 +183,5 @@ $middle-start: 380;
   @include dark-hills(':root:not([data-theme="light"])');
 }
 
-@include night(':root[data-theme="dark"]:not([data-scene])');
-@include night(':root[data-scene="night"]');
+@include night(':root:is([data-scene="night"], [data-theme="dark"]:not([data-scene]))');
 @include dark-hills(':root[data-theme="dark"]');
