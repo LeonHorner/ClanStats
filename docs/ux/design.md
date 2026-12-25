@@ -83,8 +83,10 @@ and fields, 16 px (light) or 14 px (dark) for cards, round for pills. Touch targ
   event gets a hint with the day of joining and the time that was left then, not a status of its
   own. Clan Games views show no Town Hall level: the target does not depend on it unless the
   installation configures Town Hall rules.
-- **Wars.** Every attack shows its stars and destruction; an unused attack is "open" while the war
-  runs and "missed" after it ended.
+- **Wars.** The period switcher names the phase of a war or, once it ended, its result. Below it the
+  clan and its opponent face each other, each with stars and destruction on its own side. Every
+  attack shows its stars and destruction; an unused attack is "open" while the war runs and
+  "missed" after it ended.
 - **Lists and tables.** Phones show lists with a rank square, the name, one line of detail and a
   pill or number on the right; desktops show tables with more columns. A player's name always
   links to the player's page.

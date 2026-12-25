@@ -58,11 +58,12 @@ describe('Wars page', () => {
     const page = await open('/clans/2PQ0LY/wars');
     await page.respond(`${CLAN}/wars/${CURRENT}`, { war: list.items[0], participants });
 
-    expect(page.text('app-period-switcher h2')).toBe('against Rival Clan');
-    expect(page.text('app-period-switcher .meta')).toBe('Battle day · ends in 11 h 12 min');
+    expect(page.text('#war-heading')).toBe('Battle day');
+    expect(page.text('app-period-switcher .meta')).toBe('Ends in 11 h 12 min');
+    expect(page.texts('.duel-clan')).toEqual(['Example Clan', 'Rival Clan']);
     expect(page.texts('.score-number')).toEqual(['4', '3']);
-    expect(page.texts('.strip .kpi .number')).toEqual(['78.4% : 70.1%', '1 of 4']);
-    expect(page.text('.score app-war-result')).toBe('running');
+    expect(page.texts('.duel-destruction')).toEqual(['78.4%', '70.1%']);
+    expect(page.text('.duel-attacks .number')).toBe('1 of 4');
     page.verify();
   });
 
@@ -84,7 +85,7 @@ describe('Wars page', () => {
     await page.respond(`${CLAN}/wars/${EARLIER}`, { war: list.items[1], participants });
 
     expect(page.text('app-period-switcher .meta')).toBe('Ended on Dec 12');
-    expect(page.text('app-war-result')).toBe('Victory');
+    expect(page.text('#war-heading')).toBe('Victory');
     expect(page.texts('.table app-attack-slot.is-missed')).toEqual(['missed', 'missed', 'missed']);
     expect(page.element.querySelector('app-period-switcher a')?.getAttribute('href')).toBe(
       `/clans/2PQ0LY/wars/${CURRENT}`,

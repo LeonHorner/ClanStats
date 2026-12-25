@@ -1,5 +1,5 @@
 import { ApiType } from '../../api/api';
-import { attackSlots, attackSummary, warPhase, warRows } from './wars.logic';
+import { attackSlots, attackSummary, warOutcome, warPhase, warRows } from './wars.logic';
 import { testTag } from '../../testing/tags';
 
 type Participant = ApiType<'WarParticipantResponse'>;
@@ -116,6 +116,20 @@ describe('wars logic', () => {
         secondsLeft: null,
       });
       expect(warPhase(war(), new Date('2026-12-17T00:00:00Z')).secondsLeft).toBe(0);
+    });
+  });
+
+  describe('warOutcome', () => {
+    it('is the phase while the war is on and the result afterwards', () => {
+      expect(warOutcome({ state: 'preparation', result: null })).toBe('preparation');
+      expect(warOutcome({ state: 'in_war', result: null })).toBe('in_war');
+      expect(warOutcome({ state: 'ended', result: 'win' })).toBe('win');
+      expect(warOutcome({ state: 'ended', result: 'lose' })).toBe('lose');
+      expect(warOutcome({ state: 'ended', result: 'tie' })).toBe('tie');
+    });
+
+    it('says only that the war ended when its result is unknown', () => {
+      expect(warOutcome({ state: 'ended', result: null })).toBe('ended');
     });
   });
 

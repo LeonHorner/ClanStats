@@ -11,75 +11,63 @@
       <app-skeleton [count]="6" />
     } @else if (selected(); as war) {
       <section class="card" aria-labelledby="war-heading">
-        <div class="strip">
-          @if (period(); as p) {
-            <app-period-switcher
-              class="strip-period"
-              [label]="p.label"
-              [previous]="p.previous"
-              [next]="p.next"
-              [previousLabel]="previousLabel"
-              [nextLabel]="nextLabel"
-              headingId="war-heading"
-            >
-              @if (war.league; as league) {
-                <ng-container i18n="@@war.leagueRound"
-                  >Clan War League · round {{ league.round }} ·
-                </ng-container>
+        @if (period(); as p) {
+          <app-period-switcher
+            [class]="'duel-' + p.outcome"
+            [label]="p.label"
+            [previous]="p.previous"
+            [next]="p.next"
+            [previousLabel]="previousLabel"
+            [nextLabel]="nextLabel"
+            headingId="war-heading"
+          >
+            @if (war.league; as league) {
+              <ng-container i18n="@@war.leagueRound"
+                >Clan War League · round {{ league.round }} ·
+              </ng-container>
+            }
+            @switch (phase()?.state) {
+              @case ('preparation') {
+                <ng-container i18n="@@war.preparationDetail"
+                  >Battle starts in
+                  <app-duration [seconds]="phase()?.secondsLeft ?? 0" [minutes]="true"
+                /></ng-container>
               }
-              @switch (phase()?.state) {
-                @case ('preparation') {
-                  <ng-container i18n="@@war.preparationDetail"
-                    >Preparation day · battle starts in
-                    <app-duration [seconds]="phase()?.secondsLeft ?? 0" [minutes]="true"
-                  /></ng-container>
-                }
-                @case ('in_war') {
-                  <ng-container i18n="@@war.battleDetail"
-                    >Battle day · ends in
-                    <app-duration [seconds]="phase()?.secondsLeft ?? 0" [minutes]="true"
-                  /></ng-container>
-                }
-                @default {
-                  {{ p.ended }}
-                }
+              @case ('in_war') {
+                <ng-container i18n="@@war.battleDetail"
+                  >Ends in <app-duration [seconds]="phase()?.secondsLeft ?? 0" [minutes]="true"
+                /></ng-container>
               }
-            </app-period-switcher>
-          }
-          <div class="score">
-            <div class="score-side">
-              <span class="meta">{{ war.clan.name }}</span>
-              <span class="score-number"
-                ><app-icon name="star" class="star" />{{ war.clan.stars }}</span
-              >
-            </div>
-            <div class="score-middle">
-              <span class="h2 versus" i18n="@@war.versus">vs</span>
-              @if (war.state !== 'preparation') {
-                <app-war-result [result]="war.state === 'ended' ? war.result : null" />
+              @default {
+                {{ p.ended }}
               }
-            </div>
-            <div class="score-side end">
-              <span class="meta">{{ war.opponent.name }}</span>
-              <span class="score-number"
-                >{{ war.opponent.stars }}<app-icon name="star" class="star"
-              /></span>
-            </div>
-          </div>
-          <div class="kpi">
-            <span class="kpi-label" i18n="@@war.destruction">Destruction</span>
-            <span class="number"
-              >{{ war.clan.destruction / 100 | percent: '1.0-1' }} :
-              {{ war.opponent.destruction / 100 | percent: '1.0-1' }}</span
-            >
-          </div>
-          @if (attacks(); as a) {
-            <div class="kpi">
-              <span class="kpi-label" i18n="@@war.attacksUsed">Attacks used</span>
-              <span class="number" i18n="@@war.attacksOf">{{ a.used }} of {{ a.total }}</span>
-            </div>
-          }
+            }
+          </app-period-switcher>
+        }
+        <div class="duel">
+          <span class="h2 duel-clan">{{ war.clan.name }}</span>
+          <span class="score-number duel-stars"
+            ><app-icon name="star" class="star" />{{ war.clan.stars }}</span
+          >
+          <span class="h2 versus" i18n="@@war.versus">vs</span>
+          <span class="score-number duel-stars end"
+            >{{ war.opponent.stars }}<app-icon name="star" class="star"
+          /></span>
+          <span class="h2 duel-clan end">{{ war.opponent.name }}</span>
+          <span class="number duel-destruction">{{
+            war.clan.destruction / 100 | percent: '1.0-1'
+          }}</span>
+          <span class="kpi-label duel-label" i18n="@@war.destruction">Destruction</span>
+          <span class="number duel-destruction end">{{
+            war.opponent.destruction / 100 | percent: '1.0-1'
+          }}</span>
         </div>
+        @if (attacks(); as a) {
+          <p class="duel-attacks">
+            <span class="kpi-label" i18n="@@war.attacksUsed">Attacks used</span>
+            <span class="number" i18n="@@war.attacksOf">{{ a.used }} of {{ a.total }}</span>
+          </p>
+        }
       </section>
 
       <section class="card" aria-labelledby="attacks-heading">
