@@ -87,7 +87,7 @@ dependencies {
     implementation("org.jspecify:jspecify:1.0.1")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
     implementation("org.springframework.modulith:spring-modulith-starter-jdbc")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.3.0")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.3.1")
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
 
