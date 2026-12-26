@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page" [class.searching]="query() !== ''">
   <app-clan-head [title]="title" />
 
   <section class="card" aria-labelledby="member-list-heading">

@@ -392,6 +392,12 @@ a.row:is(:hover, :focus-visible) .row-name {
   gap: var(--space-5);
 }
 
+// While searching, the page stays tall enough for every scroll position that shows the search field.
+// Otherwise the browser would move the field whenever there are fewer results.
+.searching {
+  min-height: 100vh;
+}
+
 .page-head {
   display: flex;
   flex-direction: column;

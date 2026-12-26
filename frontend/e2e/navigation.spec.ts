@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { Locator, expect, test } from '@playwright/test';
 import { openSettings } from './pages';
 
 // Main navigation of the German interface with the invented data of fake-router.mjs.
@@ -182,14 +182,18 @@ test('finds a former member on the start page', async ({ page }) => {
   await expect(player).toHaveAttribute('href', /\/players\/C8Y2GQ$/);
 });
 
-test('keeps the search field in place while the results change', async ({ page }) => {
-  await page.goto('/de/');
-  const field = page.getByLabel('Clan oder Spieler suchen');
-  // As far up as a phone scrolls to make room for its keyboard.
+/** Scrolls the field as far up as a phone does for its keyboard; returns how to read its place. */
+async function scrollUp(field: Locator): Promise<() => Promise<number>> {
   await field.evaluate((element) => {
     window.scrollBy(0, element.getBoundingClientRect().top - 80);
   });
-  const top = () => field.evaluate((element) => Math.round(element.getBoundingClientRect().top));
+  return () => field.evaluate((element) => Math.round(element.getBoundingClientRect().top));
+}
+
+test('keeps the search field in place while the results change', async ({ page }) => {
+  await page.goto('/de/');
+  const field = page.getByLabel('Clan oder Spieler suchen');
+  const top = await scrollUp(field);
   const before = await top();
 
   for (const [text, result] of [
@@ -201,4 +205,33 @@ test('keeps the search field in place while the results change', async ({ page }
     await expect(result).toBeVisible();
     expect(await top()).toBe(before);
   }
+});
+
+test('keeps the member search in place while the results change', async ({ page }) => {
+  // A full clan, so that the page is much longer before the search.
+  await page.route('**/api/v1/clans/2PQ0LY/members', (route) =>
+    route.fulfill({
+      json: Array.from({ length: 50 }, (_, index) => ({
+        name: 'Mitglied ' + String(index + 1),
+        tag: '#2PQ' + String(index + 1),
+        role: 'member',
+        townHallLevel: 12,
+        joinedAt: '2026-01-01T10:00:00Z',
+      })),
+    }),
+  );
+  // Without a fresh page load, the members come from the browser and not from the server.
+  await page.goto('/de/clans/2PQ0LY');
+  await page.locator('a[href$="/members"]:visible').first().click();
+  const field = page.getByLabel('Mitglied suchen');
+  await expect(page.getByRole('link', { name: /Mitglied 50/ })).toBeVisible();
+  const top = await scrollUp(field);
+  const before = await top();
+
+  await field.fill('mitglied 50');
+  await expect(page.getByRole('link', { name: /Mitglied \d/ })).toHaveCount(1);
+  expect(await top()).toBe(before);
+  await field.fill('mitglied 50x');
+  await expect(page.getByText('Niemand gefunden')).toBeVisible();
+  expect(await top()).toBe(before);
 });
