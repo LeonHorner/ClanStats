@@ -1,5 +1,14 @@
 # Development
 
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `backend/` | Java 25 / Spring Boot service: data collection, statistics and the HTTP API |
+| `frontend/` | Angular web application with server-side rendering |
+| `deploy/` | Production deployment configuration |
+| `docs/` | Architecture, development, operations and release documentation |
+
 ## Prerequisites
 
 - Java 25 (the Gradle wrapper is included)
