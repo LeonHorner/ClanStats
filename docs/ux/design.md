@@ -93,8 +93,8 @@ and fields, 16 px (light) or 14 px (dark) for cards, round for pills. Touch targ
   sidebar, and the page is centered. A first visit shows the logo, the search and the clans. A
   returning visitor sees the visited clans with their latest values, the last searches and the
   other clans; three visited clans and searches are shown until the visitor asks for all. Each of
-  the two lists has its own button that clears it. While searching, the search field stays in place
-  and known results stay visible until the next ones have loaded.
+  the two lists has its own button that clears it. Known search results stay visible until the next
+  ones have loaded.
   At the top only the settings button stands on the scene. Once the large name is scrolled away, the
   top bar fades in with the name.
 - **Settings:** design, language and, on the start page only, its scene, in one panel over the page
@@ -125,6 +125,8 @@ and fields, 16 px (light) or 14 px (dark) for cards, round for pills. Touch targ
 - **Lists and tables.** Phones show lists with a rank square, the name, one line of detail and a
   pill or number on the right; desktops show tables with more columns. A player's name always
   links to the player's page.
+- **Searching never moves the page.** The class `searching` keeps a page tall enough while there are
+  fewer results, so that the search field stays in place.
 - **Search.** One field finds clans and players by name or tag. The results replace the page below
   the field while typing, grouped into clans and players, with the matching part underlined.
 - **States.** Loading shows skeleton lines, failures an error with "Try again", empty results a
