@@ -171,6 +171,8 @@
 
 .results {
   gap: var(--space-4);
+  // About the height without a match, so that short results do not change it.
+  min-height: 156px;
   width: 100%;
   max-width: 640px;
   margin: calc(-1 * var(--space-3)) auto 0;
@@ -201,10 +203,6 @@
   color: var(--text);
   text-align: center;
   text-decoration: none;
-
-  &:hover .tile-name {
-    text-decoration: underline;
-  }
 }
 
 .tile-name {
@@ -275,8 +273,9 @@
   .row-name {
     color: var(--accent);
   }
+}
 
-  &:hover .row-name {
-    text-decoration: underline;
-  }
+.tile:hover .tile-name,
+.entry-link:hover .row-name {
+  text-decoration: underline;
 }

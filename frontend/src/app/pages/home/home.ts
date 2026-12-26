@@ -6,6 +6,7 @@ import {
   computed,
   debounced,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
@@ -21,8 +22,11 @@ import { Skeleton } from '../../ui/skeleton';
 import { ProductName } from '../../layout/top-bar';
 import { ClanCard } from './clan-card';
 import {
+  PlayerAnswer,
+  answers,
   clansExcept,
   matchClans,
+  matchPlayers,
   playerSearchUrl,
   searchesWithout,
   visitedClans,
@@ -76,16 +80,35 @@ export class Home {
   protected readonly players = httpResource<ApiType<'PagePlayerSummaryResponse'>>(() =>
     this.searchText.hasValue() ? playerSearchUrl(this.searchText.value()) : undefined,
   );
-  protected readonly playerMatches = computed(() =>
-    this.players.hasValue() && !this.searchingPlayers() ? this.players.value().items : [],
-  );
-  protected readonly searchingPlayers = computed(
+  /** The latest answer; it stays while the next one loads. */
+  private readonly answer = linkedSignal<PlayerAnswer | undefined, PlayerAnswer | undefined>({
+    source: () => {
+      if (!this.players.hasValue()) {
+        return undefined;
+      }
+      const { items, nextCursor } = this.players.value();
+      return { text: this.searchText.value(), players: items, complete: nextCursor === null };
+    },
+    computation: (latest, previous) => latest ?? previous?.value,
+  });
+  private readonly awaitingPlayers = computed(
     () =>
       playerSearchUrl(this.query()) !== undefined &&
       (this.searchText.isLoading() || this.players.isLoading()),
   );
+  /** While an answer loads, the players already known, so that the results do not come and go. */
+  protected readonly playerMatches = computed(() => {
+    const known = matchPlayers(this.answer(), this.query());
+    if (this.awaitingPlayers()) {
+      return known;
+    }
+    return this.players.hasValue() ? this.players.value().items : [];
+  });
+  protected readonly searchingPlayers = computed(
+    () => this.awaitingPlayers() && !answers(this.answer(), this.query()),
+  );
   protected readonly morePlayers = computed(
-    () => this.playerMatches().length > 0 && this.players.value()?.nextCursor !== null,
+    () => this.playerMatches().length > 0 && this.answer()?.complete === false,
   );
   protected readonly searching = computed(() => this.query().trim() !== '');
   protected readonly matchCount = computed(

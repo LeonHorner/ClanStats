@@ -368,6 +368,38 @@ describe('Home page', () => {
     page.verify();
   });
 
+  it('narrows the known players at once while the next answer loads', async () => {
+    const page = await open();
+    const names = () => page.texts('[aria-labelledby="home-players"] .row-name');
+    await search(page, 'moos');
+    await page.respond(SEARCH_MOOS, {
+      items: [moosbart, { ...moosbart, name: 'Moosgeist', tag: '#8YQ2PL' }],
+      nextCursor: null,
+    });
+
+    await search(page, 'moosb');
+    expect(names()).toEqual(['Moosbart']);
+    expect(page.element.querySelector('.search-note')).toBeNull();
+    await page.respond(SEARCH_MOOS + 'b', { items: [moosbart], nextCursor: null });
+    expect(names()).toEqual(['Moosbart']);
+  });
+
+  it('keeps showing the known players while it looks for more', async () => {
+    const page = await open();
+    const names = () => page.texts('[aria-labelledby="home-players"] .row-name');
+    await search(page, 'moos');
+    await page.respond(SEARCH_MOOS, { items: [moosbart], nextCursor: null });
+
+    await search(page, 'moo');
+    expect(names()).toEqual(['Moosbart']);
+    expect(page.text('.search-note')).toBe('Searching players …');
+    await page.respond('/api/v1/players?limit=50&query=moo', {
+      items: [moosbart, { ...moosbart, name: 'Moorhuhn', tag: '#8YQ2PL' }],
+      nextCursor: null,
+    });
+    expect(names()).toEqual(['Moosbart', 'Moorhuhn']);
+  });
+
   it('offers to try again when the player search fails', async () => {
     const page = await open();
 
