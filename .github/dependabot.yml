@@ -44,6 +44,22 @@ updates:
       frontend-minor-and-patch:
         update-types: [minor, patch]
 
+  # The base images in the Dockerfiles. Without a new tag, updates move the digest to the rebuilt
+  # image, which carries the security fixes of its system packages.
+  - package-ecosystem: docker
+    directories:
+      - /backend
+      - /frontend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      # New Java and Node.js major versions are toolchain upgrades with a dedicated pull request.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: docker-compose
     directory: /deploy
     schedule:
