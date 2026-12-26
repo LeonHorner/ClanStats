@@ -267,20 +267,16 @@ compatibility check; the single `ci` check summarizes them.
 
 ## Repository settings
 
-The `main` branch ruleset is defined in
-[`.github/rulesets/main.json`](../.github/rulesets/main.json) and imported
-through **Settings → Rules → Rulesets → Import a ruleset**. It requires a pull
-request, squash merges, resolved conversations, passing `ci` and `pr-title`
-checks and CodeQL code scanning without new security alerts of high or critical
-severity or error-level alerts, and blocks force pushes and deletion.
-Repository administrators can bypass the rules only through a pull request.
-No approving review is required while the project has a single maintainer;
-raise `required_approving_review_count` to 1 when more maintainers join.
-Update the file whenever the ruleset changes.
+The settings follow the standard of
+[Gantryline](https://github.com/LeonHorner/gantryline#repository-settings). Its
+script shows and corrects differences; change the standard there.
 
-The release tag ruleset in
-[`.github/rulesets/release-tags.json`](../.github/rulesets/release-tags.json)
-is imported the same way. It makes every `v*` tag immutable: nobody, including
+In addition, the ruleset of `main` requires CodeQL code scanning without new
+security alerts of high or critical severity or error-level alerts.
+Repository administrators can bypass the rules only through a pull request.
+No approving review is required while the project has a single maintainer.
+
+The release tag ruleset makes every `v*` tag immutable: nobody, including
 administrators, can delete it, move it to another commit or force-push it. It
 does not restrict who creates `v*` tags. GitHub accepts the built-in GitHub
 Actions app as a ruleset bypass actor only in organizations, so restricting

@@ -10,11 +10,11 @@ on:
         default: beta
         required: true
       allow_minor:
-        description: Allow a minor release
+        description: Approve a minor release
         type: boolean
         default: true
       allow_major:
-        description: Allow a major release (breaking change)
+        description: Approve a major release
         type: boolean
         default: false
 
