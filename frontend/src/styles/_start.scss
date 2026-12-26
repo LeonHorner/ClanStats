@@ -80,6 +80,12 @@ body:has(.topbar-clear) {
     --scene-topbar: calc(var(--touch) + 2 * var(--space-3) + 1px);
   }
 
+  // While searching, the page stays tall enough for every scroll position that shows the search field.
+  // Otherwise the browser would move the field whenever there are fewer results.
+  .searching {
+    min-height: calc(100vh + var(--scene-ground));
+  }
+
   .content {
     position: relative;
     isolation: isolate;

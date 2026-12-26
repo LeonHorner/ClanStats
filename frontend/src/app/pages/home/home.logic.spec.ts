@@ -1,7 +1,9 @@
 import { SearchEntry } from '../../core/history.logic';
 import {
+  answers,
   clansExcept,
   matchClans,
+  matchPlayers,
   playerSearchUrl,
   searchesWithout,
   splitMatch,
@@ -82,6 +84,33 @@ describe('home logic', () => {
   it('searches players from two characters on', () => {
     expect(playerSearchUrl(' m ')).toBeUndefined();
     expect(playerSearchUrl(' mo ')).toBe('/api/v1/players?limit=50&query=mo');
+  });
+
+  it('narrows an earlier answer by name or tag', () => {
+    const players = [
+      { name: 'Moosbart', tag: '#90LJQP', clan: null },
+      { name: 'Mondlicht', tag: '#8YQ2PL', clan: null },
+    ];
+    const answer = { text: 'mo', players, complete: false };
+    expect(matchPlayers(answer, ' MOOS ').map((p) => p.name)).toEqual(['Moosbart']);
+    expect(matchPlayers(answer, '#8yq').map((p) => p.name)).toEqual(['Mondlicht']);
+    expect(matchPlayers(undefined, 'moos')).toEqual([]);
+  });
+
+  it.each([
+    ['mo', true, 'mo', true],
+    ['Mo ', true, ' mOos', true],
+    ['moos', true, 'mo', false],
+    ['mo', false, 'moos', false],
+  ])(
+    'knows whether the answer for "%s" (complete: %s) covers "%s"',
+    (text, complete, query, covers) => {
+      expect(answers({ text, players: [], complete }, query)).toBe(covers);
+    },
+  );
+
+  it('knows nothing without an answer', () => {
+    expect(answers(undefined, 'mo')).toBe(false);
   });
 
   it('escapes the query of a player search', () => {

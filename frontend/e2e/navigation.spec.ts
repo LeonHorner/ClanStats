@@ -181,3 +181,24 @@ test('finds a former member on the start page', async ({ page }) => {
   await expect(player).toContainText(/Ehemaliges Mitglied|Former member/);
   await expect(player).toHaveAttribute('href', /\/players\/C8Y2GQ$/);
 });
+
+test('keeps the search field in place while the results change', async ({ page }) => {
+  await page.goto('/de/');
+  const field = page.getByLabel('Clan oder Spieler suchen');
+  // As far up as a phone scrolls to make room for its keyboard.
+  await field.evaluate((element) => {
+    window.scrollBy(0, element.getBoundingClientRect().top - 80);
+  });
+  const top = () => field.evaluate((element) => Math.round(element.getBoundingClientRect().top));
+  const before = await top();
+
+  for (const [text, result] of [
+    ['a', page.getByRole('link', { name: /Example Clan/ })],
+    ['moos', page.getByRole('link', { name: /Moosbart/ })],
+    ['moosx', page.getByRole('heading', { name: 'Nichts gefunden' })],
+  ] as const) {
+    await field.fill(text);
+    await expect(result).toBeVisible();
+    expect(await top()).toBe(before);
+  }
+});

@@ -2,15 +2,40 @@ import { ApiType } from '../../api/api';
 import { SearchEntry } from '../../core/history.logic';
 
 type Clan = ApiType<'ClanSummaryResponse'>;
+type Player = ApiType<'PlayerSummaryResponse'>;
+
+/** The players the server found for a search text. */
+export interface PlayerAnswer {
+  readonly text: string;
+  readonly players: readonly Player[];
+  /** Whether these are all players that match. */
+  readonly complete: boolean;
+}
 
 /** The clans whose name or tag contains the query: followed clans first, then by name. */
 export function matchClans(clans: readonly Clan[], query: string): Clan[] {
-  const text = query.trim().toLowerCase();
   return clans
-    .filter(
-      (clan) => clan.name.toLowerCase().includes(text) || clan.tag.toLowerCase().includes(text),
-    )
+    .filter((clan) => matches(clan, query))
     .sort((a, b) => Number(b.tracked) - Number(a.tracked) || a.name.localeCompare(b.name));
+}
+
+/** The players of an earlier answer that match the query too, as the server compares them. */
+export function matchPlayers(answer: PlayerAnswer | undefined, query: string): Player[] {
+  return answer?.players.filter((player) => matches(player, query)) ?? [];
+}
+
+/** Whether an earlier answer already holds every player that matches the query. */
+export function answers(answer: PlayerAnswer | undefined, query: string): boolean {
+  return (
+    answer !== undefined &&
+    answer.complete &&
+    query.trim().toLowerCase().includes(answer.text.trim().toLowerCase())
+  );
+}
+
+function matches(entry: { name: string; tag: string }, query: string): boolean {
+  const text = query.trim().toLowerCase();
+  return entry.name.toLowerCase().includes(text) || entry.tag.toLowerCase().includes(text);
 }
 
 /** The visited clans, the latest first, without those ClanStats no longer lists. */
