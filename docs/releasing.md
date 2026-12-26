@@ -27,7 +27,7 @@ ClanStats has one product version for backend and frontend, following
 
   | Input | Default | Effect |
   |---|---|---|
-  | `channel` | `stable` | `stable` publishes a release; `beta` publishes a [beta](#betas) |
+  | `channel` | `beta` | `beta` publishes a [beta](#betas); `stable` publishes a release |
   | `allow_minor` | on | Without it, a minor release is refused |
   | `allow_major` | off | Without it, a major release is refused |
 

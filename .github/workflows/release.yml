@@ -6,15 +6,15 @@ on:
       channel:
         description: Release channel (stable goes to production; beta is a pre-release and goes to staging)
         type: choice
-        options: [stable, beta]
-        default: stable
+        options: [beta, stable]
+        default: beta
         required: true
       allow_minor:
-        description: Allow a minor release
+        description: Approve a minor release
         type: boolean
         default: true
       allow_major:
-        description: Allow a major release (breaking change)
+        description: Approve a major release
         type: boolean
         default: false
 
