@@ -1,16 +1,16 @@
 # syntax=docker/dockerfile:1
 # Server-side rendering server of the frontend. The server bundle contains its dependencies, so the
 # runtime image holds only Node.js and the build output.
-ARG NODE_IMAGE=node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS node
 
-FROM ${NODE_IMAGE} AS build
+FROM node AS build
 WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM ${NODE_IMAGE}
+FROM node
 WORKDIR /app
 # Owned by root and read-only for the node user that runs the server.
 COPY --from=build /build/dist/frontend ./

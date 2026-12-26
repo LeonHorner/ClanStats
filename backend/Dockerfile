@@ -2,14 +2,14 @@
 # Runtime image of the backend. The jar is built before the image (./gradlew bootJar), because
 # generating the jOOQ classes needs Docker. Spring Boot's layers keep rarely changing dependencies
 # in their own image layers, so a new version usually only adds the application layer.
-ARG JRE_IMAGE=eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89
+FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89 AS jre
 
-FROM ${JRE_IMAGE} AS extract
+FROM jre AS extract
 WORKDIR /build
 COPY build/libs/clanstats-backend.jar app.jar
 RUN java -Djarmode=tools -jar app.jar extract --layers --launcher --destination extracted
 
-FROM ${JRE_IMAGE}
+FROM jre
 RUN addgroup -S -g 10001 clanstats && adduser -S -D -H -u 10001 -G clanstats clanstats
 WORKDIR /app
 COPY --from=extract /build/extracted/dependencies/ ./

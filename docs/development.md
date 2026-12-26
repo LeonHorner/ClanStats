@@ -388,9 +388,15 @@ Until the variables exist, the workflow skips the analysis.
 
 Dependabot proposes weekly grouped minor and patch updates and monthly release
 tooling updates. Framework major versions (Spring Boot, Angular and its
-tooling), TypeScript minor and major versions, and `@types/node` beyond the
-Node.js runtime major version are excluded: they are upgraded deliberately in a
-dedicated pull request, for Angular with `ng update`.
+tooling), TypeScript minor and major versions, `@types/node` beyond the Node.js
+runtime major version, and Java and Node.js major versions of the base images
+are excluded: they are upgraded deliberately in a dedicated pull request, for
+Angular with `ng update`.
+
+The base images in `backend/Dockerfile` and `frontend/Dockerfile` are pinned by
+digest. Dependabot proposes the new digest when an image is rebuilt under the
+same tag, for example with fixed system packages. Each image is written directly
+in a `FROM` line, because Dependabot may not resolve an `ARG` there.
 
 npm runs no install scripts of dependencies: CI, the release workflow and the
 frontend image install with `npm ci --ignore-scripts`, and `allowScripts` in
