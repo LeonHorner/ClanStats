@@ -59,6 +59,6 @@ running version with **Actions → Deploy**.
 ## Checks
 
 CI runs `ansible-lint` and provisions its own disposable runner with
-[tests/run.sh](tests/run.sh): it checks the installed files, SSH, the timer and
-the firewall from a separate network namespace, and that a second run changes
-nothing. Do not run `tests/run.sh` on a real host.
+[tests/run.sh](tests/run.sh): it checks the installed files, SSH, the timer, the
+firewall from a separate network namespace and its place in the boot order, and
+that a second run changes nothing. Do not run `tests/run.sh` on a real host.
