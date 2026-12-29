@@ -34,6 +34,14 @@ done
 ok "backups are configured and scheduled; only PostgreSQL writes the WAL archive"
 systemctl is-active --quiet prometheus-node-exporter || fail "the node exporter runs"
 ok "the node exporter runs"
+# An ordering cycle makes systemd drop units at boot, for example docker.socket. Which one it drops
+# differs between hosts, so this checks the order itself and not only which units run.
+firewall_after=$(systemctl show --property=After --value clanstats-firewall)
+! grep -qw 'sysinit.target' <<<"$firewall_after" || fail "the firewall does not wait for sysinit.target, which waits for it"
+boot_order=$(systemd-analyze verify --man=no default.target 2>&1 || true)
+! grep -q 'Found dependency on clanstats-firewall\|clanstats-firewall.*ordering cycle' <<<"$boot_order" \
+  || fail "the firewall is not part of an ordering cycle at boot"
+ok "the firewall causes no ordering cycle at boot"
 
 if [ "$stage" = without-settings ]; then
   ! systemctl is-active --quiet clanstats-deploy.timer || fail "the agent waits for its settings"
